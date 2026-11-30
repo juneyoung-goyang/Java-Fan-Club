@@ -1,6 +1,7 @@
 package dicepos.order;
 
 import dicepos.common.FeeCalculator;
+import dicepos.common.Theme;
 import dicepos.common.UIUtil;
 import dicepos.main.KioskFrame;
 import dicepos.main.KioskScreen;
@@ -12,7 +13,6 @@ import java.awt.GridLayout;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
 import javax.swing.BorderFactory;
-import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
@@ -35,40 +35,57 @@ public class KioskStatusPanel extends JPanel implements KioskScreen {
     private Thread thread;
 
     public KioskStatusPanel(KioskFrame kiosk) {
-        super(new BorderLayout(10, 10));
+        super(new BorderLayout(12, 12));
         this.kiosk = kiosk;
-        setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
+        setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
 
-        Font big = startLabel.getFont().deriveFont(18f);
-        JPanel info = new JPanel(new GridLayout(0, 2, 10, 14));
-        info.setBorder(BorderFactory.createEmptyBorder(20, 40, 20, 40));
-        addRow(info, "입장 시각", startLabel, big);
-        addRow(info, "이용 시간", minutesLabel, big);
-        addRow(info, "인원", peopleLabel, big);
-        addRow(info, "이용 요금", feeLabel, big);
-        addRow(info, "음식 금액", foodLabel, big);
-        addRow(info, "예상 결제 금액", totalLabel, big.deriveFont(Font.BOLD, 22f));
+        // 이용 정보: 한 줄씩 음영을 넣은 작은 표. 마지막 줄(예상 결제 금액)은 강조
+        JPanel info = new JPanel(new GridLayout(0, 1, 0, 0));
+        info.setOpaque(false);
+        addRow(info, "입장 시각", startLabel, 0);
+        addRow(info, "이용 시간", minutesLabel, 1);
+        addRow(info, "인원", peopleLabel, 2);
+        addRow(info, "이용 요금", feeLabel, 3);
+        addRow(info, "음식 금액", foodLabel, 4);
+        JPanel totalRow = new JPanel(new BorderLayout());
+        totalRow.setBackground(Theme.BRAND_SOFT);
+        totalRow.setBorder(BorderFactory.createEmptyBorder(14, 18, 14, 18));
+        JLabel totalTitle = new JLabel("예상 결제 금액");
+        totalTitle.setFont(Theme.font(Font.BOLD, 20f));
+        totalLabel.setFont(Theme.font(Font.BOLD, 28f));
+        totalLabel.setForeground(Theme.BRAND_DARK);
+        totalRow.add(totalTitle, BorderLayout.WEST);
+        totalRow.add(totalLabel, BorderLayout.EAST);
+        JPanel infoBox = new JPanel(new BorderLayout());
+        infoBox.add(info, BorderLayout.NORTH);
+        infoBox.add(totalRow, BorderLayout.SOUTH);
+        Theme.card(infoBox, 0);
+        JPanel infoHolder = new JPanel(new java.awt.GridBagLayout());   // 가운데에 작게 모은다
+        infoHolder.add(infoBox);
 
         JTabbedPane tabs = new JTabbedPane();
-        tabs.addTab("이용 정보", info);
+        tabs.setFont(Theme.font(Font.BOLD, 18f));
+        tabs.addTab("이용 정보", infoHolder);
         tabs.addTab("주문 정보", new JScrollPane(UIUtil.table(orderModel)));
 
-        JButton homeButton = new JButton("처음으로");
-        JPanel bottom = new JPanel(new BorderLayout());
-        bottom.add(updatedLabel, BorderLayout.WEST);
-        bottom.add(homeButton, BorderLayout.EAST);
-
+        updatedLabel.setForeground(Theme.MUTED);
         add(tabs, BorderLayout.CENTER);
-        add(bottom, BorderLayout.SOUTH);
-        homeButton.addActionListener(e -> kiosk.showHome());
+        add(updatedLabel, BorderLayout.SOUTH);
     }
 
-    private void addRow(JPanel p, String title, JLabel value, Font font) {
+    /** 이용 정보 한 줄 (짝수 줄은 흰색, 홀수 줄은 옅은 음영) */
+    private void addRow(JPanel p, String title, JLabel value, int index) {
+        JPanel row = new JPanel(new BorderLayout());
+        row.setBackground(index % 2 == 0 ? Theme.SURFACE : Theme.STRIPE);
+        row.setBorder(BorderFactory.createEmptyBorder(10, 18, 10, 18));
+        row.setPreferredSize(new java.awt.Dimension(620, 48));
         JLabel t = new JLabel(title);
-        t.setFont(font);
-        value.setFont(font);
-        p.add(t);
-        p.add(value);
+        t.setFont(Theme.font(Font.PLAIN, 18f));
+        t.setForeground(Theme.MUTED);
+        value.setFont(Theme.font(Font.BOLD, 18f));
+        row.add(t, BorderLayout.WEST);
+        row.add(value, BorderLayout.EAST);
+        p.add(row);
     }
 
     /** 화면을 열면 바로 계산하고, 30초마다 다시 계산하는 스레드를 시작한다 */

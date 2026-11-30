@@ -37,10 +37,10 @@ public class OrderDAO {
     }
 
     /**
-     * 주문 내역 표. 한 줄: {order_detail_id, 메뉴, 수량, 단가, 금액, 경로, 상태, 주문 시각}
+     * 주문 내역 표. 한 줄: {order_detail_id, 메뉴, 수량, 단가, 금액, 경로, 상태, 주문 시각, 주문 번호}
      */
     public List<Object[]> findLinesByUsage(int usageId) throws SQLException {
-        String sql = "SELECT d.order_detail_id, m.name, d.qty, d.unit_price, d.subtotal, o.channel, o.status, o.order_time"
+        String sql = "SELECT d.order_detail_id, m.name, d.qty, d.unit_price, d.subtotal, o.channel, o.status, o.order_time, o.order_id"
                    + " FROM orders o JOIN order_detail d ON d.order_id = o.order_id JOIN menu m ON m.menu_id = d.menu_id"
                    + " WHERE o.usage_id = ? ORDER BY d.order_detail_id";
         List<Object[]> list = new ArrayList<>();
@@ -50,7 +50,7 @@ public class OrderDAO {
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     list.add(new Object[] {rs.getInt(1), rs.getString(2), rs.getInt(3), rs.getInt(4), rs.getInt(5),
-                            rs.getString(6), rs.getString(7), rs.getObject(8, LocalDateTime.class)});
+                            rs.getString(6), rs.getString(7), rs.getObject(8, LocalDateTime.class), rs.getInt(9)});
                 }
             }
         }

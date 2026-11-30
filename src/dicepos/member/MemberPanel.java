@@ -1,8 +1,11 @@
 package dicepos.member;
 
 import dicepos.common.Refreshable;
+import dicepos.common.Theme;
 import dicepos.common.UIUtil;
 import java.awt.BorderLayout;
+import java.awt.Dimension;
+import java.awt.Font;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.awt.event.KeyAdapter;
@@ -14,7 +17,6 @@ import java.sql.SQLIntegrityConstraintViolationException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import javax.swing.BorderFactory;
 import javax.swing.ButtonGroup;
 import javax.swing.JButton;
 import javax.swing.JLabel;
@@ -41,12 +43,20 @@ public class MemberPanel extends JPanel implements Refreshable {
     private List<MemberDTO> list = new ArrayList<>();
 
     public MemberPanel() {
-        super(new BorderLayout(8, 8));
-        setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        super(new BorderLayout(12, 12));
 
-        JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        top.add(new JLabel("이름 또는 전화번호 뒤 4자리"));
+        // 위: 큰 검색칸 (회원이 많아지므로 전화번호 뒤 4자리로 먼저 찾는다)
+        JLabel searchTitle = new JLabel("전화번호 뒤 4자리 또는 이름");
+        searchTitle.setFont(Theme.font(Font.BOLD, 20f));
+        searchField.setFont(Theme.font(Font.BOLD, 26f));
+        searchField.setPreferredSize(new Dimension(260, 54));
+        JLabel searchHint = new JLabel("입력하면 바로 찾습니다");
+        searchHint.setForeground(Theme.MUTED);
+        JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT, 14, 0));
+        top.add(searchTitle);
         top.add(searchField);
+        top.add(searchHint);
+        Theme.card(top, 12);
         searchField.addKeyListener(new KeyAdapter() {
             @Override
             public void keyReleased(KeyEvent e) {
@@ -68,36 +78,70 @@ public class MemberPanel extends JPanel implements Refreshable {
         phonePanel.add(new JLabel("-"));
         phonePanel.add(phone3);
 
-        JPanel form = new JPanel(new GridLayout(0, 2, 6, 8));
-        form.add(new JLabel("이름 *"));
-        form.add(nameField);
-        form.add(new JLabel("전화번호 *"));
-        form.add(phonePanel);
-        form.add(new JLabel("성별"));
-        form.add(genderPanel);
-        form.add(new JLabel("등급 (결제 때 자동)"));
-        form.add(gradeLabel);
+        for (JTextField f : new JTextField[] {nameField, phone1, phone2, phone3}) {
+            f.setFont(Theme.font(Font.PLAIN, 18f));
+            f.setPreferredSize(new Dimension(f == nameField ? 200 : (f == phone1 ? 62 : 76), 42));
+        }
+        // 왼쪽 칸은 제목, 오른쪽 칸은 입력 (GridBagLayout: 칸마다 너비가 다르다)
+        JPanel form = new JPanel(new java.awt.GridBagLayout());
+        String[] titles = {"이름 *", "전화번호 *", "성별", "등급"};
+        java.awt.Component[] inputs = {nameField, phonePanel, genderPanel, gradeLabel};
+        for (int i = 0; i < titles.length; i++) {
+            java.awt.GridBagConstraints c = new java.awt.GridBagConstraints();
+            c.gridy = i;
+            c.anchor = java.awt.GridBagConstraints.WEST;
+            c.insets = new java.awt.Insets(6, 0, 6, 12);
+            JLabel t = new JLabel(titles[i]);
+            t.setFont(Theme.font(Font.BOLD, 17f));
+            form.add(t, c);
+            c.gridx = 1;
+            c.weightx = 1;
+            c.insets = new java.awt.Insets(6, 0, 6, 0);
+            form.add(inputs[i], c);
+        }
 
-        JButton addButton = new JButton("등록");
-        JButton editButton = new JButton("수정");
-        JButton deleteButton = new JButton("삭제");
-        JButton clearButton = new JButton("새로 입력");
-        JPanel buttons = new JPanel(new GridLayout(2, 2, 5, 5));
+        JButton addButton = Theme.primary(Theme.big("등록", 19f));
+        JButton editButton = Theme.big("수정", 19f);
+        JButton deleteButton = Theme.danger(Theme.big("삭제", 19f));
+        JButton clearButton = new JButton("비우기");   // 입력칸을 비운다 (예전 [새로 입력])
+        JPanel buttons = new JPanel(new GridLayout(1, 3, 8, 0));
+        buttons.setOpaque(false);
+        buttons.setPreferredSize(new Dimension(0, 64));
         buttons.add(addButton);
         buttons.add(editButton);
         buttons.add(deleteButton);
-        buttons.add(clearButton);
 
-        JPanel right = new JPanel(new BorderLayout(0, 10));
-        right.setBorder(BorderFactory.createTitledBorder("회원 정보"));
-        right.add(form, BorderLayout.NORTH);
-        right.add(buttons, BorderLayout.CENTER);
-        right.add(new JLabel("<html>등급: 누적 결제 10만 원 이상 실버, 30만 원 이상 골드<br>"
-                + "적립: 카드·현금의 일반 1%, 실버 3%, 골드 5%</html>"), BorderLayout.SOUTH);
+        JLabel formTitle = new JLabel("회원 정보");
+        formTitle.setFont(Theme.font(Font.BOLD, 19f));
+        formTitle.setForeground(Theme.BRAND_DARK);
+        JPanel formHead = new JPanel(new BorderLayout());
+        formHead.setOpaque(false);
+        formHead.add(formTitle, BorderLayout.WEST);
+        formHead.add(clearButton, BorderLayout.EAST);
+        form.setOpaque(false);
+        genderPanel.setOpaque(false);
+        phonePanel.setOpaque(false);
+        JLabel note = new JLabel("<html>등급: 누적 결제 10만 원 이상 실버, 30만 원 이상 골드<br>"
+                + "적립: 카드·현금의 일반 1%, 실버 3%, 골드 5%</html>");
+        note.setForeground(Theme.MUTED);
+
+        JPanel formBody = new JPanel(new BorderLayout(0, 16));
+        formBody.setOpaque(false);
+        formBody.add(form, BorderLayout.NORTH);
+        formBody.add(buttons, BorderLayout.CENTER);
+        JPanel right = new JPanel(new BorderLayout(0, 14));
+        right.add(formHead, BorderLayout.NORTH);
+        right.add(formBody, BorderLayout.CENTER);
+        right.add(note, BorderLayout.SOUTH);
+        Theme.card(right, 14);
+
+        JPanel rightHolder = new JPanel(new BorderLayout());   // 폼은 위쪽에 붙인다
+        rightHolder.add(right, BorderLayout.NORTH);
+        rightHolder.setPreferredSize(new Dimension(430, 0));
 
         add(top, BorderLayout.NORTH);
         add(new JScrollPane(table), BorderLayout.CENTER);
-        add(right, BorderLayout.EAST);
+        add(rightHolder, BorderLayout.EAST);
 
         table.addMouseListener(new MouseAdapter() {
             @Override
