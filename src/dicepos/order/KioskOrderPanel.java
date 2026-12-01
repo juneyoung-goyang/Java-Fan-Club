@@ -239,6 +239,13 @@ public class KioskOrderPanel extends JPanel implements KioskScreen {
             cartRows.add(row);
             total += item.getSubtotal();
         }
+        if (cart.isEmpty()) {   // 빈 장바구니에는 안내 한 줄 (손님용)
+            JLabel empty = new JLabel("메뉴를 누르면 여기에 담깁니다.", SwingConstants.CENTER);
+            empty.setFont(Theme.font(Font.PLAIN, 17f));
+            empty.setForeground(Theme.MUTED);
+            empty.setBorder(BorderFactory.createEmptyBorder(40, 0, 40, 0));
+            cartRows.add(empty);
+        }
         cartRows.revalidate();
         cartRows.repaint();
         totalLabel.setText("합계 " + UIUtil.won(total));
