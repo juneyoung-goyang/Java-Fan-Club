@@ -1,7 +1,6 @@
 package dicepos.payment;
 
 import dicepos.common.FeeCalculator;
-import dicepos.common.Session;
 import dicepos.common.Theme;
 import dicepos.common.UIUtil;
 import dicepos.member.MemberDAO;
@@ -11,6 +10,7 @@ import dicepos.order.OrderDetailDTO;
 import dicepos.table.TableUsageDAO;
 import dicepos.table.TableUsageDTO;
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 import javax.swing.BorderFactory;
 import javax.swing.ButtonGroup;
 import javax.swing.JButton;
@@ -33,11 +34,13 @@ import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
 
 /**
- * 결제 팝업 (② 송하안). ⑤ 이용 종료가 연다.
- * POS처럼 [포인트]·[카드] 칸을 누르고 오른쪽 숫자 키패드로 금액을 넣는다. 현금은 자동 계산.
+ * 결제 화면 (② 송하안). ⑤ 이용 종료의 [결제하기]가 연다.
+ * createPanel()은 테이블 현황 화면 전체를 덮는 결제 화면을 만들고, open()은 같은 내용을 팝업으로 띄운다.
+ * [카드 금액 입력]·[포인트 입력]을 고르고 숫자 키패드로 금액을 넣는다. 현금은 자동 계산.
  */
-public class PaymentDialog extends JDialog {
+public class PaymentDialog {
     private final int usageId;
+    private final Consumer<Boolean> done;   // 결제가 끝나면 true, 취소하면 false
     private final List<PaymentDetailDTO> items = new ArrayList<>();
     private int total;
     private MemberDTO member;   // 비회원이면 null
@@ -47,48 +50,63 @@ public class PaymentDialog extends JDialog {
     private int cardValue = 0;
     private int maxPoint = 0;
     private boolean editingCard = true;   // 키패드가 지금 카드 금액을 바꾸는지 (false면 포인트)
-    private final JToggleButton pointBox = new JToggleButton();
-    private final JToggleButton cardBox = new JToggleButton();
-    private final JLabel cashLabel = new JLabel();
-    private final JLabel earnLabel = new JLabel();
+    private boolean freshInput = true;    // 다음 숫자를 누르면 새로 입력 (POS처럼 기존 금액을 지우고 시작)
+    private final JLabel cardValueLabel = new JLabel();
+    private final JLabel pointValueLabel = new JLabel();
+    private final JLabel cashValueLabel = new JLabel();
+    private final JLabel earnValueLabel = new JLabel();
+    private final JLabel pointTitle = new JLabel();
     private final JLabel checkLabel = new JLabel(" ");
-    private final JButton payButton = Theme.primary(Theme.big("결제하기", 22f));
-    private boolean paid = false;
+    private final JButton payButton = Theme.primary(Theme.big("결제하기", 24f));
+    private final JPanel root = new JPanel(new BorderLayout(14, 14));
 
-    /** 결제 팝업을 열고, 결제가 끝나면 true */
+    /** 팝업으로 결제하고, 결제가 끝나면 true */
     public static boolean open(Component parent, int usageId) {
-        PaymentDialog d;
+        boolean[] paid = {false};
+        JDialog d = new JDialog(SwingUtilities.getWindowAncestor(parent), "결제", java.awt.Dialog.ModalityType.APPLICATION_MODAL);
+        JPanel content = createPanel(parent, usageId, ok -> {
+            paid[0] = ok;
+            d.dispose();
+        });
+        if (content == null) return false;
+        d.setContentPane(content);
+        d.pack();
+        d.setLocationRelativeTo(parent);
+        d.setVisible(true);
+        return paid[0];
+    }
+
+    /** 화면을 덮는 결제 화면. 이미 결제됐거나 DB 오류면 안내하고 null */
+    public static JPanel createPanel(Component parent, int usageId, Consumer<Boolean> done) {
         try {
             if (new PaymentDAO().isPaid(usageId)) {
                 UIUtil.warn(parent, "이미 결제된 이용 건입니다.");
-                return false;
+                return null;
             }
-            d = new PaymentDialog(parent, usageId);
+            return new PaymentDialog(usageId, done).root;
         } catch (SQLException e) {
             UIUtil.dbError(parent, e);
-            return false;
+            return null;
         }
-        d.setVisible(true);
-        return d.paid;
     }
 
-    private PaymentDialog(Component parent, int usageId) throws SQLException {
-        super(SwingUtilities.getWindowAncestor(parent), "결제", ModalityType.APPLICATION_MODAL);
+    private PaymentDialog(int usageId, Consumer<Boolean> done) throws SQLException {
         this.usageId = usageId;
+        this.done = done;
 
         TableUsageDTO usage = new TableUsageDAO().findById(usageId);
         if (usage.getMemberId() != null) member = new MemberDAO().findById(usage.getMemberId());
         int minutes = TableUsageDAO.minutesUsed(usage);
         makeItems(usage, minutes);
+        int fee = items.get(0).getSubtotal();
 
-        // ---------- 왼쪽: 이용 정보 + 결제 항목 + 총액 ----------
-        JPanel info = new JPanel(new GridLayout(0, 2, 8, 6));
-        info.setOpaque(false);
-        info.add(muted("이용 시간"));
-        info.add(bold(UIUtil.minutes(minutes) + " (" + usage.getPeople() + "명)"));
-        info.add(muted("회원"));
-        info.add(bold(member == null ? "비회원 (포인트 없음)"
-                : member.getName() + " · " + member.getGrade() + " · " + String.format("%,dP", member.getPoint())));
+        // ---------- 왼쪽: 이용 정보 + 결제 항목 + 받을 금액 ----------
+        JPanel info = new JPanel(new GridLayout(0, 1, 0, 0));
+        info.add(infoRow("이용 시간 · 인원", UIUtil.minutes(minutes) + " · " + usage.getPeople() + "명"));
+        info.add(infoRow("이용료", UIUtil.won(items.get(0).getUnitPrice()) + " × " + usage.getPeople() + "명 = " + UIUtil.won(fee)));
+        info.add(infoRow("음식 금액", UIUtil.won(total - fee)));
+        info.add(infoRow("회원", member == null ? "비회원 (포인트 사용·적립 없음)"
+                : member.getName() + " · " + member.getGrade() + " · 보유 " + String.format("%,dP", member.getPoint())));
 
         DefaultTableModel model = UIUtil.tableModel("구분", "항목", "수량", "단가", "소계");
         for (PaymentDetailDTO d : items) {
@@ -96,133 +114,141 @@ public class PaymentDialog extends JDialog {
             model.addRow(new Object[] {d.getItemType(), name, d.getQty(), UIUtil.won(d.getUnitPrice()), UIUtil.won(d.getSubtotal())});
         }
         JScrollPane itemScroll = new JScrollPane(UIUtil.table(model));
-        itemScroll.setPreferredSize(new Dimension(480, 230));
+        itemScroll.setPreferredSize(new Dimension(520, 220));
 
-        JLabel totalTitle = new JLabel("총 결제 금액");
-        totalTitle.setFont(Theme.font(Font.BOLD, 18f));
-        JLabel totalLabel = new JLabel(UIUtil.won(total));
+        JLabel totalLabel = new JLabel("받을 금액  " + UIUtil.won(total), SwingConstants.RIGHT);
         totalLabel.setFont(Theme.font(Font.BOLD, 30f));
         totalLabel.setForeground(Theme.BRAND_DARK);
-        JPanel totalRow = new JPanel(new BorderLayout());
-        totalRow.setOpaque(false);
-        totalRow.add(totalTitle, BorderLayout.WEST);
-        totalRow.add(totalLabel, BorderLayout.EAST);
 
-        JPanel left = new JPanel(new BorderLayout(0, 12));
+        JPanel left = new JPanel(new BorderLayout(0, 14));
         left.add(info, BorderLayout.NORTH);
         left.add(itemScroll, BorderLayout.CENTER);
-        left.add(totalRow, BorderLayout.SOUTH);
+        left.add(totalLabel, BorderLayout.SOUTH);
         Theme.card(left, 14);
 
-        // ---------- 오른쪽: 결제 수단 칸 + 키패드 ----------
+        // ---------- 오른쪽: 결제 수단 표 + 입력 버튼 + 키패드 ----------
         maxPoint = member == null ? 0 : Math.min(member.getPoint(), total);
         cardValue = total;   // 처음에는 전부 카드
+        pointTitle.setText("포인트 (최대 " + String.format("%,d", maxPoint) + ")");
+        JPanel amounts = new JPanel(new GridLayout(0, 1, 0, 0));
+        amounts.add(amountRow(new JLabel("카드"), cardValueLabel));
+        amounts.add(amountRow(pointTitle, pointValueLabel));
+        amounts.add(amountRow(new JLabel("현금 (자동 계산)"), cashValueLabel));
+        amounts.add(amountRow(new JLabel("이번 적립 포인트"), earnValueLabel));
+
+        JToggleButton cardMode = new JToggleButton("카드 금액 입력", true);
+        JToggleButton pointMode = new JToggleButton("포인트 입력");
+        pointMode.setEnabled(member != null && maxPoint > 0);
         ButtonGroup group = new ButtonGroup();
-        group.add(cardBox);
-        group.add(pointBox);
-        cardBox.setSelected(true);
-        pointBox.setEnabled(member != null && maxPoint > 0);
-        for (JToggleButton b : new JToggleButton[] {cardBox, pointBox}) {
-            b.setHorizontalAlignment(SwingConstants.LEFT);
-            b.setPreferredSize(new Dimension(330, 58));
-            b.setFont(Theme.font(Font.BOLD, 18f));
+        group.add(cardMode);
+        group.add(pointMode);
+        JButton allCard = new JButton("카드 전액");
+        JButton allCash = new JButton("현금 전액");
+        JPanel modes = new JPanel(new GridLayout(1, 4, 6, 0));
+        for (javax.swing.AbstractButton b : new javax.swing.AbstractButton[] {cardMode, pointMode, allCard, allCash}) {
+            b.setFont(Theme.font(Font.BOLD, 15f));
+            Theme.compact(b, 10, 4);
+            modes.add(b);
         }
-        cardBox.addActionListener(e -> editingCard = true);
-        pointBox.addActionListener(e -> editingCard = false);
-
-        cashLabel.setFont(Theme.font(Font.BOLD, 18f));
-        cashLabel.setBorder(BorderFactory.createEmptyBorder(6, 16, 6, 16));
-        earnLabel.setForeground(Theme.MUTED);
-        earnLabel.setBorder(BorderFactory.createEmptyBorder(0, 16, 0, 0));
-        JPanel fields = new JPanel(new GridLayout(4, 1, 0, 8));
-        fields.setOpaque(false);
-        fields.add(cardBox);
-        fields.add(pointBox);
-        fields.add(cashLabel);
-        fields.add(earnLabel);
-
-        JButton allCard = new JButton("전액 카드");
-        JButton allCash = new JButton("전액 현금");
-        JPanel quick = new JPanel(new GridLayout(1, 2, 8, 0));
-        quick.setOpaque(false);
-        quick.add(allCard);
-        quick.add(allCash);
+        cardMode.addActionListener(e -> {
+            editingCard = true;
+            freshInput = true;
+            recalc();
+        });
+        pointMode.addActionListener(e -> {
+            editingCard = false;
+            freshInput = true;
+            recalc();
+        });
         allCard.addActionListener(e -> {
             cardValue = total - pointValue;
+            freshInput = true;
             recalc();
         });
         allCash.addActionListener(e -> {
             cardValue = 0;
+            freshInput = true;
             recalc();
         });
 
-        JPanel keypad = new JPanel(new GridLayout(4, 4, 6, 6));
-        keypad.setOpaque(false);
-        String[] keys = {"7", "8", "9", "←", "4", "5", "6", "C", "1", "2", "3", "000", "0", "00", "", ""};
-        for (String k : keys) {
-            if (k.isEmpty()) {
-                keypad.add(new JLabel());
-                continue;
-            }
+        JPanel keypad = new JPanel(new GridLayout(4, 3, 6, 6));
+        for (String k : new String[] {"7", "8", "9", "4", "5", "6", "1", "2", "3", "00", "0", "지움"}) {
             JButton b = new JButton(k);
             b.setFont(Theme.font(Font.BOLD, 22f));
-            b.setPreferredSize(new Dimension(76, 60));
+            b.setPreferredSize(new Dimension(100, 58));
+            if (k.equals("지움")) b.setBackground(new Color(0x6B7378));
+            if (k.equals("지움")) b.setForeground(Color.WHITE);
             b.addActionListener(e -> press(k));
             keypad.add(b);
         }
 
-        JPanel right = new JPanel(new BorderLayout(0, 10));
-        right.add(fields, BorderLayout.NORTH);
-        right.add(keypad, BorderLayout.CENTER);
-        right.add(quick, BorderLayout.SOUTH);
+        JPanel inputs = new JPanel(new BorderLayout(0, 10));
+        inputs.add(modes, BorderLayout.NORTH);
+        inputs.add(keypad, BorderLayout.CENTER);
+        JPanel right = new JPanel(new BorderLayout(0, 12));
+        right.add(amounts, BorderLayout.NORTH);
+        right.add(inputs, BorderLayout.CENTER);
         Theme.card(right, 14);
 
-        // ---------- 아래: 결제하기 / 취소 ----------
+        // ---------- 아래: 취소 / 결제하기 ----------
         checkLabel.setForeground(Theme.DANGER);
-        checkLabel.setFont(Theme.font(Font.BOLD, 15f));
-        JButton cancel = Theme.big("취소", 20f);
-        payButton.setPreferredSize(new Dimension(260, 66));
-        cancel.setPreferredSize(new Dimension(140, 66));
+        checkLabel.setFont(Theme.font(Font.BOLD, 16f));
+        JButton cancel = Theme.big("취소 (돌아가기)", 20f);
+        payButton.setPreferredSize(new Dimension(320, 70));
+        cancel.setPreferredSize(new Dimension(200, 70));
         JPanel buttons = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 10, 0));
         buttons.add(checkLabel);
         buttons.add(cancel);
         buttons.add(payButton);
 
-        JPanel root = new JPanel(new BorderLayout(14, 14));
-        root.setBorder(BorderFactory.createEmptyBorder(14, 14, 14, 14));
-        root.add(left, BorderLayout.CENTER);
-        root.add(right, BorderLayout.EAST);
+        JLabel title = new JLabel("결제");
+        title.setFont(Theme.font(Font.BOLD, 24f));
+        title.setForeground(Theme.BRAND_DARK);
+        JPanel body = new JPanel(new GridLayout(1, 2, 14, 0));
+        body.add(left);
+        body.add(right);
+        root.setBorder(BorderFactory.createEmptyBorder(6, 6, 6, 6));
+        root.add(title, BorderLayout.NORTH);
+        root.add(body, BorderLayout.CENTER);
         root.add(buttons, BorderLayout.SOUTH);
-        setContentPane(root);
 
         payButton.addActionListener(e -> pay());
-        cancel.addActionListener(e -> dispose());
+        cancel.addActionListener(e -> done.accept(false));
         recalc();
-        pack();
-        setLocationRelativeTo(parent);
     }
 
-    private JLabel muted(String text) {
-        JLabel l = new JLabel(text);
-        l.setForeground(Theme.MUTED);
-        return l;
+    /** 이용 정보 한 줄: 회색 제목 칸 | 흰색 값 칸 */
+    private JPanel infoRow(String title, String value) {
+        return amountRow(new JLabel(title), new JLabel(value));
     }
 
-    private JLabel bold(String text) {
-        JLabel l = new JLabel(text);
-        l.setFont(Theme.font(Font.BOLD, 16f));
-        return l;
+    private JPanel amountRow(JLabel t, JLabel v) {
+        t.setOpaque(true);
+        t.setBackground(new Color(0xE2E8EC));
+        t.setFont(Theme.font(Font.PLAIN, 16f));
+        t.setBorder(BorderFactory.createEmptyBorder(0, 12, 0, 12));
+        v.setOpaque(true);
+        v.setFont(Theme.font(Font.BOLD, 17f));
+        v.setBorder(BorderFactory.createEmptyBorder(0, 12, 0, 12));
+        if (v.getBackground() == null || v.getBackground() instanceof javax.swing.plaf.UIResource) v.setBackground(Theme.SURFACE);
+        JPanel row = new JPanel(new GridLayout(1, 2, 1, 0));
+        row.setBackground(Theme.LINE);
+        row.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.LINE));
+        row.setPreferredSize(new Dimension(0, 40));
+        row.add(t);
+        row.add(v);
+        return row;
     }
 
     /** 키패드 한 번 누름: 지금 고른 칸(카드 또는 포인트)의 금액을 바꾼다 */
     private void press(String key) {
         int value = editingCard ? cardValue : pointValue;
         int max = editingCard ? total : maxPoint;
+        if (freshInput && !key.equals("지움")) value = 0;   // 칸을 고른 뒤 처음 누르는 숫자는 새로 입력
+        freshInput = false;
         switch (key) {
-            case "C": value = 0; break;
-            case "←": value = value / 10; break;
+            case "지움": value = 0; break;
             case "00": value = value * 100; break;
-            case "000": value = value * 1000; break;
             default: value = value * 10 + Integer.parseInt(key);
         }
         if (value > max) value = max;   // 넘치면 최대 금액까지만
@@ -265,11 +291,15 @@ public class PaymentDialog extends JDialog {
     }
 
     private void recalc() {
-        cardBox.setText("카드      " + UIUtil.won(cardValue));
-        pointBox.setText(member == null ? "포인트   (비회원)"
-                : "포인트   " + String.format("%,dP", pointValue) + "  (최대 " + String.format("%,d", maxPoint) + ")");
+        cardValueLabel.setText(String.format("%,d", cardValue));
+        pointValueLabel.setText(member == null ? "-" : String.format("%,d", pointValue));
+        // 지금 키패드로 바꾸는 칸은 하늘색
+        cardValueLabel.setBackground(editingCard ? new Color(0xDCEBFA) : Theme.SURFACE);
+        pointValueLabel.setBackground(!editingCard ? new Color(0xDCEBFA) : Theme.SURFACE);
+        cardValueLabel.setHorizontalAlignment(SwingConstants.RIGHT);
+        pointValueLabel.setHorizontalAlignment(SwingConstants.RIGHT);
         int cash = cash();
-        cashLabel.setText("현금      " + UIUtil.won(Math.max(cash, 0)) + "  (자동)");
+        cashValueLabel.setText(UIUtil.won(Math.max(cash, 0)));
         if (cash < 0) {
             checkLabel.setText("포인트 + 카드가 총액보다 많습니다.");
             payButton.setEnabled(false);
@@ -277,27 +307,26 @@ public class PaymentDialog extends JDialog {
             checkLabel.setText(" ");
             payButton.setEnabled(true);
         }
-        earnLabel.setText(member == null ? "적립 0P (비회원)"
-                : String.format("적립 %,dP (%s %d%%)", earnPoint(), member.getGrade(), PaymentDAO.earnRate(member.getGrade())));
+        earnValueLabel.setText(member == null ? "0P (비회원)"
+                : String.format("%,dP (%s %d%%)", earnPoint(), member.getGrade(), PaymentDAO.earnRate(member.getGrade())));
     }
 
     private void pay() {
         if (point() + card() + cash() != total || cash() < 0) {
-            UIUtil.warn(this, "결제 금액 합계가 총액과 다릅니다.");
+            UIUtil.warn(root, "결제 금액 합계가 총액과 다릅니다.");
             return;
         }
-        Integer staffId = Session.getStaffId() == 0 ? null : Session.getStaffId();
+        Integer staffId = null;   // 처리 직원은 기록하지 않는다 (2차 회의)
         Integer memberId = member == null ? null : member.getMemberId();
         PaymentDTO p = new PaymentDTO(0, usageId, staffId, memberId, null, total, card(), cash(), point(), earnPoint());
         try {
             int payId = new PaymentDAO().pay(p, items, member == null ? 0 : member.getPoint());
-            UIUtil.info(this, "결제를 마쳤습니다. (결제 번호 " + payId + ")\n총 " + UIUtil.won(total)
+            UIUtil.info(root, "결제를 마쳤습니다. (결제 번호 " + payId + ")\n총 " + UIUtil.won(total)
                     + "\n카드 " + UIUtil.won(card()) + " / 현금 " + UIUtil.won(cash()) + " / 포인트 " + String.format("%,dP", point())
                     + (member == null ? "" : "\n적립 " + String.format("%,dP", earnPoint())));
-            paid = true;
-            dispose();
+            done.accept(true);
         } catch (SQLException e) {
-            UIUtil.warn(this, "결제하지 못했습니다. 아무것도 저장되지 않았습니다.\n" + e.getMessage());
+            UIUtil.warn(root, "결제하지 못했습니다. 아무것도 저장되지 않았습니다.\n" + e.getMessage());
         }
     }
 }

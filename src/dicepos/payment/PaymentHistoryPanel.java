@@ -30,7 +30,7 @@ public class PaymentHistoryPanel extends JPanel implements Refreshable {
     private final JTextField toField = new JTextField(LocalDate.now().toString(), 9);
     private final JComboBox<String> methodCombo = new JComboBox<>(new String[] {"전체", "카드", "현금", "포인트"});
     private final DefaultTableModel model = UIUtil.tableModel(
-            "결제 번호", "일시", "테이블", "회원", "총액", "카드", "현금", "포인트", "처리 직원");
+            "결제 번호", "일시", "테이블", "회원", "총액", "카드", "현금", "포인트");
     private final JTable table = UIUtil.table(model);
     private final JTextArea receipt = new JTextArea();
     private final PaymentDAO dao = new PaymentDAO();
@@ -86,7 +86,7 @@ public class PaymentHistoryPanel extends JPanel implements Refreshable {
         model.setRowCount(0);
         for (Object[] r : rows) {
             model.addRow(new Object[] {r[0], UIUtil.dateTime((LocalDateTime) r[1]), r[2], r[3], UIUtil.won((Integer) r[4]),
-                    UIUtil.won((Integer) r[5]), UIUtil.won((Integer) r[6]), String.format("%,dP", (Integer) r[7]), r[9]});
+                    UIUtil.won((Integer) r[5]), UIUtil.won((Integer) r[6]), String.format("%,dP", (Integer) r[7])});
         }
         receipt.setText("");
     }
@@ -99,7 +99,7 @@ public class PaymentHistoryPanel extends JPanel implements Refreshable {
         StringBuilder sb = new StringBuilder();
         sb.append("========== 다이스 POS 영수증 ==========\n");
         sb.append("결제 번호 ").append(r[0]).append("   ").append(UIUtil.dateTime((LocalDateTime) r[1])).append('\n');
-        sb.append("테이블 ").append(r[2]).append("   회원 ").append(r[3]).append("   직원 ").append(r[9]).append("\n");
+        sb.append("테이블 ").append(r[2]).append("   회원 ").append(r[3]).append("\n");
         sb.append("---------------------------------------\n");
         try {
             for (Object[] d : dao.findDetails((Integer) r[0])) {

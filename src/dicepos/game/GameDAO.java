@@ -31,6 +31,19 @@ public class GameDAO {
         return list;
     }
 
+    /** 같은 이름의 게임이 이미 있는지 (exceptGameId는 자기 자신, 새로 등록이면 0) */
+    public boolean isNameTaken(String name, int exceptGameId) throws SQLException {
+        try (Connection con = DBUtil.getConnection();
+             PreparedStatement ps = con.prepareStatement("SELECT COUNT(*) FROM game WHERE name = ? AND game_id <> ?")) {
+            ps.setString(1, name);
+            ps.setInt(2, exceptGameId);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1) > 0;
+            }
+        }
+    }
+
     public GameDTO findById(int gameId) throws SQLException {
         try (Connection con = DBUtil.getConnection();
              PreparedStatement ps = con.prepareStatement("SELECT * FROM game WHERE game_id = ?")) {

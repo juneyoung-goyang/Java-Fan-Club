@@ -105,7 +105,6 @@ public class PurchaseOrderPanel extends JPanel implements Refreshable {
         JPanel orderButtons = new JPanel(new FlowLayout(FlowLayout.LEFT));
         orderButtons.add(receiveButton);
         orderButtons.add(cancelButton);
-        orderButtons.add(new JLabel("  '요청' 상태일 때만 입고·취소할 수 있습니다. 입고하면 메뉴 재고와 게임 보유 수량이 늘어납니다."));
         JPanel lists = new JPanel(new GridLayout(1, 2, 8, 0));
         lists.add(new JScrollPane(orderTable));
         lists.add(new JScrollPane(UIUtil.table(detailModel)));

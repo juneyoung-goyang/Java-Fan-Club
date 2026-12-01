@@ -54,6 +54,13 @@ public class Theme {
 
     /** 프로그램을 켤 때 화면을 만들기 전에 한 번 부른다 (PosMain, KioskMain) */
     public static void apply() {
+        // 0) 윈도우·맥 모두 같은 자바 기본 모양(Metal)을 쓴다.
+        //    맥 기본 모양(Aqua)은 드롭다운 높이가 고정이라 글자를 키우면 위로 밀린다.
+        try {
+            UIManager.setLookAndFeel(UIManager.getCrossPlatformLookAndFeelClassName());
+        } catch (Exception e) {
+            // 바꾸지 못하면 원래 모양 그대로 쓴다
+        }
         // 1) 모든 글자를 키운다
         Enumeration<Object> keys = UIManager.getDefaults().keys();
         while (keys.hasMoreElements()) {
@@ -94,6 +101,9 @@ public class Theme {
         UIManager.put("TabbedPane.tabInsets", new InsetsUIResource(8, 18, 8, 18));
         UIManager.put("ScrollBar.width", 18);
         UIManager.put("ComboBox.background", new ColorUIResource(SURFACE));
+        UIManager.put("TextField.inactiveBackground", new ColorUIResource(new Color(0xDDE2E0)));   // 못 쓰는 칸은 회색
+        UIManager.put("TextField.disabledBackground", new ColorUIResource(new Color(0xDDE2E0)));
+        UIManager.put("FormattedTextField.inactiveBackground", new ColorUIResource(new Color(0xDDE2E0)));
         UIManager.put("ComboBox.selectionBackground", new ColorUIResource(BRAND_SOFT));
         UIManager.put("ComboBox.selectionForeground", new ColorUIResource(TEXT));
     }
@@ -150,6 +160,11 @@ public class Theme {
 
     /** 맨 위 로고 줄 (OKPOS처럼 큰 제목). right에는 근무자 정보·버튼 등을 넣는다 */
     public static JPanel logoBar(String logo, String sub, JComponent right) {
+        return logoBar(logo, sub, null, right);
+    }
+
+    /** 로고 줄 가운데에도 무언가(예: 조리중 주문 버튼)를 둘 때 */
+    public static JPanel logoBar(String logo, String sub, JComponent middle, JComponent right) {
         JLabel l = new JLabel(logo);
         l.setFont(font(Font.BOLD, 30f));
         l.setForeground(Color.WHITE);
@@ -172,6 +187,10 @@ public class Theme {
         if (right != null) {
             right.setOpaque(false);
             bar.add(right, java.awt.BorderLayout.EAST);
+        }
+        if (middle != null) {
+            middle.setOpaque(false);
+            bar.add(middle, java.awt.BorderLayout.CENTER);
         }
         return bar;
     }

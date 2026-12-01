@@ -45,7 +45,9 @@ public class EndUsageDialog extends JDialog {
         buttons.add(close);
         JPanel root = new JPanel(new BorderLayout(0, 10));
         root.setBorder(BorderFactory.createEmptyBorder(14, 14, 14, 14));
-        root.add(createContent(parent, table, usageId, this::dispose), BorderLayout.CENTER);
+        root.add(createContent(parent, table, usageId, () -> {
+            if (PaymentDialog.open(this, usageId)) dispose();   // 팝업으로 쓸 때는 결제도 팝업
+        }), BorderLayout.CENTER);
         root.add(buttons, BorderLayout.SOUTH);
         setContentPane(root);
         close.addActionListener(e -> dispose());
@@ -53,8 +55,8 @@ public class EndUsageDialog extends JDialog {
         setLocationRelativeTo(parent);
     }
 
-    /** 이용 시간·요금표와 [결제하기] 버튼. 결제가 끝나면 afterPaid를 부른다. */
-    public static JPanel createContent(Component parent, CafeTableDTO table, int usageId, Runnable afterPaid) throws SQLException {
+    /** 이용 시간·요금표와 [결제하기] 버튼. [결제하기]를 누르면 onPay를 부른다 (테이블 현황은 결제 화면으로 덮는다). */
+    public static JPanel createContent(Component parent, CafeTableDTO table, int usageId, Runnable onPay) throws SQLException {
         TableUsageDTO u = new TableUsageDAO().findById(usageId);
         int minutes = TableUsageDAO.minutesUsed(u);
         int perPerson = FeeCalculator.perPerson(minutes);
@@ -92,9 +94,7 @@ public class EndUsageDialog extends JDialog {
             warn.setText("<html>반납하지 않은 게임: " + String.join(", ", renting) + "<br>먼저 게임 대여·예약에서 반납하세요.</html>");
             payButton.setEnabled(false);
         }
-        payButton.addActionListener(e -> {
-            if (PaymentDialog.open(parent, usageId)) afterPaid.run();   // 결제가 끝나면 알린다
-        });
+        payButton.addActionListener(e -> onPay.run());
 
         JPanel south = new JPanel(new BorderLayout(0, 10));
         south.setOpaque(false);

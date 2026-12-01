@@ -185,6 +185,21 @@ public class GameRentalDAO {
         }
     }
 
+    /** 이 이용 건의 '호출' 상태 예약. 한 줄: {rental_id, 게임 이름, 진열장 위치}. 키오스크가 알림을 띄울 때 쓴다 */
+    public List<Object[]> findCalled(int usageId) throws SQLException {
+        List<Object[]> list = new ArrayList<>();
+        try (Connection con = DBUtil.getConnection();
+             PreparedStatement ps = con.prepareStatement(
+                     "SELECT r.rental_id, g.name, g.location FROM game_rental r JOIN game g ON g.game_id = r.game_id"
+                     + " WHERE r.usage_id = ? AND r.status = '호출' ORDER BY r.rental_id")) {
+            ps.setInt(1, usageId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) list.add(new Object[] {rs.getInt(1), rs.getString(2), rs.getString(3)});
+            }
+        }
+        return list;
+    }
+
     /** 이 이용 건이 아직 반납하지 않은 게임 이름들 (⑤ 이용 종료에서 확인) */
     public List<String> rentingGames(int usageId) throws SQLException {
         List<String> list = new ArrayList<>();

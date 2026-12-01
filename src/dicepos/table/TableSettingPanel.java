@@ -4,7 +4,6 @@ import dicepos.common.Refreshable;
 import dicepos.common.UIUtil;
 import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.awt.event.ItemEvent;
 import java.sql.SQLException;
@@ -68,8 +67,6 @@ public class TableSettingPanel extends JPanel implements Refreshable {
         right.setBorder(BorderFactory.createTitledBorder("룸 정보"));
         right.add(form, BorderLayout.NORTH);
         right.add(buttons, BorderLayout.CENTER);
-        right.add(new JLabel("<html>정원은 룸 크기라서 처음 등록하거나<br>공사했을 때만 바꿉니다.<br>"
-                + "사용 여부 체크를 풀면 바로 사용불가가 됩니다.</html>"), BorderLayout.SOUTH);
 
         preview.setBorder(BorderFactory.createTitledBorder("테이블 현황 미리보기"));
 

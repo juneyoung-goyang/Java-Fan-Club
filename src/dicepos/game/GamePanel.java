@@ -1,6 +1,7 @@
 package dicepos.game;
 
 import dicepos.common.Refreshable;
+import dicepos.common.Theme;
 import dicepos.common.UIUtil;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
@@ -31,9 +32,9 @@ import javax.swing.table.DefaultTableModel;
 public class GamePanel extends JPanel implements Refreshable {
     public static final String[] GENRES = {"파티", "가족", "전략", "추리", "카드"};
 
-    private final DefaultTableModel model = UIUtil.tableModel("번호", "이름", "장르", "인원", "난이도", "시간", "보유", "대여중", "상태", "위치");
+    private final DefaultTableModel model = UIUtil.tableModel("번호", "이름", "장르", "인원", "난이도", "시간", "보유", "대여중", "위치");
     private final JTable table = UIUtil.table(model);
-    private final DefaultTableModel topModel = UIUtil.tableModel("순위", "게임", "추천 수", "선택 수");
+    private final JButton addButton = new JButton("등록");   // [새로 입력]을 눌러야 켜진다
     private final JTextField searchField = new JTextField(15);
 
     private final JTextField nameField = new JTextField(12);
@@ -103,17 +104,18 @@ public class GamePanel extends JPanel implements Refreshable {
         form.add(new JLabel("보유 수량"));
         form.add(stockLabel);
 
-        JButton addButton = new JButton("등록");
         JButton editButton = new JButton("수정");
         JButton deleteButton = new JButton("삭제");
         JButton discardButton = new JButton("폐기 처리");
         JButton clearButton = new JButton("새로 입력");
+        Theme.primary(addButton);
+        addButton.setEnabled(false);
         JPanel buttons = new JPanel(new GridLayout(2, 3, 5, 5));
+        buttons.add(clearButton);   // [새로 입력] 오른쪽에 [등록]
         buttons.add(addButton);
         buttons.add(editButton);
         buttons.add(deleteButton);
         buttons.add(discardButton);
-        buttons.add(clearButton);
 
         JPanel right = new JPanel(new BorderLayout(0, 8));
         right.setBorder(BorderFactory.createTitledBorder("게임 정보"));
@@ -121,16 +123,12 @@ public class GamePanel extends JPanel implements Refreshable {
         right.add(buttons, BorderLayout.CENTER);
         right.add(new JLabel("<html>새 게임은 보유 0개로 등록되고,<br>발주 관리에서 입고하면 늘어납니다.</html>"), BorderLayout.SOUTH);
 
-        JPanel topBox = new JPanel(new BorderLayout());
-        topBox.setBorder(BorderFactory.createTitledBorder("많이 추천된 게임 TOP 5"));
-        JScrollPane topScroll = new JScrollPane(UIUtil.table(topModel));
-        topScroll.setPreferredSize(new java.awt.Dimension(400, 130));
-        topBox.add(topScroll);
-
         add(top, BorderLayout.NORTH);
         add(new JScrollPane(table), BorderLayout.CENTER);
         add(right, BorderLayout.EAST);
-        add(topBox, BorderLayout.SOUTH);
+
+        int[] widths = {40, 150, 46, 64, 72, 50, 40, 52, 46};   // 게임 이름 칸을 넓게
+        for (int i = 0; i < widths.length; i++) table.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
 
         // 슬라이더를 움직이면 ★을 바로 바꾼다
         difficultySlider.addChangeListener(e -> starLabel.setText(stars(difficultySlider.getValue())));
@@ -142,7 +140,11 @@ public class GamePanel extends JPanel implements Refreshable {
         editButton.addActionListener(e -> edit());
         deleteButton.addActionListener(e -> delete());
         discardButton.addActionListener(e -> discard());
-        clearButton.addActionListener(e -> clearForm());
+        clearButton.addActionListener(e -> {
+            clearForm();
+            addButton.setEnabled(true);   // [새로 입력]을 눌러야 [등록]을 쓸 수 있다
+            nameField.requestFocus();
+        });
         refresh();
     }
 
@@ -156,11 +158,6 @@ public class GamePanel extends JPanel implements Refreshable {
         try {
             list = dao.search(searchField.getText().trim());
             busy = dao.busyMap();
-            topModel.setRowCount(0);
-            int rank = 1;
-            for (Object[] r : dao.top5Recommended()) {
-                topModel.addRow(new Object[] {rank++, r[0], r[1] + "번", r[2] + "번"});
-            }
         } catch (SQLException e) {
             UIUtil.dbError(this, e);
             return;
@@ -169,7 +166,7 @@ public class GamePanel extends JPanel implements Refreshable {
         for (GameDTO g : list) {
             model.addRow(new Object[] {g.getGameId(), g.getName(), g.getGenre(), g.getMinPlayer() + "~" + g.getMaxPlayer() + "명",
                     stars(g.getDifficulty()), g.getPlayMin() + "분", g.getStock(), busy.getOrDefault(g.getGameId(), 0),
-                    g.getStatus(), g.getLocation() == null ? "" : g.getLocation()});
+                    g.getLocation() == null ? "" : g.getLocation()});
         }
     }
 
@@ -181,6 +178,7 @@ public class GamePanel extends JPanel implements Refreshable {
     private void fillForm() {
         GameDTO g = selected();
         if (g == null) return;
+        addButton.setEnabled(false);   // 표에서 고른 게임은 [수정]으로 바꾼다
         nameField.setText(g.getName());
         genreCombo.setSelectedItem(g.getGenre());
         minSpinner.setValue(g.getMinPlayer());
@@ -205,6 +203,7 @@ public class GamePanel extends JPanel implements Refreshable {
         locationField.setText("");
         normalRadio.setSelected(true);
         stockLabel.setText("-");
+        addButton.setEnabled(false);
     }
 
     /** 폼 값 검사 후 DTO로. 틀리면 null */
@@ -235,6 +234,10 @@ public class GamePanel extends JPanel implements Refreshable {
         GameDTO g = readForm(0, 0);
         if (g == null) return;
         try {
+            if (dao.isNameTaken(g.getName(), 0)) {
+                UIUtil.warn(this, "이미 있는 게임 이름입니다.");
+                return;
+            }
             dao.insert(g);
             refresh();
             clearForm();
@@ -256,6 +259,10 @@ public class GamePanel extends JPanel implements Refreshable {
             return;
         }
         try {
+            if (dao.isNameTaken(g.getName(), g.getGameId())) {
+                UIUtil.warn(this, "이미 있는 게임 이름입니다.");
+                return;
+            }
             dao.update(g);
             refresh();
         } catch (SQLException e) {

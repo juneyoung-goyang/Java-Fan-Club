@@ -27,7 +27,7 @@ import javax.swing.SwingConstants;
 /** [키오스크] 게임 추천 · 대여 신청 · 예약 (③ 김은별) */
 public class KioskRecommendPanel extends JPanel implements KioskScreen {
     private final KioskFrame kiosk;
-    private final JSpinner peopleSpinner = new JSpinner(new SpinnerNumberModel(2, 1, 12, 1));
+    private final JSpinner peopleSpinner = new JSpinner(new SpinnerNumberModel(2, 1, 6, 1));   // 모든 방 최대 6명
     private final JSlider difficultySlider = new JSlider(1, 5, 3);
     private final JLabel starLabel = new JLabel();
     private final ButtonGroup timeGroup = new ButtonGroup();
@@ -189,8 +189,7 @@ public class KioskRecommendPanel extends JPanel implements KioskScreen {
             int people = (Integer) peopleSpinner.getValue();
             results = gameDAO.recommend(people, difficultySlider.getValue(), maxMinutes, genre);
             if (results.isEmpty()) {
-                showMessage(people > 6 ? "조건에 맞는 게임이 없습니다. 6인 이하로 설정해 주세요."
-                        : "조건에 맞는 게임이 없습니다. 난이도나 시간 조건을 바꿔 보세요.");
+                showMessage("조건에 맞는 게임이 없습니다. 난이도나 시간 조건을 바꿔 보세요.");
                 return;
             }
             for (GameDTO g : results) {
@@ -252,14 +251,17 @@ public class KioskRecommendPanel extends JPanel implements KioskScreen {
         info.add(name);
         info.add(new JLabel(g.getGenre() + " · " + g.getMinPlayer() + "~" + g.getMaxPlayer() + "명 · " + g.getPlayMin() + "분 · "
                 + GamePanel.stars(g.getDifficulty())));
-        JLabel state = new JLabel(available > 0 ? "지금 빌릴 수 있어요 (" + available + "개)" : "모두 대여 중 (예약 가능)");
+        JLabel state = new JLabel(available > 0 ? "현재 재고: " + available + "개" : "현재 재고: 0개 (예약 가능)");
         state.setFont(Theme.font(Font.BOLD, 16f));
         state.setForeground(available > 0 ? Theme.BRAND_DARK : new Color(0xB5651D));
         info.add(state);
 
-        JButton choose = Theme.big(available > 0 ? "이 게임 할래요" : "예약하기", 18f);
-        if (available > 0) Theme.primary(choose);
-        choose.addActionListener(e -> choose(g));
+        JButton choose = Theme.primary(Theme.big("이 게임 할래요", 18f));
+        choose.addActionListener(e -> {
+            // 재고가 없으면 예약할지 먼저 묻는다
+            if (available <= 0 && !UIUtil.confirm(this, g.getName() + "은(는) 지금 모두 대여 중입니다.\n예약하시겠습니까?")) return;
+            choose(g);
+        });
 
         JPanel card = new JPanel(new BorderLayout(0, 10));
         card.setBackground(available > 0 ? new Color(0xEEF8F2) : new Color(0xFFF4E3));

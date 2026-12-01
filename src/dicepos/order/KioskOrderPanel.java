@@ -260,7 +260,7 @@ public class KioskOrderPanel extends JPanel implements KioskScreen {
         return b;
     }
 
-    /** 확인 팝업 → 장바구니 전체를 한 주문으로 저장 (경로 '키오스크', 상태 '접수') */
+    /** 확인 팝업 → 장바구니 전체를 한 주문으로 저장 (경로 '키오스크', 상태 '조리중') */
     private void order() {
         StringBuilder sb = new StringBuilder("아래와 같이 주문할까요?\n\n");
         int total = 0;
@@ -273,7 +273,7 @@ public class KioskOrderPanel extends JPanel implements KioskScreen {
             return;
         }
         try {
-            new OrderDAO().saveOrder(usage.getUsageId(), null, "키오스크", "접수", new ArrayList<>(cart));
+            new OrderDAO().saveOrder(usage.getUsageId(), null, "키오스크", "조리중", new ArrayList<>(cart));
             UIUtil.info(this, "주문이 접수되었습니다. 잠시만 기다려 주세요!");
             cart.clear();
             showCart();

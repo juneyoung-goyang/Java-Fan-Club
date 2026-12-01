@@ -11,6 +11,7 @@ import java.time.LocalDate;
 import javax.swing.BorderFactory;
 import javax.swing.ButtonGroup;
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
@@ -34,11 +35,12 @@ public class StaffDialog extends JDialog {
     private final JPasswordField pwCheckField = new JPasswordField(12);
     private final JRadioButton adminRadio = new JRadioButton("관리자");
     private final JRadioButton staffRadio = new JRadioButton("직원", true);
-    private final JComboBox<String> typeCombo = new JComboBox<>(new String[] {"시간제", "정규직", "계약직"});
+    private final JComboBox<String> typeCombo = new JComboBox<>(new String[] {"시간제", "정규직"});
     private final JTextField wageField = new JTextField(12);
     private final JTextField monthlyField = new JTextField(12);
     private final JTextField hireField = new JTextField(LocalDate.now().toString(), 12);
-    private final JTextField contractEndField = new JTextField(12);
+    private static final String[] DAYS = {"월", "화", "수", "목", "금", "토", "일"};
+    private final JCheckBox[] dayChecks = new JCheckBox[DAYS.length];   // 근무 요일
     private final JTextField workTimeField = new JTextField(12);
     private final JComboBox<String> statusCombo = new JComboBox<>(new String[] {"재직", "퇴사"});
     private final JTextField addressField = new JTextField(20);
@@ -70,6 +72,12 @@ public class StaffDialog extends JDialog {
         phonePanel.add(new JLabel(" - "));
         phonePanel.add(phone3);
 
+        JPanel dayPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        for (int i = 0; i < DAYS.length; i++) {
+            dayChecks[i] = new JCheckBox(DAYS[i]);
+            dayPanel.add(dayChecks[i]);
+        }
+
         JPanel form = new JPanel(new GridLayout(0, 2, 6, 6));
         addRow(form, "이름 *", nameField);
         addRow(form, "아이디 *", idField);
@@ -79,14 +87,12 @@ public class StaffDialog extends JDialog {
         addRow(form, "권한 *", rolePanel);
         addRow(form, "고용 형태 *", typeCombo);
         addRow(form, "시급 (시간제)", wageField);
-        addRow(form, "월 기본급 (정규·계약)", monthlyField);
+        addRow(form, "월 기본급 (정규직)", monthlyField);
         addRow(form, "입사일 * (예: 2026-08-15)", hireField);
-        addRow(form, "계약 종료일 (계약직)", contractEndField);
+        addRow(form, "근무 요일", dayPanel);
         addRow(form, "기본 근무 시간대", workTimeField);
         if (old != null) addRow(form, "재직 상태", statusCombo);
         addRow(form, "주소", addressField);
-
-        JLabel note = new JLabel("* 필수 입력. 고용 형태를 고르면 시급 / 월 기본급 칸 중 하나만 켜집니다. 시급이 최저시급보다 낮으면 저장할 수 없습니다.");
 
         JButton saveButton = new JButton("저장");
         JButton cancelButton = new JButton("취소");
@@ -95,7 +101,6 @@ public class StaffDialog extends JDialog {
         buttons.add(cancelButton);
 
         JPanel south = new JPanel(new BorderLayout());
-        south.add(note, BorderLayout.NORTH);
         south.add(buttons, BorderLayout.SOUTH);
 
         JPanel root = new JPanel(new BorderLayout(0, 10));
@@ -104,7 +109,7 @@ public class StaffDialog extends JDialog {
         root.add(south, BorderLayout.SOUTH);
         setContentPane(root);
 
-        // 고용 형태에 따라 시급 / 월 기본급 / 계약 종료일 칸을 켜고 끈다
+        // 고용 형태에 따라 시급 / 월 기본급 칸을 켜고 끈다 (못 쓰는 칸은 회색)
         typeCombo.addItemListener(e -> {
             if (e.getStateChange() == ItemEvent.SELECTED) updateTypeFields();
         });
@@ -134,7 +139,8 @@ public class StaffDialog extends JDialog {
         wageField.setText(s.getHourlyWage() == null ? "" : String.valueOf(s.getHourlyWage()));
         monthlyField.setText(s.getMonthlyPay() == null ? "" : String.valueOf(s.getMonthlyPay()));
         hireField.setText(s.getHireDate().toString());
-        contractEndField.setText(s.getContractEnd() == null ? "" : s.getContractEnd().toString());
+        String days = s.getWorkDays() == null ? "" : s.getWorkDays();
+        for (int i = 0; i < DAYS.length; i++) dayChecks[i].setSelected(days.contains(DAYS[i]));
         workTimeField.setText(s.getWorkTime() == null ? "" : s.getWorkTime());
         statusCombo.setSelectedItem(s.getStatus());
         addressField.setText(s.getAddress() == null ? "" : s.getAddress());
@@ -145,10 +151,8 @@ public class StaffDialog extends JDialog {
         boolean hourly = "시간제".equals(type);
         wageField.setEnabled(hourly);
         monthlyField.setEnabled(!hourly);
-        contractEndField.setEnabled("계약직".equals(type));
         if (hourly) monthlyField.setText("");
         else wageField.setText("");
-        if (!"계약직".equals(type)) contractEndField.setText("");
     }
 
     private boolean isDigits(String text, int minLength, int maxLength) {
@@ -211,14 +215,12 @@ public class StaffDialog extends JDialog {
             UIUtil.warn(this, "입사일을 2026-08-15 처럼 입력하세요.");
             return;
         }
-        LocalDate contractEnd = null;
-        if ("계약직".equals(type)) {
-            contractEnd = UIUtil.toDate(contractEndField.getText());
-            if (contractEnd == null || !contractEnd.isAfter(hireDate)) {
-                UIUtil.warn(this, "계약 종료일을 입사일보다 뒤의 날짜로 입력하세요.");
-                return;
-            }
+        // 근무 요일: 고른 요일을 "월,수,금"처럼 쉼표로 이어 저장 (하나도 안 고르면 null)
+        StringBuilder days = new StringBuilder();
+        for (int i = 0; i < DAYS.length; i++) {
+            if (dayChecks[i].isSelected()) days.append(days.length() == 0 ? "" : ",").append(DAYS[i]);
         }
+        String workDays = days.length() == 0 ? null : days.toString();
 
         try {
             int myId = old == null ? 0 : old.getStaffId();
@@ -237,7 +239,7 @@ public class StaffDialog extends JDialog {
             String workTime = emptyToNull(workTimeField.getText());
             String address = emptyToNull(addressField.getText());
             StaffDTO s = new StaffDTO(myId, loginId, hash, salt, name, p1, p2, p3, role, type, wage, monthly,
-                    hireDate, contractEnd, status, address, workTime, old == null ? null : old.getMemo());
+                    hireDate, workDays, status, address, workTime, old == null ? null : old.getMemo());
             if (old == null) dao.insert(s);
             else dao.update(s);
             saved = true;

@@ -38,6 +38,19 @@ public class WorkLogDAO {
         }
     }
 
+    /** 지금 근무 중인(출근하고 아직 퇴근하지 않은) 직원. 한 줄: {staff_id, 이름}. 먼저 출근한 순서 */
+    public List<Object[]> findOnDuty() throws SQLException {
+        String sql = "SELECT s.staff_id, s.name FROM work_log w JOIN staff s ON s.staff_id = w.staff_id"
+                   + " WHERE w.clock_out IS NULL GROUP BY s.staff_id, s.name ORDER BY MIN(w.clock_in)";
+        List<Object[]> list = new ArrayList<>();
+        try (Connection con = DBUtil.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) list.add(new Object[] {rs.getInt(1), rs.getString(2)});
+        }
+        return list;
+    }
+
     /** 출근: 오늘 날짜와 지금 시각으로 기록을 만든다. */
     public void clockIn(int staffId) throws SQLException {
         try (Connection con = DBUtil.getConnection();

@@ -60,10 +60,8 @@ public class FeeSettingPanel extends JPanel implements Refreshable {
         left.add(buttons, BorderLayout.CENTER);
         left.add(exampleLabel, BorderLayout.SOUTH);
 
-        add(left, BorderLayout.WEST);
         add(new JScrollPane(table), BorderLayout.CENTER);
-        add(new JLabel("이미 적용이 시작된 요금은 지난 결제에 쓰였으므로 고치지 않고, 새 적용 시작일로 새 요금을 등록합니다."),
-                BorderLayout.SOUTH);
+        add(left, BorderLayout.EAST);   // 요금 입력창은 오른쪽 (다른 관리자 화면과 같게)
 
         table.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) fillForm();

@@ -4,9 +4,11 @@ import dicepos.common.FeeCalculator;
 import dicepos.common.Refreshable;
 import dicepos.common.Theme;
 import dicepos.common.UIUtil;
+import dicepos.payment.PaymentDialog;
 import dicepos.member.MemberDAO;
 import dicepos.member.MemberDTO;
 import java.awt.BorderLayout;
+import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
@@ -32,7 +34,7 @@ import javax.swing.SwingUtilities;
  * 왼쪽은 룸 카드, 오른쪽은 빈 공간이었다가 카드를 고르거나 버튼을 누르면 그 내용이 채워진다. (팝업 대신)
  */
 public class TableStatusPanel extends JPanel implements Refreshable {
-    private static final int COLUMNS = 4;   // 한 줄에 카드 4개
+    private static final int COLUMNS = 3;   // 한 줄에 카드 3개 (왼쪽 카드 : 오른쪽 칸 = 5 : 5)
 
     private final JPanel grid = new JPanel();
     private final JPanel detail = new JPanel(new BorderLayout());   // 오른쪽 내용 칸
@@ -49,7 +51,8 @@ public class TableStatusPanel extends JPanel implements Refreshable {
     private String mode = "요약";   // 오른쪽 칸에 무엇을 보여 주는지: 요약 / 요금 / 종료
 
     public TableStatusPanel() {
-        super(new BorderLayout(12, 10));
+        super(new CardLayout());   // "현황" 화면 위에 "결제" 화면을 덮는다
+        JPanel main = new JPanel(new BorderLayout(12, 10));
 
         JButton refreshButton = new JButton("새로 고침");
         timeLabel.setForeground(Theme.MUTED);
@@ -90,13 +93,15 @@ public class TableStatusPanel extends JPanel implements Refreshable {
         }
 
         JPanel right = new JPanel(new BorderLayout(0, 12));
-        right.setPreferredSize(new Dimension(390, 0));
         right.add(detailCard, BorderLayout.CENTER);
         right.add(buttons, BorderLayout.SOUTH);
 
-        add(top, BorderLayout.NORTH);
-        add(gridScroll, BorderLayout.CENTER);
-        add(right, BorderLayout.EAST);
+        JPanel halves = new JPanel(new GridLayout(1, 2, 14, 0));   // 5 : 5
+        halves.add(gridScroll);
+        halves.add(right);
+        main.add(top, BorderLayout.NORTH);
+        main.add(halves, BorderLayout.CENTER);
+        add(main, "현황");
 
         startButton.addActionListener(e -> startUsage());
         endButton.addActionListener(e -> endUsage());
@@ -279,11 +284,12 @@ public class TableStatusPanel extends JPanel implements Refreshable {
         if (StartUsageDialog.open(this, selected.getTable())) refresh();
     }
 
-    /** [이용 종료]: 이용 시간·요금·결제할 금액을 오른쪽 칸에 보여 준다. [결제하기]도 그 안에 있다. */
+    /** [이용 종료]: 이용 시간·요금·결제할 금액을 오른쪽 칸에 보여 준다. [결제하기]를 누르면 결제 화면이 전체를 덮는다. */
     private void endUsage() {
         if (selected == null || selected.getUsage() == null) return;
+        int usageId = selected.getUsage().getUsageId();
         try {
-            JPanel body = EndUsageDialog.createContent(this, selected.getTable(), selected.getUsage().getUsageId(), this::refresh);
+            JPanel body = EndUsageDialog.createContent(this, selected.getTable(), usageId, () -> showPayment(usageId));
             mode = "종료";
             showDetail(selected.getTable().getTableName() + " · 이용 종료", body);
         } catch (SQLException e) {
@@ -291,18 +297,67 @@ public class TableStatusPanel extends JPanel implements Refreshable {
         }
     }
 
-    /** [요금 계산]: 지금까지의 요금만 오른쪽 칸에 보여 준다. DB는 바꾸지 않는다. */
+    /** ② 결제 화면으로 테이블 현황 전체를 덮는다. 결제가 끝나면 테이블을 비우고(초기화) 돌아온다 */
+    private void showPayment(int usageId) {
+        CardLayout cl = (CardLayout) getLayout();
+        JPanel[] holder = new JPanel[1];
+        holder[0] = PaymentDialog.createPanel(this, usageId, paid -> {
+            cl.show(this, "현황");
+            remove(holder[0]);
+            if (paid) {
+                mode = "요약";
+                refresh();   // 결제 완료 → 빈자리로
+            }
+        });
+        if (holder[0] == null) return;
+        add(holder[0], "결제");
+        cl.show(this, "결제");
+    }
+
+    /** [요금 계산]: 지금까지의 이용료 + 음식값 합계를 오른쪽 칸에 보여 준다. DB는 바꾸지 않는다. */
     private void showFee() {
         TableUsageDTO u = selected.getUsage();
         int minutes = TableUsageDAO.minutesUsed(u);
         try {
             int perPerson = FeeCalculator.perPerson(minutes);
-            mode = "요금";
-            showDetail(selected.getTable().getTableName() + " · 지금까지 요금", rows(
+            int fee = perPerson * u.getPeople();
+            // 같은 메뉴는 한 줄로 합친다
+            java.util.Map<String, int[]> foods = new java.util.LinkedHashMap<>();   // 이름 → {수량, 금액}
+            for (dicepos.order.OrderDetailDTO d : new dicepos.order.OrderDAO().findDetailsByUsage(u.getUsageId())) {
+                int[] v = foods.computeIfAbsent(d.getMenuName(), k -> new int[2]);
+                v[0] += d.getQty();
+                v[1] += d.getSubtotal();
+            }
+            int food = 0;
+            java.util.List<String> pairs = new java.util.ArrayList<>(java.util.Arrays.asList(
                     "이용 시간", UIUtil.minutes(minutes),
-                    "1인 요금", UIUtil.won(perPerson),
-                    "인원", u.getPeople() + "명",
-                    "이용료", UIUtil.won(perPerson * u.getPeople())));
+                    "이용료", UIUtil.won(perPerson) + " × " + u.getPeople() + "명 = " + UIUtil.won(fee)));
+            for (java.util.Map.Entry<String, int[]> f : foods.entrySet()) {
+                pairs.add(f.getKey() + " x" + f.getValue()[0]);
+                pairs.add(UIUtil.won(f.getValue()[1]));
+                food += f.getValue()[1];
+            }
+            if (foods.isEmpty()) {
+                pairs.add("음식");
+                pairs.add("없음");
+            }
+            JPanel body = new JPanel(new BorderLayout(0, 12));
+            body.setOpaque(false);
+            body.add(rows(pairs.toArray(new String[0])), BorderLayout.NORTH);
+            JLabel totalTitle = new JLabel("합계 (이용료 + 음식)");
+            totalTitle.setFont(Theme.font(Font.BOLD, 18f));
+            JLabel totalLabel = new JLabel(UIUtil.won(fee + food));
+            totalLabel.setFont(Theme.font(Font.BOLD, 28f));
+            totalLabel.setForeground(Theme.BRAND_DARK);
+            JPanel totalRow = new JPanel(new BorderLayout());
+            totalRow.setOpaque(false);
+            totalRow.setBorder(BorderFactory.createCompoundBorder(
+                    BorderFactory.createMatteBorder(2, 0, 0, 0, Theme.LINE), BorderFactory.createEmptyBorder(10, 0, 0, 0)));
+            totalRow.add(totalTitle, BorderLayout.WEST);
+            totalRow.add(totalLabel, BorderLayout.EAST);
+            body.add(totalRow, BorderLayout.CENTER);
+            mode = "요금";
+            showDetail(selected.getTable().getTableName() + " · 지금까지 요금", body);
         } catch (SQLException e) {
             UIUtil.dbError(this, e);
         }
