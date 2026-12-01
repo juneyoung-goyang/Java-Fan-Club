@@ -50,12 +50,9 @@ public class MemberPanel extends JPanel implements Refreshable {
         searchTitle.setFont(Theme.font(Font.BOLD, 20f));
         searchField.setFont(Theme.font(Font.BOLD, 26f));
         searchField.setPreferredSize(new Dimension(260, 54));
-        JLabel searchHint = new JLabel("입력하면 바로 찾습니다");
-        searchHint.setForeground(Theme.MUTED);
         JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT, 14, 0));
         top.add(searchTitle);
         top.add(searchField);
-        top.add(searchHint);
         Theme.card(top, 12);
         searchField.addKeyListener(new KeyAdapter() {
             @Override
@@ -121,9 +118,6 @@ public class MemberPanel extends JPanel implements Refreshable {
         form.setOpaque(false);
         genderPanel.setOpaque(false);
         phonePanel.setOpaque(false);
-        JLabel note = new JLabel("<html>등급: 누적 결제 10만 원 이상 실버, 30만 원 이상 골드<br>"
-                + "적립: 카드·현금의 일반 1%, 실버 3%, 골드 5%</html>");
-        note.setForeground(Theme.MUTED);
 
         JPanel formBody = new JPanel(new BorderLayout(0, 16));
         formBody.setOpaque(false);
@@ -132,7 +126,6 @@ public class MemberPanel extends JPanel implements Refreshable {
         JPanel right = new JPanel(new BorderLayout(0, 14));
         right.add(formHead, BorderLayout.NORTH);
         right.add(formBody, BorderLayout.CENTER);
-        right.add(note, BorderLayout.SOUTH);
         Theme.card(right, 14);
 
         JPanel rightHolder = new JPanel(new BorderLayout());   // 폼은 위쪽에 붙인다

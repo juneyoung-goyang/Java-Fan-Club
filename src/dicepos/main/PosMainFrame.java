@@ -61,7 +61,7 @@ public class PosMainFrame extends JFrame {
         setMinimumSize(new Dimension(1100, 700));
         setLocationRelativeTo(null);   // 화면 가운데
 
-        JLabel hello = new JLabel("왼쪽에서 화면을 고르세요", SwingConstants.CENTER);
+        JLabel hello = new JLabel("", SwingConstants.CENTER);   // 처음 화면은 비워 둔다
         hello.setFont(Theme.font(Font.BOLD, 22f));
         hello.setForeground(Theme.MUTED);
         center.add(hello, "처음");
@@ -153,17 +153,13 @@ public class PosMainFrame extends JFrame {
     private JPanel makeClosedScreen() {
         JLabel title = new JLabel("근무 중인 직원이 없습니다", SwingConstants.CENTER);
         title.setFont(Theme.font(Font.BOLD, 26f));
-        JLabel text = new JLabel("[출근]을 누르고 아이디와 비밀번호를 입력하면 POS를 쓸 수 있습니다.", SwingConstants.CENTER);
-        text.setFont(Theme.font(Font.PLAIN, 17f));
-        text.setForeground(Theme.MUTED);
         JButton inButton = Theme.primary(Theme.big("출근", 22f));
         inButton.setPreferredSize(new Dimension(220, 70));
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
         buttons.setOpaque(false);
         buttons.add(inButton);
-        JPanel box = new JPanel(new GridLayout(3, 1, 0, 12));
+        JPanel box = new JPanel(new GridLayout(2, 1, 0, 16));
         box.add(title);
-        box.add(text);
         box.add(buttons);
         Theme.card(box, 36);
         JPanel p = new JPanel(new GridBagLayout());   // 가운데에 모은다
@@ -269,6 +265,7 @@ public class PosMainFrame extends JFrame {
         Object[] first = onDuty.get(0);
         Session.login((Integer) first[0], (String) first[1]);   // "근무 중인 사람이 있다"는 표시
         setMenusEnabled(true);
+        showAdminState();   // 관리자 확인 전에는 관리자 메뉴를 숨긴다
     }
 
     /** 출근을 기록하고 근무 중인 직원을 다시 보여 준다 */

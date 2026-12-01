@@ -121,7 +121,6 @@ public class GamePanel extends JPanel implements Refreshable {
         right.setBorder(BorderFactory.createTitledBorder("게임 정보"));
         right.add(form, BorderLayout.NORTH);
         right.add(buttons, BorderLayout.CENTER);
-        right.add(new JLabel("<html>새 게임은 보유 0개로 등록되고,<br>발주 관리에서 입고하면 늘어납니다.</html>"), BorderLayout.SOUTH);
 
         add(top, BorderLayout.NORTH);
         add(new JScrollPane(table), BorderLayout.CENTER);

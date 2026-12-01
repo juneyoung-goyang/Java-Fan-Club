@@ -315,12 +315,9 @@ public class OrderPanel extends JPanel implements Refreshable {
         });
         int[] w = {90, 90, 420, 100, 90, 90, 100};
         for (int i = 0; i < w.length; i++) allTable.getColumnModel().getColumn(i).setPreferredWidth(w[i]);
-        JLabel hint = new JLabel("조리중인 주문을 고르고 [호출]을 누르면 손님 키오스크에 \"조리완료, 픽업해 주세요\" 알림이 뜹니다.");
-        hint.setForeground(Theme.MUTED);
 
         JPanel body = new JPanel(new BorderLayout(0, 10));
         body.add(new JScrollPane(allTable), BorderLayout.CENTER);
-        body.add(hint, BorderLayout.SOUTH);
         Theme.card(body, 12);
 
         JPanel p = new JPanel(new BorderLayout(0, 12));

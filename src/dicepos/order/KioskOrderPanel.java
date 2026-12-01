@@ -239,12 +239,6 @@ public class KioskOrderPanel extends JPanel implements KioskScreen {
             cartRows.add(row);
             total += item.getSubtotal();
         }
-        if (cart.isEmpty()) {
-            JLabel empty = new JLabel("메뉴를 누르면 여기에 담깁니다.", SwingConstants.CENTER);
-            empty.setForeground(Theme.MUTED);
-            empty.setBorder(BorderFactory.createEmptyBorder(40, 0, 40, 0));
-            cartRows.add(empty);
-        }
         cartRows.revalidate();
         cartRows.repaint();
         totalLabel.setText("합계 " + UIUtil.won(total));

@@ -49,7 +49,6 @@ public class PaymentHistoryPanel extends JPanel implements Refreshable {
         top.add(new JLabel("  결제 수단"));
         top.add(methodCombo);
         top.add(searchButton);
-        top.add(new JLabel("   표의 결제를 누르면 아래에 영수증이 나옵니다."));
 
         receipt.setEditable(false);
         receipt.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));

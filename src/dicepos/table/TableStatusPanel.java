@@ -26,7 +26,6 @@ import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
-import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
 /**
@@ -60,9 +59,6 @@ public class TableStatusPanel extends JPanel implements Refreshable {
         legend.add(chip("빈자리", TableCard.EMPTY));
         legend.add(chip("이용 중", TableCard.USING));
         legend.add(chip("사용불가", TableCard.OFF));
-        JLabel auto = new JLabel("  1분마다 자동으로 새로 고칩니다.");
-        auto.setForeground(Theme.MUTED);
-        legend.add(auto);
         JPanel top = new JPanel(new BorderLayout());
         top.add(legend, BorderLayout.WEST);
         top.add(timeLabel, BorderLayout.EAST);
@@ -238,11 +234,7 @@ public class TableStatusPanel extends JPanel implements Refreshable {
     private void showSummary() {
         mode = "요약";
         if (selected == null) {
-            JLabel hint = new JLabel("<html><center>왼쪽에서 룸 카드를 누르면<br>여기에 내용이 나옵니다.</center></html>", SwingConstants.CENTER);
-            hint.setFont(Theme.font(Font.PLAIN, 17f));
-            hint.setForeground(Theme.MUTED);
-            hint.setBorder(BorderFactory.createEmptyBorder(60, 0, 0, 0));
-            showDetail("룸을 고르세요", hint);
+            showDetail("룸을 고르세요", null);
             return;
         }
         CafeTableDTO t = selected.getTable();

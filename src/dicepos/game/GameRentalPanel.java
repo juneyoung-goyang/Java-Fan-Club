@@ -48,7 +48,6 @@ public class GameRentalPanel extends JPanel implements Refreshable {
         top.add(new JLabel("  테이블"));
         top.add(usageCombo);
         top.add(rentButton);
-        top.add(new JLabel("  (대여 가능하면 바로 대여, 모두 나가 있으면 예약)"));
 
         JButton returnButton = new JButton("반납");
         JPanel rentBox = new JPanel(new BorderLayout());
@@ -74,7 +73,6 @@ public class GameRentalPanel extends JPanel implements Refreshable {
 
         add(top, BorderLayout.NORTH);
         add(center, BorderLayout.CENTER);
-        add(new JLabel("[반납]하면 같은 게임의 첫 번째 예약이 '호출'로 바뀝니다. 게임을 건네고 [전달 완료]를 누르세요."), BorderLayout.SOUTH);
 
         rentButton.addActionListener(e -> rent());
         returnButton.addActionListener(e -> returnGame());
