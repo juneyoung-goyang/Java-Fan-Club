@@ -176,7 +176,9 @@ public class Theme {
         s.setVerticalAlignment(SwingConstants.BOTTOM);
         JPanel left = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 12, 0));
         left.setOpaque(false);
-        left.add(icon("dice", 36, Color.WHITE));
+        // 로고 그림: 그림 파일(src/dicepos/images/dice.png, 흰 선 + 투명 바탕)을 ImageIcon으로 붙인다
+        java.net.URL dice = Theme.class.getResource("/dicepos/images/dice.png");
+        if (dice != null) left.add(new JLabel(new javax.swing.ImageIcon(dice)));
         left.add(l);
         left.add(s);
 
@@ -199,7 +201,7 @@ public class Theme {
 
     /**
      * 그림으로 그리는 작은 아이콘 (글꼴에 따라 특수문자가 안 보일 수 있어서 직접 그린다).
-     * kind: "dice"(주사위), "cup"(컵), "clock"(시계)
+     * kind: "cup"(컵), "clock"(시계). 로고 주사위는 그림 파일(dice.png)을 쓴다
      */
     public static JComponent icon(String kind, int size, Color color) {
         JComponent c = new JComponent() {
@@ -211,16 +213,7 @@ public class Theme {
                 int x = (getWidth() - s) / 2, y = (getHeight() - s) / 2;
                 g2.setColor(color);
                 g2.setStroke(new BasicStroke(Math.max(2f, s / 14f)));
-                if (kind.equals("dice")) {
-                    // 2가 나온 주사위: 둥근 네모 + 왼쪽 위, 오른쪽 아래 점 두 개
-                    int sw = Math.max(2, s / 18);                       // 테두리 두께
-                    g2.setStroke(new BasicStroke(sw));
-                    g2.drawRoundRect(x + sw / 2, y + sw / 2, s - sw, s - sw, s / 4, s / 4);   // 선이 잘리지 않게 안쪽으로
-                    int d = Math.max(4, s * 9 / 50);                  // 점 지름 (네모의 약 18%)
-                    int a = s * 27 / 100, b = s * 73 / 100;            // 점 중심 위치 (27%, 73%)
-                    g2.fillOval(x + a - d / 2, y + a - d / 2, d, d);
-                    g2.fillOval(x + b - d / 2, y + b - d / 2, d, d);
-                } else if (kind.equals("cup")) {
+                if (kind.equals("cup")) {
                     g2.drawRoundRect(x + s / 8, y + s / 3, s * 5 / 8, s * 5 / 9, s / 6, s / 6);
                     g2.drawArc(x + s * 5 / 8, y + s * 4 / 9, s / 3, s / 4, -90, 180);
                     g2.drawLine(x + s / 3, y + s / 12, x + s / 3, y + s / 4);
