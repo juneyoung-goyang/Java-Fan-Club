@@ -10,10 +10,9 @@ public class GameDTO {
     private int difficulty;
     private int playMin;
     private int stock;
-    private String status;
     private String location;
 
-    public GameDTO(int gameId, String name, String genre, int minPlayer, int maxPlayer, int difficulty, int playMin, int stock, String status, String location) {
+    public GameDTO(int gameId, String name, String genre, int minPlayer, int maxPlayer, int difficulty, int playMin, int stock, String location) {
         this.gameId = gameId;
         this.name = name;
         this.genre = genre;
@@ -22,7 +21,6 @@ public class GameDTO {
         this.difficulty = difficulty;
         this.playMin = playMin;
         this.stock = stock;
-        this.status = status;
         this.location = location;
     }
 
@@ -56,10 +54,6 @@ public class GameDTO {
 
     public int getStock() {
         return stock;
-    }
-
-    public String getStatus() {
-        return status;
     }
 
     public String getLocation() {

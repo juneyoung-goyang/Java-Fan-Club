@@ -27,6 +27,8 @@ public class FeeSettingPanel extends JPanel implements Refreshable {
     private final JTextField extraPriceField = new JTextField(8);
     private final JTextField dateField = new JTextField(LocalDate.now().plusDays(1).toString(), 8);
     private final JLabel exampleLabel = new JLabel(" ");
+    private final JButton editButton = new JButton("수정");
+    private final JButton deleteButton = new JButton("삭제");
     private final FeeSettingDAO dao = new FeeSettingDAO();
     private List<FeeSettingDTO> list = new ArrayList<>();
 
@@ -47,18 +49,20 @@ public class FeeSettingPanel extends JPanel implements Refreshable {
         form.add(dateField);
 
         JButton addButton = new JButton("등록");
-        JButton editButton = new JButton("수정");
-        JButton deleteButton = new JButton("삭제");
         JPanel buttons = new JPanel(new GridLayout(1, 3, 5, 5));
         buttons.add(addButton);
         buttons.add(editButton);
         buttons.add(deleteButton);
 
-        JPanel left = new JPanel(new BorderLayout(0, 10));
+        buttons.setPreferredSize(new java.awt.Dimension(0, 56));   // 버튼은 한 줄 높이로
+        JPanel formAndButtons = new JPanel(new BorderLayout(0, 12));
+        formAndButtons.add(form, BorderLayout.NORTH);
+        formAndButtons.add(buttons, BorderLayout.CENTER);
+        formAndButtons.add(exampleLabel, BorderLayout.SOUTH);
+        JPanel left = new JPanel(new BorderLayout());
         left.setBorder(BorderFactory.createTitledBorder("요금 입력"));
-        left.add(form, BorderLayout.NORTH);
-        left.add(buttons, BorderLayout.CENTER);
-        left.add(exampleLabel, BorderLayout.SOUTH);
+        left.add(formAndButtons, BorderLayout.NORTH);   // 위에 모으고 남는 공간은 비워 둔다
+        updateButtons();
 
         add(new JScrollPane(table), BorderLayout.CENTER);
         add(left, BorderLayout.EAST);   // 요금 입력창은 오른쪽 (다른 관리자 화면과 같게)
@@ -102,7 +106,19 @@ public class FeeSettingPanel extends JPanel implements Refreshable {
         return row < 0 ? null : list.get(row);
     }
 
+    /** 이미 적용이 시작된 요금(적용 중·지난 요금)은 고치거나 지울 수 없으므로 버튼을 끈다 */
+    private void updateButtons() {
+        FeeSettingDTO f = selected();
+        boolean planned = f != null && f.getApplyDate().isAfter(LocalDate.now());
+        editButton.setEnabled(planned);
+        deleteButton.setEnabled(planned);
+        String tip = f == null || planned ? null : "적용이 시작된 요금은 기록으로 남깁니다. 새 요금을 등록하세요.";
+        editButton.setToolTipText(tip);
+        deleteButton.setToolTipText(tip);
+    }
+
     private void fillForm() {
+        updateButtons();
         FeeSettingDTO f = selected();
         if (f == null) return;
         baseMinField.setText(String.valueOf(f.getBaseMinutes()));

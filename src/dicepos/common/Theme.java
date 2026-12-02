@@ -37,6 +37,8 @@ public class Theme {
     // 색 (보드게임 카페의 초록 펠트 느낌)
     public static final Color BRAND = new Color(0x1F6F5C);        // 로고·강조 버튼
     public static final Color BRAND_DARK = new Color(0x15503F);
+    public static final Color ADMIN = new Color(0x2C3E66);        // 관리자 창 로고 줄 (남색)
+    public static final Color ADMIN_DARK = new Color(0x1C2944);
     public static final Color BRAND_SOFT = new Color(0xDCEFE9);   // 선택된 줄, 강조 배경
     public static final Color DANGER = new Color(0xC0392B);
     public static final Color BG = new Color(0xEEF2F0);           // 창 바탕

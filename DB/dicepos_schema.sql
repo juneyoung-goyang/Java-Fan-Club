@@ -89,7 +89,6 @@ CREATE TABLE game (
   difficulty       INT           NOT NULL COMMENT '난이도 1~5 (★로 표시)',
   play_min         INT           NOT NULL COMMENT '평균 플레이 시간(분)',
   stock            INT           NOT NULL DEFAULT 0 COMMENT '보유 수량, 기본값 0 (입고하면 증가, 폐기하면 감소)',
-  status           VARCHAR(10)   NOT NULL DEFAULT '정상' COMMENT '상태 (정상 / 부품누락 / 폐기)',
   location         VARCHAR(10)   COMMENT '진열 위치 (예: A-1)',
   PRIMARY KEY (game_id),
   UNIQUE (name)
@@ -363,8 +362,6 @@ INSERT INTO game (name, genre, min_player, max_player, difficulty, play_min, sto
  ('코요테', '카드', 3, 10, 1, 20, 2, 'B-9'),
  ('보난자', '카드', 2, 7, 2, 45, 1, 'B-10'),
  ('슬리핑 퀸즈', '카드', 2, 5, 1, 20, 1, 'B-11');
-UPDATE game SET status = '부품누락' WHERE game_id = 7;
-UPDATE game SET status = '폐기' WHERE game_id = 8;
 INSERT INTO member (name, phone1, phone2, phone3, gender, join_date) VALUES
  ('김민수', '010', '1234', '5678', 'M', '2026-03-01'),
  ('이서연', '010', '2345', '1122', 'F', '2026-05-10'),

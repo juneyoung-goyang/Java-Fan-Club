@@ -13,13 +13,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import javax.swing.BorderFactory;
-import javax.swing.ButtonGroup;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JRadioButton;
 import javax.swing.JScrollPane;
 import javax.swing.JSlider;
 import javax.swing.JSpinner;
@@ -45,9 +43,6 @@ public class GamePanel extends JPanel implements Refreshable {
     private final JLabel starLabel = new JLabel();
     private final JTextField minutesField = new JTextField(5);
     private final JTextField locationField = new JTextField(5);
-    private final JRadioButton normalRadio = new JRadioButton("정상", true);
-    private final JRadioButton missingRadio = new JRadioButton("부품누락");
-    private final JRadioButton discardRadio = new JRadioButton("폐기");
     private final JLabel stockLabel = new JLabel("-");
 
     private final GameDAO dao = new GameDAO();
@@ -69,14 +64,6 @@ public class GamePanel extends JPanel implements Refreshable {
         });
 
         // 오른쪽 입력 폼
-        ButtonGroup statusGroup = new ButtonGroup();   // 상태는 하나만 고른다
-        statusGroup.add(normalRadio);
-        statusGroup.add(missingRadio);
-        statusGroup.add(discardRadio);
-        JPanel statusPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
-        statusPanel.add(normalRadio);
-        statusPanel.add(missingRadio);
-        statusPanel.add(discardRadio);
         JPanel playerPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
         playerPanel.add(minSpinner);
         playerPanel.add(new JLabel(" ~ "));
@@ -99,8 +86,6 @@ public class GamePanel extends JPanel implements Refreshable {
         form.add(minutesField);
         form.add(new JLabel("진열 위치 (예: A-1)"));
         form.add(locationField);
-        form.add(new JLabel("상태"));
-        form.add(statusPanel);
         form.add(new JLabel("보유 수량"));
         form.add(stockLabel);
 
@@ -188,9 +173,6 @@ public class GamePanel extends JPanel implements Refreshable {
         difficultySlider.setValue(g.getDifficulty());
         minutesField.setText(String.valueOf(g.getPlayMin()));
         locationField.setText(g.getLocation() == null ? "" : g.getLocation());
-        normalRadio.setSelected("정상".equals(g.getStatus()));
-        missingRadio.setSelected("부품누락".equals(g.getStatus()));
-        discardRadio.setSelected("폐기".equals(g.getStatus()));
         stockLabel.setText(g.getStock() + "개 (대여중 " + busy.getOrDefault(g.getGameId(), 0) + "개)");
     }
 
@@ -203,7 +185,6 @@ public class GamePanel extends JPanel implements Refreshable {
         difficultySlider.setValue(2);
         minutesField.setText("");
         locationField.setText("");
-        normalRadio.setSelected(true);
         stockLabel.setText("-");
         addButton.setEnabled(false);
     }
@@ -226,10 +207,9 @@ public class GamePanel extends JPanel implements Refreshable {
             UIUtil.warn(this, "최소 인원이 최대 인원보다 큽니다.");
             return null;
         }
-        String status = normalRadio.isSelected() ? "정상" : missingRadio.isSelected() ? "부품누락" : "폐기";
         String location = locationField.getText().trim().isEmpty() ? null : locationField.getText().trim();
         return new GameDTO(gameId, name, (String) genreCombo.getSelectedItem(), min, max,
-                difficultySlider.getValue(), minutes, stock, status, location);
+                difficultySlider.getValue(), minutes, stock, location);
     }
 
     private void add() {
@@ -256,10 +236,6 @@ public class GamePanel extends JPanel implements Refreshable {
         }
         GameDTO g = readForm(old.getGameId(), old.getStock());
         if (g == null) return;
-        if ("폐기".equals(g.getStatus()) && busy.getOrDefault(old.getGameId(), 0) > 0) {
-            UIUtil.warn(this, "대여 중인 게임은 폐기 상태로 바꿀 수 없습니다.");
-            return;
-        }
         try {
             if (dao.isNameTaken(g.getName(), g.getGameId())) {
                 UIUtil.warn(this, "이미 있는 게임 이름입니다.");

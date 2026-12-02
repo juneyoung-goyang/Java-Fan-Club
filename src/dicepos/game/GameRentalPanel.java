@@ -141,7 +141,7 @@ public class GameRentalPanel extends JPanel implements Refreshable {
         usageCombo.removeAllItems();
         try {
             for (GameDTO g : new GameDAO().findAll()) {
-                if ("정상".equals(g.getStatus()) && g.getStock() > 0) {
+                if (g.getStock() > 0) {
                     gameCombo.addItem(new Item(g.getGameId(), g.getName() + " (" + g.getLocation() + ")"));
                 }
             }
