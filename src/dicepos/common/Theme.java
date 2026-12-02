@@ -212,10 +212,14 @@ public class Theme {
                 g2.setColor(color);
                 g2.setStroke(new BasicStroke(Math.max(2f, s / 14f)));
                 if (kind.equals("dice")) {
-                    g2.drawRoundRect(x, y, s, s, s / 4, s / 4);
-                    int d = Math.max(3, s / 7);
-                    int[][] pips = {{1, 1}, {3, 1}, {2, 2}, {1, 3}, {3, 3}};   // 5가 나온 주사위
-                    for (int[] p : pips) g2.fillOval(x + s * p[0] / 4 - d / 2, y + s * p[1] / 4 - d / 2, d, d);
+                    // 2가 나온 주사위: 둥근 네모 + 왼쪽 위, 오른쪽 아래 점 두 개
+                    int sw = Math.max(2, s / 18);                       // 테두리 두께
+                    g2.setStroke(new BasicStroke(sw));
+                    g2.drawRoundRect(x + sw / 2, y + sw / 2, s - sw, s - sw, s / 4, s / 4);   // 선이 잘리지 않게 안쪽으로
+                    int d = Math.max(4, s * 9 / 50);                  // 점 지름 (네모의 약 18%)
+                    int a = s * 27 / 100, b = s * 73 / 100;            // 점 중심 위치 (27%, 73%)
+                    g2.fillOval(x + a - d / 2, y + a - d / 2, d, d);
+                    g2.fillOval(x + b - d / 2, y + b - d / 2, d, d);
                 } else if (kind.equals("cup")) {
                     g2.drawRoundRect(x + s / 8, y + s / 3, s * 5 / 8, s * 5 / 9, s / 6, s / 6);
                     g2.drawArc(x + s * 5 / 8, y + s * 4 / 9, s / 3, s / 4, -90, 180);
