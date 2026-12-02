@@ -215,6 +215,11 @@ public class MemberPanel extends JPanel implements Refreshable {
     private void add() {
         if (!checkForm()) return;
         try {
+            // 먼저 확인하고 중복이면 INSERT를 하지 않는다 (실패한 INSERT도 회원번호를 하나 써 버리기 때문)
+            if (dao.isPhoneTaken(phone1.getText().trim(), phone2.getText().trim(), phone3.getText().trim(), 0)) {
+                UIUtil.warn(this, "이미 등록된 전화번호입니다.");
+                return;
+            }
             dao.insert(nameField.getText().trim(), phone1.getText().trim(), phone2.getText().trim(), phone3.getText().trim(), gender());
             refresh();
             clearForm();
@@ -250,11 +255,13 @@ public class MemberPanel extends JPanel implements Refreshable {
             return;
         }
         try {
+            // 결제 기록이 있어도 본인이 원하면 삭제한다 (1차 회의).
+            // 결제·이용 기록은 지우지 않고 회원 칸만 비워져(ON DELETE SET NULL) 비회원 기록으로 남는다.
+            String message = m.getName() + " 회원을 삭제할까요?";
             if (dao.hasPayments(m.getMemberId())) {
-                UIUtil.warn(this, "결제 기록이 있는 회원은 삭제할 수 없습니다.");
-                return;
+                message += "\n예전 결제 기록은 비회원 결제로 남습니다. (매출에는 영향 없음)";
             }
-            if (!UIUtil.confirm(this, m.getName() + " 회원을 삭제할까요?")) return;
+            if (!UIUtil.confirm(this, message)) return;
             dao.delete(m.getMemberId());
             refresh();
             clearForm();
