@@ -87,7 +87,7 @@ public class WorkSalaryPanel extends JPanel implements Refreshable {
         form.add(rateLabel);
         form.add(new JLabel("기본 급여"));
         form.add(baseLabel);
-        form.add(new JLabel("추가 수당 (주휴수당 등)"));
+        form.add(new JLabel("추가 수당"));
         form.add(extraSpinner);
         form.add(new JLabel("지급액"));
         form.add(totalLabel);
