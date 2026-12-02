@@ -185,6 +185,32 @@ public class GameRentalDAO {
         }
     }
 
+    /** 지금까지 가장 큰 대여·예약 번호 (새 예약 알림의 기준점) */
+    public int maxRentalId() throws SQLException {
+        try (Connection con = DBUtil.getConnection();
+             PreparedStatement ps = con.prepareStatement("SELECT COALESCE(MAX(rental_id), 0) FROM game_rental");
+             ResultSet rs = ps.executeQuery()) {
+            rs.next();
+            return rs.getInt(1);
+        }
+    }
+
+    /** afterId보다 뒤에 들어온 '예약'. 한 줄: {rental_id, 게임 이름, 룸 이름}. POS 알림에 쓴다 */
+    public List<Object[]> findNewReservations(int afterId) throws SQLException {
+        String sql = "SELECT r.rental_id, g.name, t.table_name FROM game_rental r JOIN game g ON g.game_id = r.game_id"
+                   + " JOIN table_usage u ON u.usage_id = r.usage_id JOIN cafe_table t ON t.table_no = u.table_no"
+                   + " WHERE r.rental_id > ? AND r.status = '예약' ORDER BY r.rental_id";
+        List<Object[]> list = new ArrayList<>();
+        try (Connection con = DBUtil.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, afterId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) list.add(new Object[] {rs.getInt(1), rs.getString(2), rs.getString(3)});
+            }
+        }
+        return list;
+    }
+
     /** 이 이용 건의 '호출' 상태 예약. 한 줄: {rental_id, 게임 이름, 진열장 위치}. 키오스크가 알림을 띄울 때 쓴다 */
     public List<Object[]> findCalled(int usageId) throws SQLException {
         List<Object[]> list = new ArrayList<>();
