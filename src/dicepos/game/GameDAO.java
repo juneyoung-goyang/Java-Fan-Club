@@ -31,6 +31,19 @@ public class GameDAO {
         return list;
     }
 
+    /** 같은 이름의 게임이 이미 있는지 (exceptGameId는 자기 자신, 새로 등록이면 0) */
+    public boolean isNameTaken(String name, int exceptGameId) throws SQLException {
+        try (Connection con = DBUtil.getConnection();
+             PreparedStatement ps = con.prepareStatement("SELECT COUNT(*) FROM game WHERE name = ? AND game_id <> ?")) {
+            ps.setString(1, name);
+            ps.setInt(2, exceptGameId);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1) > 0;
+            }
+        }
+    }
+
     public GameDTO findById(int gameId) throws SQLException {
         try (Connection con = DBUtil.getConnection();
              PreparedStatement ps = con.prepareStatement("SELECT * FROM game WHERE game_id = ?")) {
@@ -55,8 +68,8 @@ public class GameDAO {
 
     /** 새 게임은 보유 수량 0으로 등록한다. 수량은 ④ 발주에서 입고하면 늘어난다. */
     public void insert(GameDTO g) throws SQLException {
-        String sql = "INSERT INTO game (name, genre, min_player, max_player, difficulty, play_min, stock, status, location)"
-                   + " VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?)";
+        String sql = "INSERT INTO game (name, genre, min_player, max_player, difficulty, play_min, stock, location)"
+                   + " VALUES (?, ?, ?, ?, ?, ?, 0, ?)";
         try (Connection con = DBUtil.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             fill(ps, g);
@@ -67,11 +80,11 @@ public class GameDAO {
     /** 정보 수정 (보유 수량은 입고·폐기로만 바뀐다) */
     public void update(GameDTO g) throws SQLException {
         String sql = "UPDATE game SET name = ?, genre = ?, min_player = ?, max_player = ?, difficulty = ?, play_min = ?,"
-                   + " status = ?, location = ? WHERE game_id = ?";
+                   + " location = ? WHERE game_id = ?";
         try (Connection con = DBUtil.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             fill(ps, g);
-            ps.setInt(9, g.getGameId());
+            ps.setInt(8, g.getGameId());
             ps.executeUpdate();
         }
     }
@@ -83,8 +96,7 @@ public class GameDAO {
         ps.setInt(4, g.getMaxPlayer());
         ps.setInt(5, g.getDifficulty());
         ps.setInt(6, g.getPlayMin());
-        ps.setString(7, g.getStatus());
-        ps.setString(8, g.getLocation());
+        ps.setString(7, g.getLocation());
     }
 
     /** 대여·추천·발주 기록이 하나라도 있으면 true (그러면 삭제하지 않는다) */
@@ -112,12 +124,11 @@ public class GameDAO {
         }
     }
 
-    /** 폐기: 보유 수량을 줄이고, 0이 되면 상태를 '폐기'로 바꾼다. */
+    /** 폐기: 못 쓰게 된 만큼 보유 수량을 줄인다. 상태는 따로 없고 보유 0개면 대여·추천에서 빠진다. */
     public void discard(int gameId, int qty) throws SQLException {
         try (Connection con = DBUtil.getConnection();
              PreparedStatement ps = con.prepareStatement(
-                     "UPDATE game SET stock = stock - ?, status = IF(stock = 0, '폐기', status) WHERE game_id = ? AND stock >= ?")) {
-            // MySQL은 SET을 왼쪽부터 처리하므로 status를 볼 때 stock은 이미 줄어든 값이다
+                     "UPDATE game SET stock = stock - ? WHERE game_id = ? AND stock >= ?")) {
             ps.setInt(1, qty);
             ps.setInt(2, gameId);
             ps.setInt(3, qty);
@@ -125,10 +136,10 @@ public class GameDAO {
         }
     }
 
-    /** ④ 입고 트랜잭션 안에서 부른다. 폐기였던 게임은 정상으로 돌린다. */
+    /** ④ 입고 트랜잭션 안에서 부른다. */
     public void increaseStock(Connection con, int gameId, int qty) throws SQLException {
         try (PreparedStatement ps = con.prepareStatement(
-                "UPDATE game SET stock = stock + ?, status = CASE WHEN status = '폐기' THEN '정상' ELSE status END WHERE game_id = ?")) {
+                "UPDATE game SET stock = stock + ? WHERE game_id = ?")) {
             ps.setInt(1, qty);
             ps.setInt(2, gameId);
             ps.executeUpdate();
@@ -145,11 +156,11 @@ public class GameDAO {
     }
 
     /**
-     * 키오스크 게임 추천: 인원이 맞고, 난이도·시간이 조건 이하이고, 상태 '정상'에 보유 1개 이상인 게임
+     * 키오스크 게임 추천: 인원이 맞고, 난이도·시간이 조건 이하이고, 보유 1개 이상인 게임
      * maxMinutes가 0이면 시간 상관없음, genre가 "전체"면 장르 상관없음
      */
     public List<GameDTO> recommend(int people, int maxDifficulty, int maxMinutes, String genre) throws SQLException {
-        String sql = "SELECT * FROM game WHERE status = '정상' AND stock >= 1 AND min_player <= ? AND max_player >= ?"
+        String sql = "SELECT * FROM game WHERE stock >= 1 AND min_player <= ? AND max_player >= ?"
                    + " AND difficulty <= ? AND (? = 0 OR play_min <= ?) AND (? = '전체' OR genre = ?)"
                    + " ORDER BY difficulty DESC, name LIMIT 6";
         List<GameDTO> list = new ArrayList<>();
@@ -185,6 +196,6 @@ public class GameDAO {
     private GameDTO toDTO(ResultSet rs) throws SQLException {
         return new GameDTO(rs.getInt("game_id"), rs.getString("name"), rs.getString("genre"),
                 rs.getInt("min_player"), rs.getInt("max_player"), rs.getInt("difficulty"),
-                rs.getInt("play_min"), rs.getInt("stock"), rs.getString("status"), rs.getString("location"));
+                rs.getInt("play_min"), rs.getInt("stock"), rs.getString("location"));
     }
 }

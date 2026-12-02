@@ -17,13 +17,13 @@ public class StaffDTO {
     private Integer hourlyWage;
     private Integer monthlyPay;
     private LocalDate hireDate;
-    private LocalDate contractEnd;
+    private String workDays;   // 근무 요일 (예: "월,수,금"), 없으면 null
     private String status;
     private String address;
     private String workTime;
     private String memo;
 
-    public StaffDTO(int staffId, String loginId, String password, String salt, String name, String phone1, String phone2, String phone3, String role, String empType, Integer hourlyWage, Integer monthlyPay, LocalDate hireDate, LocalDate contractEnd, String status, String address, String workTime, String memo) {
+    public StaffDTO(int staffId, String loginId, String password, String salt, String name, String phone1, String phone2, String phone3, String role, String empType, Integer hourlyWage, Integer monthlyPay, LocalDate hireDate, String workDays, String status, String address, String workTime, String memo) {
         this.staffId = staffId;
         this.loginId = loginId;
         this.password = password;
@@ -37,7 +37,7 @@ public class StaffDTO {
         this.hourlyWage = hourlyWage;
         this.monthlyPay = monthlyPay;
         this.hireDate = hireDate;
-        this.contractEnd = contractEnd;
+        this.workDays = workDays;
         this.status = status;
         this.address = address;
         this.workTime = workTime;
@@ -96,8 +96,8 @@ public class StaffDTO {
         return hireDate;
     }
 
-    public LocalDate getContractEnd() {
-        return contractEnd;
+    public String getWorkDays() {
+        return workDays;
     }
 
     public String getStatus() {

@@ -74,6 +74,25 @@ public class MemberDAO {
     }
 
     /** 등록: 등급 '일반', 포인트 0, 가입일 오늘. 전화번호가 겹치면 SQLIntegrityConstraintViolationException */
+    /**
+     * 같은 전화번호의 회원이 이미 있는지 (exceptMemberId는 자기 자신, 새로 등록이면 0).
+     * 등록하기 전에 먼저 확인해야 INSERT 실패로 회원번호(AUTO_INCREMENT)가 건너뛰지 않는다.
+     */
+    public boolean isPhoneTaken(String p1, String p2, String p3, int exceptMemberId) throws SQLException {
+        try (Connection con = DBUtil.getConnection();
+             PreparedStatement ps = con.prepareStatement(
+                     "SELECT COUNT(*) FROM member WHERE phone1 = ? AND phone2 = ? AND phone3 = ? AND member_id <> ?")) {
+            ps.setString(1, p1);
+            ps.setString(2, p2);
+            ps.setString(3, p3);
+            ps.setInt(4, exceptMemberId);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1) > 0;
+            }
+        }
+    }
+
     public void insert(String name, String p1, String p2, String p3, String gender) throws SQLException {
         try (Connection con = DBUtil.getConnection();
              PreparedStatement ps = con.prepareStatement(

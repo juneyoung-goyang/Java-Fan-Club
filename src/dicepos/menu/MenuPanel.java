@@ -2,10 +2,12 @@ package dicepos.menu;
 
 import dicepos.common.Refreshable;
 import dicepos.common.UIUtil;
+import dicepos.common.Theme;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.FlowLayout;
+import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
@@ -62,14 +64,15 @@ public class MenuPanel extends JPanel implements Refreshable {
             group.add(b);
             top.add(b);
         }
-        top.add(new JLabel("   품절 메뉴는 회색으로 보입니다."));
 
-        // 품절 메뉴 줄은 회색 글씨
+        // 품절 메뉴 줄은 회색 글씨, '품절' 칸은 빨간 굵은 글씨
         table.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
             @Override
             public Component getTableCellRendererComponent(JTable t, Object value, boolean selected, boolean focus, int row, int col) {
                 Component c = super.getTableCellRendererComponent(t, value, selected, focus, row, col);
-                if (!selected) c.setForeground(list.get(row).isSoldOut() ? Color.GRAY : Color.BLACK);
+                boolean soldOut = list.get(row).isSoldOut();
+                c.setForeground(col == 5 && soldOut ? Theme.DANGER : soldOut ? Color.GRAY : Theme.TEXT);
+                c.setFont(t.getFont().deriveFont(col == 5 && soldOut ? Font.BOLD : Font.PLAIN));
                 return c;
             }
         });
@@ -96,12 +99,14 @@ public class MenuPanel extends JPanel implements Refreshable {
         buttons.add(deleteButton);
         buttons.add(clearButton);
 
-        JPanel right = new JPanel(new BorderLayout(0, 10));
-        right.setBorder(BorderFactory.createTitledBorder("메뉴 정보"));
-        right.add(form, BorderLayout.NORTH);
-        right.add(buttons, BorderLayout.CENTER);
-        right.add(new JLabel("<html>재고가 0이 되면 자동으로 품절됩니다.<br>재고는 발주 관리에서 입고하면 늘어납니다.</html>"),
-                BorderLayout.SOUTH);
+        // 입력칸 : 버튼 = 5 : 5
+        JPanel formHolder = new JPanel(new BorderLayout());
+        formHolder.add(form, BorderLayout.NORTH);
+        JPanel right = new JPanel(new GridLayout(2, 1, 0, 10));
+        right.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createTitledBorder("메뉴 정보"), BorderFactory.createEmptyBorder(4, 4, 4, 4)));
+        right.add(formHolder);
+        right.add(buttons);
 
         add(top, BorderLayout.NORTH);
         add(new JScrollPane(table), BorderLayout.CENTER);

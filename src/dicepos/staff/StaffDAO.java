@@ -17,7 +17,7 @@ public class StaffDAO {
     /** 고용 형태("전체"면 모두)와 검색어(이름·아이디)로 직원 목록 */
     public List<StaffDTO> find(String empType, String keyword) throws SQLException {
         String sql = "SELECT * FROM staff WHERE (? = '전체' OR emp_type = ?) AND (name LIKE ? OR login_id LIKE ?)"
-                   + " ORDER BY status DESC, staff_id";   // '재직'이 '퇴사'보다 먼저
+                   + " ORDER BY (status = '퇴사'), staff_id";   // 퇴사자는 맨 아래
         List<StaffDTO> list = new ArrayList<>();
         try (Connection con = DBUtil.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -78,7 +78,7 @@ public class StaffDAO {
 
     public void insert(StaffDTO s) throws SQLException {
         String sql = "INSERT INTO staff (login_id, password, salt, name, phone1, phone2, phone3, role, emp_type,"
-                   + " hourly_wage, monthly_pay, hire_date, contract_end, status, address, work_time, memo)"
+                   + " hourly_wage, monthly_pay, hire_date, work_days, status, address, work_time, memo)"
                    + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '재직', ?, ?, ?)";
         try (Connection con = DBUtil.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -97,7 +97,7 @@ public class StaffDAO {
     public void update(StaffDTO s) throws SQLException {
         boolean newPassword = s.getPassword() != null;
         String sql = "UPDATE staff SET login_id = ?, name = ?, phone1 = ?, phone2 = ?, phone3 = ?, role = ?, emp_type = ?,"
-                   + " hourly_wage = ?, monthly_pay = ?, hire_date = ?, contract_end = ?, status = ?, address = ?, work_time = ?"
+                   + " hourly_wage = ?, monthly_pay = ?, hire_date = ?, work_days = ?, status = ?, address = ?, work_time = ?"
                    + (newPassword ? ", password = ?, salt = ?" : "")
                    + " WHERE staff_id = ?";
         try (Connection con = DBUtil.getConnection();
@@ -117,7 +117,7 @@ public class StaffDAO {
         }
     }
 
-    /** name ~ contract_end (10칸)을 start 번째 물음표부터 채운다 */
+    /** name ~ work_days (10칸)을 start 번째 물음표부터 채운다 */
     private void setCommon(PreparedStatement ps, int start, StaffDTO s) throws SQLException {
         ps.setString(start, s.getName());
         ps.setString(start + 1, s.getPhone1());
@@ -128,7 +128,7 @@ public class StaffDAO {
         setInteger(ps, start + 6, s.getHourlyWage());
         setInteger(ps, start + 7, s.getMonthlyPay());
         ps.setDate(start + 8, Date.valueOf(s.getHireDate()));
-        setDate(ps, start + 9, s.getContractEnd());
+        ps.setString(start + 9, s.getWorkDays());
     }
 
     /** 퇴사 처리: 기록을 남기기 위해 지우지 않고 상태만 바꾼다. */
@@ -154,17 +154,13 @@ public class StaffDAO {
         else ps.setInt(index, value);
     }
 
-    private static void setDate(PreparedStatement ps, int index, LocalDate value) throws SQLException {
-        if (value == null) ps.setNull(index, Types.DATE);
-        else ps.setDate(index, Date.valueOf(value));
-    }
 
     private StaffDTO toDTO(ResultSet rs) throws SQLException {
         return new StaffDTO(rs.getInt("staff_id"), rs.getString("login_id"), rs.getString("password"), rs.getString("salt"),
                 rs.getString("name"), rs.getString("phone1"), rs.getString("phone2"), rs.getString("phone3"),
                 rs.getString("role"), rs.getString("emp_type"),
                 rs.getObject("hourly_wage", Integer.class), rs.getObject("monthly_pay", Integer.class),
-                rs.getObject("hire_date", LocalDate.class), rs.getObject("contract_end", LocalDate.class),
+                rs.getObject("hire_date", LocalDate.class), rs.getString("work_days"),
                 rs.getString("status"), rs.getString("address"), rs.getString("work_time"), rs.getString("memo"));
     }
 }

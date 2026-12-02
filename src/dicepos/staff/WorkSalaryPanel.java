@@ -87,7 +87,7 @@ public class WorkSalaryPanel extends JPanel implements Refreshable {
         form.add(rateLabel);
         form.add(new JLabel("기본 급여"));
         form.add(baseLabel);
-        form.add(new JLabel("추가 수당 (주휴수당 등)"));
+        form.add(new JLabel("추가 수당"));
         form.add(extraSpinner);
         form.add(new JLabel("지급액"));
         form.add(totalLabel);
@@ -108,8 +108,6 @@ public class WorkSalaryPanel extends JPanel implements Refreshable {
 
         add(top, BorderLayout.NORTH);
         add(split, BorderLayout.CENTER);
-        add(new JLabel("휴게시간: 4시간 이상 30분, 8시간 이상 1시간을 빼고 저장합니다. 급여는 달이 끝난 뒤 한 번만 확정할 수 있습니다."),
-                BorderLayout.SOUTH);
 
         searchButton.addActionListener(e -> search());
         extraSpinner.addChangeListener(e -> showTotal());

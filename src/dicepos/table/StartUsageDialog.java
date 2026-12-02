@@ -1,11 +1,14 @@
 package dicepos.table;
 
+import dicepos.common.Theme;
 import dicepos.common.UIUtil;
 import dicepos.member.MemberDAO;
 import dicepos.member.MemberDTO;
 import java.awt.BorderLayout;
 import java.awt.Component;
+import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.Font;
 import java.awt.GridLayout;
 import java.sql.SQLException;
 import java.util.List;
@@ -16,15 +19,17 @@ import javax.swing.JComboBox;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.JSpinner;
 import javax.swing.JTextField;
-import javax.swing.SpinnerNumberModel;
+import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
 /** 이용 시작 팝업: 인원과 회원을 입력해 입장을 등록한다. (⑤ 서윤채) */
 public class StartUsageDialog extends JDialog {
     private final CafeTableDTO table;
-    private final JSpinner peopleSpinner = new JSpinner(new SpinnerNumberModel(2, 1, 20, 1));
+    private int people;   // 인원: [-] [+] 버튼으로 1명 ~ 정원 사이에서만 바뀐다
+    private final JLabel peopleLabel = new JLabel("", SwingConstants.CENTER);
+    private final JButton minusButton = Theme.big("-", 24f);
+    private final JButton plusButton = Theme.big("+", 24f);
     private final JTextField searchField = new JTextField(10);
     private final DefaultComboBoxModel<Object> memberModel = new DefaultComboBoxModel<>();
     private final JComboBox<Object> memberCombo = new JComboBox<>(memberModel);
@@ -43,6 +48,18 @@ public class StartUsageDialog extends JDialog {
         super(SwingUtilities.getWindowAncestor(parent), "이용 시작 — " + table.getTableName(), ModalityType.APPLICATION_MODAL);
         this.table = table;
         memberModel.addElement("비회원");
+        people = Math.min(2, table.getCapacity());
+        minusButton.setPreferredSize(new Dimension(60, 48));
+        plusButton.setPreferredSize(new Dimension(60, 48));
+        peopleLabel.setFont(Theme.font(Font.BOLD, 22f));
+        peopleLabel.setPreferredSize(new Dimension(80, 48));
+        JPanel peopleRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        peopleRow.add(minusButton);
+        peopleRow.add(peopleLabel);
+        peopleRow.add(plusButton);
+        minusButton.addActionListener(e -> setPeople(people - 1));
+        plusButton.addActionListener(e -> setPeople(people + 1));
+        setPeople(people);
 
         JButton searchButton = new JButton("회원 검색");
         JPanel searchRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
@@ -53,7 +70,7 @@ public class StartUsageDialog extends JDialog {
         form.add(new JLabel("정원"));
         form.add(new JLabel(table.getCapacity() + "명"));
         form.add(new JLabel("인원 *"));
-        form.add(peopleSpinner);
+        form.add(peopleRow);
         form.add(new JLabel("이름 또는 전화번호 뒤 4자리"));
         form.add(searchRow);
         form.add(new JLabel("회원"));
@@ -79,6 +96,14 @@ public class StartUsageDialog extends JDialog {
         setLocationRelativeTo(parent);
     }
 
+    /** 인원을 1명 ~ 정원 사이로 바꾸고, 끝에 닿으면 그쪽 버튼을 끈다 */
+    private void setPeople(int n) {
+        people = Math.max(1, Math.min(table.getCapacity(), n));
+        peopleLabel.setText(people + "명");
+        minusButton.setEnabled(people > 1);
+        plusButton.setEnabled(people < table.getCapacity());
+    }
+
     private void searchMember() {
         String keyword = searchField.getText().trim();
         if (keyword.isEmpty()) return;
@@ -97,7 +122,6 @@ public class StartUsageDialog extends JDialog {
     }
 
     private void start() {
-        int people = (Integer) peopleSpinner.getValue();
         if (people > table.getCapacity()) {
             UIUtil.warn(this, "인원(" + people + "명)이 정원(" + table.getCapacity() + "명)보다 많습니다.");
             return;

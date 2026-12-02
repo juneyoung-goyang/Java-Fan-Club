@@ -44,7 +44,6 @@ public class MemoDialog extends JDialog {
 
         JPanel root = new JPanel(new BorderLayout(0, 6));
         root.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        root.add(new JLabel("근무 특이사항, 연락 메모 등을 적습니다. (500자까지)"), BorderLayout.NORTH);
         root.add(new JScrollPane(area), BorderLayout.CENTER);
         root.add(buttons, BorderLayout.SOUTH);
         setContentPane(root);

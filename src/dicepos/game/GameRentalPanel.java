@@ -48,7 +48,6 @@ public class GameRentalPanel extends JPanel implements Refreshable {
         top.add(new JLabel("  테이블"));
         top.add(usageCombo);
         top.add(rentButton);
-        top.add(new JLabel("  (대여 가능하면 바로 대여, 모두 나가 있으면 예약)"));
 
         JButton returnButton = new JButton("반납");
         JPanel rentBox = new JPanel(new BorderLayout());
@@ -74,7 +73,6 @@ public class GameRentalPanel extends JPanel implements Refreshable {
 
         add(top, BorderLayout.NORTH);
         add(center, BorderLayout.CENTER);
-        add(new JLabel("[반납]하면 같은 게임의 첫 번째 예약이 '호출'로 바뀝니다. 게임을 건네고 [전달 완료]를 누르세요."), BorderLayout.SOUTH);
 
         rentButton.addActionListener(e -> rent());
         returnButton.addActionListener(e -> returnGame());
@@ -82,10 +80,42 @@ public class GameRentalPanel extends JPanel implements Refreshable {
         cancelButton.addActionListener(e -> cancel());
 
         // 5초마다 다시 읽는다 (javax.swing.Timer는 Swing 스레드에서 실행된다)
+        // 키오스크에서 새 예약이 들어오면 어느 화면에 있든 POS에 알림을 띄운다
+        try {
+            lastSeenRentalId = dao.maxRentalId();
+        } catch (SQLException e) {
+            lastSeenRentalId = Integer.MAX_VALUE;   // 못 읽으면 알림을 쉰다
+        }
         new Timer(5000, e -> {
             if (isShowing()) loadTables();
+            checkNewReservations();
         }).start();
         refresh();
+    }
+
+    private int lastSeenRentalId;
+    private boolean alerting = false;
+
+    /** 새로 들어온 예약이 있으면 "Room 4에서 스플렌더를 예약했습니다" 알림 */
+    private void checkNewReservations() {
+        if (alerting || lastSeenRentalId == Integer.MAX_VALUE) return;
+        try {
+            List<Object[]> fresh = dao.findNewReservations(lastSeenRentalId);
+            lastSeenRentalId = Math.max(lastSeenRentalId, dao.maxRentalId());
+            if (fresh.isEmpty()) return;
+            StringBuilder sb = new StringBuilder();
+            for (Object[] r : fresh) {
+                sb.append(r[2]).append("에서 ").append(r[1]).append("을(를) 예약했습니다. (대기 ")
+                  .append(dao.queuePosition((Integer) r[0])).append("번째)\n");
+            }
+            sb.append("반납되면 자동으로 호출됩니다.");
+            alerting = true;
+            UIUtil.info(this, sb.toString());
+            alerting = false;
+            if (isShowing()) loadTables();
+        } catch (SQLException e) {
+            // 5초마다 확인하므로 오류창은 띄우지 않는다
+        }
     }
 
     /** 콤보박스 항목 (번호 + 보이는 글자) */
@@ -111,7 +141,7 @@ public class GameRentalPanel extends JPanel implements Refreshable {
         usageCombo.removeAllItems();
         try {
             for (GameDTO g : new GameDAO().findAll()) {
-                if ("정상".equals(g.getStatus()) && g.getStock() > 0) {
+                if (g.getStock() > 0) {
                     gameCombo.addItem(new Item(g.getGameId(), g.getName() + " (" + g.getLocation() + ")"));
                 }
             }
@@ -163,6 +193,7 @@ public class GameRentalPanel extends JPanel implements Refreshable {
                 return;
             }
             int rentalId = dao.request(game.id, usage.id);
+            lastSeenRentalId = Math.max(lastSeenRentalId, rentalId);   // 내가 만든 예약은 알림에서 뺀다
             if ("대여중".equals(dao.findStatus(rentalId))) {
                 UIUtil.info(this, game.text + "을(를) " + usage.text + "에 대여했습니다.");
             } else {

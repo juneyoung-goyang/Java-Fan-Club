@@ -89,7 +89,7 @@ public class UIUtil {
     public static JTable table(DefaultTableModel model) {
         JTable table = new JTable(model);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        table.setRowHeight(22);
+        table.setRowHeight(Theme.ROW_HEIGHT);
         table.getTableHeader().setReorderingAllowed(false);
         return table;
     }

@@ -37,10 +37,10 @@ public class OrderDAO {
     }
 
     /**
-     * 주문 내역 표. 한 줄: {order_detail_id, 메뉴, 수량, 단가, 금액, 경로, 상태, 주문 시각}
+     * 주문 내역 표. 한 줄: {order_detail_id, 메뉴, 수량, 단가, 금액, 경로, 상태, 주문 시각, 주문 번호}
      */
     public List<Object[]> findLinesByUsage(int usageId) throws SQLException {
-        String sql = "SELECT d.order_detail_id, m.name, d.qty, d.unit_price, d.subtotal, o.channel, o.status, o.order_time"
+        String sql = "SELECT d.order_detail_id, m.name, d.qty, d.unit_price, d.subtotal, o.channel, o.status, o.order_time, o.order_id"
                    + " FROM orders o JOIN order_detail d ON d.order_id = o.order_id JOIN menu m ON m.menu_id = d.menu_id"
                    + " WHERE o.usage_id = ? ORDER BY d.order_detail_id";
         List<Object[]> list = new ArrayList<>();
@@ -50,7 +50,7 @@ public class OrderDAO {
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     list.add(new Object[] {rs.getInt(1), rs.getString(2), rs.getInt(3), rs.getInt(4), rs.getInt(5),
-                            rs.getString(6), rs.getString(7), rs.getObject(8, LocalDateTime.class)});
+                            rs.getString(6), rs.getString(7), rs.getObject(8, LocalDateTime.class), rs.getInt(9)});
                 }
             }
         }
@@ -72,7 +72,7 @@ public class OrderDAO {
     /**
      * 주문 저장 (트랜잭션): orders 1줄 + 메뉴마다 order_detail 1줄 + 메뉴 재고 감소(④ MenuDAO)
      * 단가는 주문하는 순간의 menu.price를 다시 읽어서 저장한다. 하나라도 실패하면 rollback
-     * staffId는 키오스크 주문이면 null, status는 POS '확인' / 키오스크 '접수'
+     * staffId는 기록하지 않으면 null, status는 처음에 '조리중' (직원이 [호출]하면 '조리완료')
      */
     public void saveOrder(int usageId, Integer staffId, String channel, String status, List<CartItem> items) throws SQLException {
         Connection con = DBUtil.getConnection();
@@ -244,38 +244,59 @@ public class OrderDAO {
         }
     }
 
-    /** 직원이 아직 확인하지 않은 키오스크 주문 수 */
-    public int countNewKioskOrders() throws SQLException {
+    /** 조리중인 주문 수 (POS·키오스크 모두) */
+    public int countCooking() throws SQLException {
         try (Connection con = DBUtil.getConnection();
-             PreparedStatement ps = con.prepareStatement("SELECT COUNT(*) FROM orders WHERE channel = '키오스크' AND status = '접수'");
+             PreparedStatement ps = con.prepareStatement("SELECT COUNT(*) FROM orders WHERE status = '조리중'");
              ResultSet rs = ps.executeQuery()) {
             rs.next();
             return rs.getInt(1);
         }
     }
 
-    /** 확인 안 한 키오스크 주문 내용. 한 줄: "Room 19  21:05  오렌지주스 x2, 라면 x1" */
-    public List<String> findNewKioskOrders() throws SQLException {
-        String sql = "SELECT t.table_name, o.order_time, GROUP_CONCAT(CONCAT(m.name, ' x', d.qty) SEPARATOR ', ')"
+    /**
+     * 전체 주문 내역 (오늘 주문, 조리중이 위로). 한 줄: {order_id, 경로, 룸 이름, 주문 시각, "메뉴 x수량, ...", 금액, 상태}
+     */
+    public List<Object[]> findToday() throws SQLException {
+        String sql = "SELECT o.order_id, o.channel, t.table_name, o.order_time,"
+                   + " GROUP_CONCAT(CONCAT(m.name, ' x', d.qty) ORDER BY d.order_detail_id SEPARATOR ', '), o.total_amount, o.status"
                    + " FROM orders o JOIN table_usage u ON u.usage_id = o.usage_id JOIN cafe_table t ON t.table_no = u.table_no"
                    + " JOIN order_detail d ON d.order_id = o.order_id JOIN menu m ON m.menu_id = d.menu_id"
-                   + " WHERE o.channel = '키오스크' AND o.status = '접수' GROUP BY o.order_id, t.table_name, o.order_time ORDER BY o.order_id";
-        List<String> list = new ArrayList<>();
+                   + " WHERE DATE(o.order_time) = CURDATE()"
+                   + " GROUP BY o.order_id, o.channel, t.table_name, o.order_time, o.total_amount, o.status"
+                   + " ORDER BY (o.status = '조리중') DESC, o.order_id";
+        List<Object[]> list = new ArrayList<>();
         try (Connection con = DBUtil.getConnection();
              PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
-                list.add(rs.getString(1) + "   " + rs.getObject(2, LocalDateTime.class).toLocalTime().withNano(0) + "   " + rs.getString(3));
+                list.add(new Object[] {rs.getInt(1), rs.getString(2), rs.getString(3), rs.getObject(4, LocalDateTime.class),
+                        rs.getString(5), rs.getInt(6), rs.getString(7)});
             }
         }
         return list;
     }
 
-    /** 키오스크 주문을 모두 '확인'으로 */
-    public void confirmKioskOrders() throws SQLException {
+    /** [호출]: 조리중 → 조리완료. 손님 키오스크에 "픽업해 주세요" 알림이 뜬다 */
+    public void markReady(int orderId) throws SQLException {
         try (Connection con = DBUtil.getConnection();
-             PreparedStatement ps = con.prepareStatement("UPDATE orders SET status = '확인' WHERE channel = '키오스크' AND status = '접수'")) {
-            ps.executeUpdate();
+             PreparedStatement ps = con.prepareStatement("UPDATE orders SET status = '조리완료' WHERE order_id = ? AND status = '조리중'")) {
+            ps.setInt(1, orderId);
+            if (ps.executeUpdate() == 0) throw new SQLException("이미 호출한 주문입니다. 화면을 새로 고치세요.");
         }
+    }
+
+    /** 이 이용 건의 조리완료 주문. 한 줄: {order_id, 경로}. 키오스크가 알림을 띄울 때 쓴다 */
+    public List<Object[]> findReady(int usageId) throws SQLException {
+        List<Object[]> list = new ArrayList<>();
+        try (Connection con = DBUtil.getConnection();
+             PreparedStatement ps = con.prepareStatement(
+                     "SELECT order_id, channel FROM orders WHERE usage_id = ? AND status = '조리완료' ORDER BY order_id")) {
+            ps.setInt(1, usageId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) list.add(new Object[] {rs.getInt(1), rs.getString(2)});
+            }
+        }
+        return list;
     }
 }

@@ -23,7 +23,7 @@ import javax.swing.table.DefaultTableModel;
 /** [관리자] 직원 관리 (① 김재민) */
 public class StaffPanel extends JPanel implements Refreshable {
     private final DefaultTableModel model = UIUtil.tableModel(
-            "번호", "이름", "아이디", "연락처", "권한", "고용 형태", "시급 / 월 기본급", "입사일", "기본 근무", "상태");
+            "번호", "이름", "아이디", "연락처", "권한", "고용 형태", "시급 / 월 기본급", "입사일", "근무 요일", "기본 근무", "상태");
     private final JTable table = UIUtil.table(model);
     private final JTextField searchField = new JTextField(15);
     private final StaffDAO dao = new StaffDAO();
@@ -37,7 +37,7 @@ public class StaffPanel extends JPanel implements Refreshable {
         // 위: 고용 형태 버튼과 검색창
         JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT));
         ButtonGroup group = new ButtonGroup();
-        for (String type : new String[] {"전체", "정규직", "계약직", "시간제"}) {
+        for (String type : new String[] {"전체", "정규직", "시간제"}) {
             JToggleButton b = new JToggleButton(type, type.equals("전체"));
             b.addActionListener(e -> {
                 typeFilter = type;
@@ -65,7 +65,17 @@ public class StaffPanel extends JPanel implements Refreshable {
         bottom.add(editButton);
         bottom.add(retireButton);
         bottom.add(memoButton);
-        bottom.add(new JLabel("   비밀번호는 해시로만 저장되어 표에 나오지 않습니다."));
+
+        // 퇴사자는 상태 칸을 빨간 글씨로
+        table.getColumnModel().getColumn(10).setCellRenderer(new javax.swing.table.DefaultTableCellRenderer() {
+            @Override
+            public java.awt.Component getTableCellRendererComponent(JTable t, Object v, boolean sel, boolean focus, int row, int col) {
+                java.awt.Component c = super.getTableCellRendererComponent(t, v, sel, focus, row, col);
+                c.setForeground("퇴사".equals(v) ? dicepos.common.Theme.DANGER : dicepos.common.Theme.TEXT);
+                c.setFont(c.getFont().deriveFont("퇴사".equals(v) ? java.awt.Font.BOLD : java.awt.Font.PLAIN));
+                return c;
+            }
+        });
 
         add(top, BorderLayout.NORTH);
         add(new JScrollPane(table), BorderLayout.CENTER);
@@ -102,7 +112,8 @@ public class StaffPanel extends JPanel implements Refreshable {
                        : s.getMonthlyPay() != null ? "월 " + UIUtil.won(s.getMonthlyPay()) : "";
             model.addRow(new Object[] {s.getStaffId(), s.getName(), s.getLoginId(),
                     s.getPhone1() + "-" + s.getPhone2() + "-" + s.getPhone3(), s.getRole(), s.getEmpType(), pay,
-                    s.getHireDate(), s.getWorkTime() == null ? "" : s.getWorkTime(), s.getStatus()});
+                    s.getHireDate(), s.getWorkDays() == null ? "" : s.getWorkDays(),
+                    s.getWorkTime() == null ? "" : s.getWorkTime(), s.getStatus()});
         }
     }
 
