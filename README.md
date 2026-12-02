@@ -1,5 +1,7 @@
 # 다이스 POS — 보드게임 카페 관리 프로그램
 
+> **최소 디자인 브랜치** (`claude/plain-design`): 기능은 `claude/ecstatic-tesla-wa25dq`와 같고, 화면 모양만 자바 기본(Metal)에 최소한의 색(표 제목행 회색 음영, 지우는 버튼 빨간색, 지금 고른 버튼 옅은 회색)만 넣은 버전. 바뀐 파일은 `common/Theme.java`와 몇 줄(`OrderPanel` 제목줄 색, `PosMainFrame` 왼쪽 메뉴 바탕색).
+
 객체지향언어실습 기말 팀 프로젝트 (컴퓨터공학과 2학년 3반) · Java Swing + MySQL
 
 ## 주제

@@ -160,7 +160,7 @@ public class PosMainFrame extends JFrame {
 
         JPanel side = new JPanel(new BorderLayout());
         side.setPreferredSize(new Dimension(220, 0));
-        side.setBackground(adminWindow ? new Color(0xE1E5EE) : new Color(0xE2E9E6));
+        side.setBackground(new Color(0xE4E4E4));
         side.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 0, 0, 1, Theme.LINE),
                 BorderFactory.createEmptyBorder(12, 10, 12, 10)));

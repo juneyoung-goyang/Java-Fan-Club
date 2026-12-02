@@ -281,8 +281,8 @@ public class OrderPanel extends JPanel implements Refreshable {
         refresh();
     }
 
-    private static final Color DARK = new Color(0x2B2F33);
-    private static final Color GOLD = new Color(0xF2C14E);
+    private static final Color DARK = new Color(0xD9D9D9);   // 제목줄·합계줄: 표 제목행과 같은 회색
+    private static final Color GOLD = Color.BLACK;
 
     /** 진한 바탕 + 금색 글씨 제목줄 (POS 레퍼런스) */
     private static class DarkHeader extends DefaultTableCellRenderer {
@@ -297,7 +297,7 @@ public class OrderPanel extends JPanel implements Refreshable {
             setForeground(GOLD);
             setFont(Theme.font(Font.BOLD, 15f));
             setBorder(BorderFactory.createCompoundBorder(
-                    BorderFactory.createMatteBorder(0, 0, 0, 1, new Color(0x555B60)), BorderFactory.createEmptyBorder(8, 4, 8, 4)));
+                    BorderFactory.createMatteBorder(0, 0, 0, 1, new Color(0xB8B8B8)), BorderFactory.createEmptyBorder(8, 4, 8, 4)));
             return this;
         }
     }
