@@ -35,7 +35,8 @@ import javax.swing.SwingConstants;
 public class KioskOrderPanel extends JPanel implements KioskScreen {
     private final KioskFrame kiosk;
     private final JPanel cardGrid = new JPanel(new GridLayout(0, 3, 14, 14));
-    private static final int PAGE_SIZE = 9;   // 메뉴는 한 페이지에 9개 (3 × 3)
+    private static final int CELL_HEIGHT = 128, GAP = 14;   // 메뉴 카드 한 개 높이, 사이 간격
+    private int pageSize = 9;   // 한 페이지 메뉴 수: 화면 높이에 들어가는 줄 수 × 3 (창 크기가 바뀌면 다시 계산)
     private final JButton prevButton = new JButton("< 이전");
     private final JButton nextButton = new JButton("다음 >");
     private final JLabel pageLabel = new JLabel(" ", SwingConstants.CENTER);
@@ -72,6 +73,17 @@ public class KioskOrderPanel extends JPanel implements KioskScreen {
         cardGrid.setOpaque(false);
         JPanel cardHolder = new JPanel(new BorderLayout());
         cardHolder.add(cardGrid, BorderLayout.NORTH);
+        // 메뉴 칸 높이에 들어가는 만큼 줄 수를 정해서 한 페이지를 꽉 채운다
+        cardHolder.addComponentListener(new java.awt.event.ComponentAdapter() {
+            @Override
+            public void componentResized(java.awt.event.ComponentEvent e) {
+                int rows = Math.max(1, (cardHolder.getHeight() - 8 + GAP) / (CELL_HEIGHT + GAP));
+                if (rows * 3 != pageSize) {
+                    pageSize = rows * 3;
+                    loadCards();
+                }
+            }
+        });
         cardHolder.setBorder(BorderFactory.createEmptyBorder(4, 4, 4, 4));
         // 메뉴가 많으면 페이지로 나눠 [< 이전] [다음 >]으로 넘긴다
         pageLabel.setFont(Theme.font(Font.BOLD, 18f));
@@ -179,12 +191,12 @@ public class KioskOrderPanel extends JPanel implements KioskScreen {
         cardGrid.removeAll();
         try {
             List<MenuDTO> menus = new MenuDAO().findByCategory(category);
-            int pages = Math.max(1, (menus.size() + PAGE_SIZE - 1) / PAGE_SIZE);
+            int pages = Math.max(1, (menus.size() + pageSize - 1) / pageSize);
             page = Math.max(0, Math.min(page, pages - 1));
             pageLabel.setText((page + 1) + " / " + pages);
             prevButton.setEnabled(page > 0);
             nextButton.setEnabled(page < pages - 1);
-            for (MenuDTO m : menus.subList(page * PAGE_SIZE, Math.min(menus.size(), (page + 1) * PAGE_SIZE))) {
+            for (MenuDTO m : menus.subList(page * pageSize, Math.min(menus.size(), (page + 1) * pageSize))) {
                 MenuCard card = new MenuCard(m);
                 if (!m.isSoldOut()) {
                     card.addMouseListener(new MouseAdapter() {

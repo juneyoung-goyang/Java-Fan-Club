@@ -50,7 +50,8 @@ public class OrderPanel extends JPanel implements Refreshable {
     private final JTable historyTable = UIUtil.table(historyModel);
     private final JLabel historyTotal = new JLabel("합계 0원");
     private final JPanel menuButtons = new JPanel(new GridLayout(0, 3, 10, 10));
-    private static final int PAGE_SIZE = 9;   // 메뉴는 한 페이지에 9개 (3 × 3)
+    private static final int CELL_HEIGHT = 96, GAP = 10;   // 메뉴 버튼 한 개 높이, 사이 간격
+    private int pageSize = 9;   // 한 페이지 메뉴 수: 화면 높이에 들어가는 줄 수 × 3 (창 크기가 바뀌면 다시 계산)
     private final JButton prevButton = new JButton("< 이전");
     private final JButton nextButton = new JButton("다음 >");
     private final JLabel pageLabel = new JLabel(" ", SwingConstants.CENTER);
@@ -131,6 +132,17 @@ public class OrderPanel extends JPanel implements Refreshable {
         JPanel menuHolder = new JPanel(new BorderLayout());
         menuHolder.setOpaque(false);
         menuHolder.add(menuButtons, BorderLayout.NORTH);
+        // 메뉴 칸 높이에 들어가는 만큼 줄 수를 정해서 한 페이지를 꽉 채운다
+        menuHolder.addComponentListener(new java.awt.event.ComponentAdapter() {
+            @Override
+            public void componentResized(java.awt.event.ComponentEvent e) {
+                int rows = Math.max(1, (menuHolder.getHeight() + GAP) / (CELL_HEIGHT + GAP));
+                if (rows * 3 != pageSize) {
+                    pageSize = rows * 3;
+                    loadMenuButtons();
+                }
+            }
+        });
         // 메뉴가 많으면 페이지로 나눠 [< 이전] [다음 >]으로 넘긴다
         pageLabel.setFont(Theme.font(Font.BOLD, 17f));
         pageLabel.setPreferredSize(new Dimension(80, 46));
@@ -450,12 +462,12 @@ public class OrderPanel extends JPanel implements Refreshable {
         buttonMenu.clear();
         try {
             List<MenuDTO> menus = new MenuDAO().findByCategory(category);
-            int pages = Math.max(1, (menus.size() + PAGE_SIZE - 1) / PAGE_SIZE);
+            int pages = Math.max(1, (menus.size() + pageSize - 1) / pageSize);
             page = Math.max(0, Math.min(page, pages - 1));   // 메뉴가 줄어 페이지가 없어졌으면 마지막 페이지로
             pageLabel.setText((page + 1) + " / " + pages);
             prevButton.setEnabled(page > 0);
             nextButton.setEnabled(page < pages - 1);
-            for (MenuDTO m : menus.subList(page * PAGE_SIZE, Math.min(menus.size(), (page + 1) * PAGE_SIZE))) {
+            for (MenuDTO m : menus.subList(page * pageSize, Math.min(menus.size(), (page + 1) * pageSize))) {
                 String text = "<html><center>" + m.getName() + "<br>" + UIUtil.won(m.getPrice())
                         + (m.isSoldOut() ? "<br>(품절)" : "<br>재고 " + m.getStock()) + "</center></html>";
                 JButton b = new JButton(text);
