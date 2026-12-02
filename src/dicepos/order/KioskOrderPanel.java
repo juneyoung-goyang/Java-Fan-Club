@@ -35,6 +35,11 @@ import javax.swing.SwingConstants;
 public class KioskOrderPanel extends JPanel implements KioskScreen {
     private final KioskFrame kiosk;
     private final JPanel cardGrid = new JPanel(new GridLayout(0, 3, 14, 14));
+    private static final int PAGE_SIZE = 9;   // 메뉴는 한 페이지에 9개 (3 × 3)
+    private final JButton prevButton = new JButton("< 이전");
+    private final JButton nextButton = new JButton("다음 >");
+    private final JLabel pageLabel = new JLabel(" ", SwingConstants.CENTER);
+    private int page = 0;
     private final List<CartItem> cart = new ArrayList<>();   // 장바구니 (DB에는 [주문하기] 때 저장)
     private final JPanel cartRows = new JPanel(new GridLayout(0, 1, 0, 0));
     private final JLabel totalLabel = new JLabel("합계 0원");
@@ -57,6 +62,7 @@ public class KioskOrderPanel extends JPanel implements KioskScreen {
             b.setPreferredSize(new Dimension(150, 64));
             b.addActionListener(e -> {
                 category = c;
+                page = 0;   // 분류를 바꾸면 첫 페이지부터
                 loadCards();
             });
             group.add(b);
@@ -67,12 +73,21 @@ public class KioskOrderPanel extends JPanel implements KioskScreen {
         JPanel cardHolder = new JPanel(new BorderLayout());
         cardHolder.add(cardGrid, BorderLayout.NORTH);
         cardHolder.setBorder(BorderFactory.createEmptyBorder(4, 4, 4, 4));
-        JScrollPane cardScroll = new JScrollPane(cardHolder);
-        cardScroll.setBorder(BorderFactory.createEmptyBorder());
-        cardScroll.getVerticalScrollBar().setUnitIncrement(20);
+        // 메뉴가 많으면 페이지로 나눠 [< 이전] [다음 >]으로 넘긴다
+        pageLabel.setFont(Theme.font(Font.BOLD, 18f));
+        pageLabel.setPreferredSize(new Dimension(80, 50));
+        prevButton.setPreferredSize(new Dimension(130, 52));
+        nextButton.setPreferredSize(new Dimension(130, 52));
+        prevButton.addActionListener(e -> showPage(page - 1));
+        nextButton.addActionListener(e -> showPage(page + 1));
+        JPanel pager = new JPanel(new FlowLayout(FlowLayout.CENTER, 16, 0));
+        pager.add(prevButton);
+        pager.add(pageLabel);
+        pager.add(nextButton);
         JPanel menuArea = new JPanel(new BorderLayout(0, 14));
         menuArea.add(tabs, BorderLayout.NORTH);
-        menuArea.add(cardScroll, BorderLayout.CENTER);
+        menuArea.add(cardHolder, BorderLayout.CENTER);
+        menuArea.add(pager, BorderLayout.SOUTH);
 
         // 오른쪽: 장바구니 표
         JLabel cartTitle = new JLabel("장바구니");
@@ -150,6 +165,7 @@ public class KioskOrderPanel extends JPanel implements KioskScreen {
         this.usage = usage;
         cart.clear();
         showCart();
+        page = 0;
         loadCards();
     }
 
@@ -162,7 +178,13 @@ public class KioskOrderPanel extends JPanel implements KioskScreen {
     private void loadCards() {
         cardGrid.removeAll();
         try {
-            for (MenuDTO m : new MenuDAO().findByCategory(category)) {
+            List<MenuDTO> menus = new MenuDAO().findByCategory(category);
+            int pages = Math.max(1, (menus.size() + PAGE_SIZE - 1) / PAGE_SIZE);
+            page = Math.max(0, Math.min(page, pages - 1));
+            pageLabel.setText((page + 1) + " / " + pages);
+            prevButton.setEnabled(page > 0);
+            nextButton.setEnabled(page < pages - 1);
+            for (MenuDTO m : menus.subList(page * PAGE_SIZE, Math.min(menus.size(), (page + 1) * PAGE_SIZE))) {
                 MenuCard card = new MenuCard(m);
                 if (!m.isSoldOut()) {
                     card.addMouseListener(new MouseAdapter() {
@@ -179,6 +201,12 @@ public class KioskOrderPanel extends JPanel implements KioskScreen {
         }
         cardGrid.revalidate();
         cardGrid.repaint();
+    }
+
+    /** [< 이전] [다음 >]: 메뉴 페이지를 바꾼다 */
+    private void showPage(int newPage) {
+        page = newPage;
+        loadCards();
     }
 
     /** 같은 메뉴는 수량만 늘린다 */

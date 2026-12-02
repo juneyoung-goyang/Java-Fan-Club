@@ -50,6 +50,11 @@ public class OrderPanel extends JPanel implements Refreshable {
     private final JTable historyTable = UIUtil.table(historyModel);
     private final JLabel historyTotal = new JLabel("합계 0원");
     private final JPanel menuButtons = new JPanel(new GridLayout(0, 3, 10, 10));
+    private static final int PAGE_SIZE = 9;   // 메뉴는 한 페이지에 9개 (3 × 3)
+    private final JButton prevButton = new JButton("< 이전");
+    private final JButton nextButton = new JButton("다음 >");
+    private final JLabel pageLabel = new JLabel(" ", SwingConstants.CENTER);
+    private int page = 0;
     private final DefaultListModel<CartItem> pendingModel = new DefaultListModel<>();
     private final DefaultTableModel pendingTableModel = UIUtil.tableModel("번호", "메뉴명", "단가", "수량", "금액");
     private final JTable pendingTable = UIUtil.table(pendingTableModel);
@@ -116,6 +121,7 @@ public class OrderPanel extends JPanel implements Refreshable {
             b.setPreferredSize(new Dimension(120, 56));
             b.addActionListener(e -> {
                 category = c;
+                page = 0;   // 분류를 바꾸면 첫 페이지부터
                 loadMenuButtons();
             });
             group.add(b);
@@ -125,13 +131,22 @@ public class OrderPanel extends JPanel implements Refreshable {
         JPanel menuHolder = new JPanel(new BorderLayout());
         menuHolder.setOpaque(false);
         menuHolder.add(menuButtons, BorderLayout.NORTH);
-        JScrollPane menuScroll = new JScrollPane(menuHolder);
-        menuScroll.setBorder(BorderFactory.createEmptyBorder());
-        menuScroll.setOpaque(false);
-        menuScroll.getViewport().setOpaque(false);
+        // 메뉴가 많으면 페이지로 나눠 [< 이전] [다음 >]으로 넘긴다
+        pageLabel.setFont(Theme.font(Font.BOLD, 17f));
+        pageLabel.setPreferredSize(new Dimension(80, 46));
+        prevButton.setPreferredSize(new Dimension(130, 50));
+        nextButton.setPreferredSize(new Dimension(130, 50));
+        prevButton.addActionListener(e -> showPage(page - 1));
+        nextButton.addActionListener(e -> showPage(page + 1));
+        JPanel pager = new JPanel(new FlowLayout(FlowLayout.CENTER, 14, 0));
+        pager.setOpaque(false);
+        pager.add(prevButton);
+        pager.add(pageLabel);
+        pager.add(nextButton);
         JPanel menuArea = new JPanel(new BorderLayout(0, 10));
         menuArea.add(categoryRow, BorderLayout.NORTH);
-        menuArea.add(menuScroll, BorderLayout.CENTER);
+        menuArea.add(menuHolder, BorderLayout.CENTER);
+        menuArea.add(pager, BorderLayout.SOUTH);
         Theme.card(menuArea, 12);
 
         // 오른쪽 위: 주문 내역 (주문 번호별로 묶어서 보여 준다)
@@ -434,7 +449,13 @@ public class OrderPanel extends JPanel implements Refreshable {
         menuButtons.removeAll();
         buttonMenu.clear();
         try {
-            for (MenuDTO m : new MenuDAO().findByCategory(category)) {
+            List<MenuDTO> menus = new MenuDAO().findByCategory(category);
+            int pages = Math.max(1, (menus.size() + PAGE_SIZE - 1) / PAGE_SIZE);
+            page = Math.max(0, Math.min(page, pages - 1));   // 메뉴가 줄어 페이지가 없어졌으면 마지막 페이지로
+            pageLabel.setText((page + 1) + " / " + pages);
+            prevButton.setEnabled(page > 0);
+            nextButton.setEnabled(page < pages - 1);
+            for (MenuDTO m : menus.subList(page * PAGE_SIZE, Math.min(menus.size(), (page + 1) * PAGE_SIZE))) {
                 String text = "<html><center>" + m.getName() + "<br>" + UIUtil.won(m.getPrice())
                         + (m.isSoldOut() ? "<br>(품절)" : "<br>재고 " + m.getStock()) + "</center></html>";
                 JButton b = new JButton(text);
@@ -450,6 +471,12 @@ public class OrderPanel extends JPanel implements Refreshable {
         }
         menuButtons.revalidate();
         menuButtons.repaint();
+    }
+
+    /** [< 이전] [다음 >]: 메뉴 페이지를 바꾼다 */
+    private void showPage(int newPage) {
+        page = newPage;
+        loadMenuButtons();
     }
 
     private void addPending(MenuDTO m) {

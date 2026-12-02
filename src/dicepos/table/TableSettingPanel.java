@@ -63,10 +63,13 @@ public class TableSettingPanel extends JPanel implements Refreshable {
         buttons.add(deleteButton);
         buttons.add(clearButton);
 
-        JPanel right = new JPanel(new BorderLayout(0, 10));
+        buttons.setPreferredSize(new java.awt.Dimension(0, 118));   // 버튼은 두 줄, 한 줄 56px
+        JPanel formAndButtons = new JPanel(new BorderLayout(0, 12));
+        formAndButtons.add(form, BorderLayout.NORTH);
+        formAndButtons.add(buttons, BorderLayout.CENTER);
+        JPanel right = new JPanel(new BorderLayout());
         right.setBorder(BorderFactory.createTitledBorder("룸 정보"));
-        right.add(form, BorderLayout.NORTH);
-        right.add(buttons, BorderLayout.CENTER);
+        right.add(formAndButtons, BorderLayout.NORTH);   // 위에 모으고 남는 공간은 비워 둔다
 
         preview.setBorder(BorderFactory.createTitledBorder("테이블 현황 미리보기"));
 
