@@ -107,9 +107,9 @@ public class KioskFrame extends JFrame {
 
         JPanel cardRow = new JPanel(new GridLayout(1, 3, 24, 0));
         cardRow.setBorder(BorderFactory.createEmptyBorder(10, 40, 90, 40));
-        cardRow.add(serviceCard("dice", "게임 추천", "인원·난이도·시간으로 골라 드려요", "추천"));
-        cardRow.add(serviceCard("cup", "음식·음료 주문", "자리에서 바로 주문하세요", "주문"));
-        cardRow.add(serviceCard("clock", "이용 현황", "이용 시간과 예상 요금", "현황"));
+        cardRow.add(serviceCard("game.png", "게임 추천", "인원·난이도·시간으로 골라 드려요", "추천"));
+        cardRow.add(serviceCard("food.png", "음식·음료 주문", "자리에서 바로 주문하세요", "주문"));
+        cardRow.add(serviceCard("clock.png", "이용 현황", "이용 시간과 예상 요금", "현황"));
 
         home.add(hello, BorderLayout.NORTH);
         home.add(cardRow, BorderLayout.CENTER);
@@ -117,8 +117,10 @@ public class KioskFrame extends JFrame {
     }
 
     /** 누를 수 있는 서비스 카드 (MouseListener) */
-    private JPanel serviceCard(String icon, String title, String desc, String screen) {
-        javax.swing.JComponent i = Theme.icon(icon, 96, Theme.BRAND);
+    private JPanel serviceCard(String image, String title, String desc, String screen) {
+        // 그림 파일: src/dicepos/images 폴더
+        java.net.URL url = KioskFrame.class.getResource("/dicepos/images/" + image);
+        JLabel i = url == null ? new JLabel() : new JLabel(new javax.swing.ImageIcon(url));
         JLabel t = new JLabel(title, SwingConstants.CENTER);
         t.setFont(Theme.font(Font.BOLD, 28f));
         JLabel d = new JLabel(desc, SwingConstants.CENTER);
