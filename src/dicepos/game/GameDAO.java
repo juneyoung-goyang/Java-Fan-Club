@@ -13,7 +13,7 @@ import java.util.Map;
 /** game(보드게임) 테이블 (③ 김은별) */
 public class GameDAO {
 
-    /** ④ 발주 화면이 품목 목록을 만들 때 쓴다. */
+    /** ④ 발주 화면이 품목 목록을 만들 때 쓴다 */
     public List<GameDTO> findAll() throws SQLException {
         return search("");
     }
@@ -31,7 +31,7 @@ public class GameDAO {
         return list;
     }
 
-    /** 같은 이름의 게임이 이미 있는지 (exceptGameId는 자기 자신, 새로 등록이면 0) */
+    /** 같은 이름의 게임이 이미 있는지 */
     public boolean isNameTaken(String name, int exceptGameId) throws SQLException {
         try (Connection con = DBUtil.getConnection();
              PreparedStatement ps = con.prepareStatement("SELECT COUNT(*) FROM game WHERE name = ? AND game_id <> ?")) {
@@ -66,7 +66,7 @@ public class GameDAO {
         return map;
     }
 
-    /** 새 게임은 보유 수량 0으로 등록한다. 수량은 ④ 발주에서 입고하면 늘어난다. */
+    /** 새 게임은 보유 수량 0으로 등록한다 */
     public void insert(GameDTO g) throws SQLException {
         String sql = "INSERT INTO game (name, genre, min_player, max_player, difficulty, play_min, stock, location)"
                    + " VALUES (?, ?, ?, ?, ?, ?, 0, ?)";
@@ -124,7 +124,7 @@ public class GameDAO {
         }
     }
 
-    /** 폐기: 못 쓰게 된 만큼 보유 수량을 줄인다. 상태는 따로 없고 보유 0개면 대여·추천에서 빠진다. */
+    /** 폐기: 못 쓰게 된 만큼 보유 수량을 줄인다 */
     public void discard(int gameId, int qty) throws SQLException {
         try (Connection con = DBUtil.getConnection();
              PreparedStatement ps = con.prepareStatement(
@@ -136,7 +136,7 @@ public class GameDAO {
         }
     }
 
-    /** ④ 입고 트랜잭션 안에서 부른다. */
+    /** ④ 입고 트랜잭션 안에서 부른다 */
     public void increaseStock(Connection con, int gameId, int qty) throws SQLException {
         try (PreparedStatement ps = con.prepareStatement(
                 "UPDATE game SET stock = stock + ? WHERE game_id = ?")) {
@@ -146,7 +146,7 @@ public class GameDAO {
         }
     }
 
-    /** ② 결제(⑤ 이용 종료) 트랜잭션 안에서 부른다. 그 이용 건의 남은 예약·호출을 취소한다. */
+    /** ② 결제(⑤ 이용 종료) 트랜잭션 안에서 부른다 */
     public void cancelReservations(Connection con, int usageId) throws SQLException {
         try (PreparedStatement ps = con.prepareStatement(
                 "UPDATE game_rental SET status = '취소' WHERE usage_id = ? AND status IN ('예약', '호출')")) {
@@ -155,10 +155,7 @@ public class GameDAO {
         }
     }
 
-    /**
-     * 키오스크 게임 추천: 인원이 맞고, 난이도·시간이 조건 이하이고, 보유 1개 이상인 게임
-     * maxMinutes가 0이면 시간 상관없음, genre가 "전체"면 장르 상관없음
-     */
+    /** 키오스크 게임 추천: 인원·난이도·시간·장르 조건과 재고로 거른다 */
     public List<GameDTO> recommend(int people, int maxDifficulty, int maxMinutes, String genre) throws SQLException {
         String sql = "SELECT * FROM game WHERE stock >= 1 AND min_player <= ? AND max_player >= ?"
                    + " AND difficulty <= ? AND (? = 0 OR play_min <= ?) AND (? = '전체' OR genre = ?)"
@@ -180,7 +177,7 @@ public class GameDAO {
         return list;
     }
 
-    /** 많이 추천된 게임 TOP 5. 한 줄: {게임 이름, 추천 수, 선택 수} */
+    /** 많이 추천된 게임 TOP 5 */
     public List<Object[]> top5Recommended() throws SQLException {
         String sql = "SELECT g.name, COUNT(*) AS cnt, SUM(r.chosen) FROM recommend r JOIN game g ON g.game_id = r.game_id"
                    + " GROUP BY g.game_id, g.name ORDER BY cnt DESC LIMIT 5";

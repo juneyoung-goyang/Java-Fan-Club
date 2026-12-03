@@ -51,7 +51,7 @@ public class StaffPanel extends JPanel implements Refreshable {
         searchField.addKeyListener(new KeyAdapter() {
             @Override
             public void keyReleased(KeyEvent e) {
-                refresh();   // 글자를 칠 때마다 다시 조회
+                refresh();
             }
         });
 

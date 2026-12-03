@@ -25,7 +25,7 @@ public class SalaryDAO {
         }
     }
 
-    /** 급여 확정. 같은 직원·같은 달은 UNIQUE라서 두 번 넣으면 SQLException이 난다. */
+    /** 급여 확정 */
     public void insert(int staffId, String month, int workMinutes, int baseAmount, int extraAmount) throws SQLException {
         String sql = "INSERT INTO salary (staff_id, pay_month, work_minutes, base_amount, extra_amount, total_pay, status)"
                    + " VALUES (?, ?, ?, ?, ?, ?, '미지급')";

@@ -11,7 +11,7 @@ import javax.swing.JTextField;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
-/** 수량 변경용 숫자 키패드 (⑥ 김하진). 숫자 버튼 12개에 리스너 하나를 같이 쓴다. */
+/** 수량 변경용 숫자 키패드 (⑥ 김하진) */
 public class NumberPadDialog extends JDialog {
     private final JTextField display = new JTextField(6);
     private Integer result;
@@ -53,7 +53,7 @@ public class NumberPadDialog extends JDialog {
         } else if (key.equals("확인")) {
             result = text.isEmpty() ? null : Integer.valueOf(text);
             dispose();
-        } else if (text.length() < 3) {   // 999까지
+        } else if (text.length() < 3) {
             display.setText(text.equals("0") ? key : text + key);
         }
     }

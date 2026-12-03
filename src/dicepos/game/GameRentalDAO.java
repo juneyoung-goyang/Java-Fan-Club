@@ -13,10 +13,7 @@ import java.util.List;
 /** game_rental(게임 대여·예약) 테이블 (③ 김은별) */
 public class GameRentalDAO {
 
-    /**
-     * 상태별 목록 (화면 표에 바로 쓰도록 게임 이름과 룸 이름을 JOIN 한다)
-     * 한 줄: {rental_id, 게임 이름, 룸 이름, 상태, 신청 시각, 대여 시작 시각}
-     */
+    /** 상태별 목록 한 줄: {rental_id, 게임 이름, 룸 이름, 상태 */
     public List<Object[]> findByStatus(String status1, String status2) throws SQLException {
         String sql = "SELECT r.rental_id, g.name, t.table_name, r.status, r.request_time, r.start_time"
                    + " FROM game_rental r JOIN game g ON g.game_id = r.game_id"
@@ -70,10 +67,7 @@ public class GameRentalDAO {
         }
     }
 
-    /**
-     * 대여 신청: 대여 가능하면 '대여중', 모두 나가 있으면 '예약'으로 넣는다.
-     * 넣은 기록의 번호를 돌려준다. 상태는 findStatus로 확인한다.
-     */
+    /** 대여 신청: 대여 가능하면 '대여중', 모두 나가 있으면 '예약'으로 넣는다 */
     public int request(int gameId, int usageId) throws SQLException {
         try (Connection con = DBUtil.getConnection()) {
             boolean canRent = available(con, gameId) > 0;
@@ -116,10 +110,7 @@ public class GameRentalDAO {
         }
     }
 
-    /**
-     * 반납 (트랜잭션): 그 기록을 '반납'으로 바꾸고, 같은 게임의 가장 먼저 신청한 예약을 '호출'로 바꾼다.
-     * 호출한 룸 이름을 돌려준다 (예약이 없으면 null).
-     */
+    /** 반납 (트랜잭션) */
     public String returnGame(int rentalId) throws SQLException {
         Connection con = DBUtil.getConnection();
         try {
@@ -195,7 +186,7 @@ public class GameRentalDAO {
         }
     }
 
-    /** afterId보다 뒤에 들어온 '예약'. 한 줄: {rental_id, 게임 이름, 룸 이름}. POS 알림에 쓴다 */
+    /** afterId보다 뒤에 들어온 '예약'. 한 줄 */
     public List<Object[]> findNewReservations(int afterId) throws SQLException {
         String sql = "SELECT r.rental_id, g.name, t.table_name FROM game_rental r JOIN game g ON g.game_id = r.game_id"
                    + " JOIN table_usage u ON u.usage_id = r.usage_id JOIN cafe_table t ON t.table_no = u.table_no"
@@ -211,7 +202,7 @@ public class GameRentalDAO {
         return list;
     }
 
-    /** 이 이용 건의 '호출' 상태 예약. 한 줄: {rental_id, 게임 이름, 진열장 위치}. 키오스크가 알림을 띄울 때 쓴다 */
+    /** 이 이용 건의 '호출' 상태 예약 */
     public List<Object[]> findCalled(int usageId) throws SQLException {
         List<Object[]> list = new ArrayList<>();
         try (Connection con = DBUtil.getConnection();

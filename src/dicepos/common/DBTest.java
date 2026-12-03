@@ -5,7 +5,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-/** DB 연결 확인용. "연결 성공! 메뉴 50개"가 나오면 된다. */
+/** DB 연결 확인용 */
 public class DBTest {
     public static void main(String[] args) {
         try (Connection con = DBUtil.getConnection();

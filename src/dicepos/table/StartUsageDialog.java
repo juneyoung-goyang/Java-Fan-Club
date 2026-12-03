@@ -23,10 +23,10 @@ import javax.swing.JTextField;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
-/** 이용 시작 팝업: 인원과 회원을 입력해 입장을 등록한다. (⑤ 서윤채) */
+/** 이용 시작 팝업: 인원과 회원을 입력해 입장을 등록한다 (⑤ 서윤채) */
 public class StartUsageDialog extends JDialog {
     private final CafeTableDTO table;
-    private int people;   // 인원: [-] [+] 버튼으로 1명 ~ 정원 사이에서만 바뀐다
+    private int people;
     private final JLabel peopleLabel = new JLabel("", SwingConstants.CENTER);
     private final JButton minusButton = Theme.big("-", 24f);
     private final JButton plusButton = Theme.big("+", 24f);

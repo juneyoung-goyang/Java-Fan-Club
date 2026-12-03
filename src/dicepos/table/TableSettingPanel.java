@@ -37,7 +37,7 @@ public class TableSettingPanel extends JPanel implements Refreshable {
     private final TableUsageDAO usageDAO = new TableUsageDAO();
     private List<CafeTableDTO> list = new ArrayList<>();
     private List<Integer> usageCounts = new ArrayList<>();
-    private boolean filling = false;   // 폼을 채우는 중에는 체크박스 이벤트를 무시한다
+    private boolean filling = false;
 
     public TableSettingPanel() {
         super(new BorderLayout(8, 8));
@@ -63,13 +63,13 @@ public class TableSettingPanel extends JPanel implements Refreshable {
         buttons.add(deleteButton);
         buttons.add(clearButton);
 
-        buttons.setPreferredSize(new java.awt.Dimension(0, 118));   // 버튼은 두 줄, 한 줄 56px
+        buttons.setPreferredSize(new java.awt.Dimension(0, 118));
         JPanel formAndButtons = new JPanel(new BorderLayout(0, 12));
         formAndButtons.add(form, BorderLayout.NORTH);
         formAndButtons.add(buttons, BorderLayout.CENTER);
         JPanel right = new JPanel(new BorderLayout());
         right.setBorder(BorderFactory.createTitledBorder("룸 정보"));
-        right.add(formAndButtons, BorderLayout.NORTH);   // 위에 모으고 남는 공간은 비워 둔다
+        right.add(formAndButtons, BorderLayout.NORTH);
 
         preview.setBorder(BorderFactory.createTitledBorder("테이블 현황 미리보기"));
 
@@ -157,7 +157,7 @@ public class TableSettingPanel extends JPanel implements Refreshable {
         filling = false;
     }
 
-    /** 폼 값 검사 후 DTO로 만든다. 틀리면 null */
+    /** 폼 값 검사 후 DTO로 만든다 */
     private CafeTableDTO readForm(int exceptNo) throws SQLException {
         Integer no = UIUtil.toInt(noField.getText());
         String name = nameField.getText().trim();
@@ -207,7 +207,7 @@ public class TableSettingPanel extends JPanel implements Refreshable {
     /** 사용 여부 체크박스: 고른 룸에 바로 저장한다 */
     private void changeActive(boolean active) {
         CafeTableDTO t = selected();
-        if (t == null) return;   // 새로 입력하는 중이면 [추가] 때 저장된다
+        if (t == null) return;
         try {
             if (!active && usageDAO.findActiveByTable(t.getTableNo()) != null) {
                 UIUtil.warn(this, "이용 중인 룸은 사용불가로 바꿀 수 없습니다.");

@@ -33,24 +33,20 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
 
-/**
- * 결제 화면 (② 송하안). ⑤ 이용 종료의 [결제하기]가 연다.
- * createPanel()은 테이블 현황 화면 전체를 덮는 결제 화면을 만들고, open()은 같은 내용을 팝업으로 띄운다.
- * [카드 금액 입력]·[포인트 입력]을 고르고 숫자 키패드로 금액을 넣는다. 현금은 자동 계산.
- */
+/** 결제 화면 (② 송하안) */
 public class PaymentDialog {
     private final int usageId;
-    private final Consumer<Boolean> done;   // 결제가 끝나면 true, 취소하면 false
+    private final Consumer<Boolean> done;
     private final List<PaymentDetailDTO> items = new ArrayList<>();
     private int total;
-    private MemberDTO member;   // 비회원이면 null
-    private final Map<Integer, String> menuNames = new LinkedHashMap<>();   // 메뉴 번호 → 이름
+    private MemberDTO member;
+    private final Map<Integer, String> menuNames = new LinkedHashMap<>();
 
     private int pointValue = 0;
     private int cardValue = 0;
     private int maxPoint = 0;
-    private boolean editingCard = true;   // 키패드가 지금 카드 금액을 바꾸는지 (false면 포인트)
-    private boolean freshInput = true;    // 다음 숫자를 누르면 새로 입력 (POS처럼 기존 금액을 지우고 시작)
+    private boolean editingCard = true;
+    private boolean freshInput = true;
     private final JLabel cardValueLabel = new JLabel();
     private final JLabel pointValueLabel = new JLabel();
     private final JLabel cashValueLabel = new JLabel();
@@ -76,7 +72,7 @@ public class PaymentDialog {
         return paid[0];
     }
 
-    /** 화면을 덮는 결제 화면. 이미 결제됐거나 DB 오류면 안내하고 null */
+    /** 화면을 덮는 결제 화면 */
     public static JPanel createPanel(Component parent, int usageId, Consumer<Boolean> done) {
         try {
             if (new PaymentDAO().isPaid(usageId)) {
@@ -100,7 +96,7 @@ public class PaymentDialog {
         makeItems(usage, minutes);
         int fee = items.get(0).getSubtotal();
 
-        // ---------- 왼쪽: 이용 정보 + 결제 항목 + 받을 금액 ----------
+        // ---------- 왼쪽
         JPanel info = new JPanel(new GridLayout(0, 1, 0, 0));
         info.add(infoRow("이용 시간 · 인원", UIUtil.minutes(minutes) + " · " + usage.getPeople() + "명"));
         info.add(infoRow("이용료", UIUtil.won(items.get(0).getUnitPrice()) + " × " + usage.getPeople() + "명 = " + UIUtil.won(fee)));
@@ -126,9 +122,9 @@ public class PaymentDialog {
         left.add(totalLabel, BorderLayout.SOUTH);
         Theme.card(left, 14);
 
-        // ---------- 오른쪽: 결제 수단 표 + 입력 버튼 + 키패드 ----------
+        // ---------- 오른쪽
         maxPoint = member == null ? 0 : Math.min(member.getPoint(), total);
-        cardValue = total;   // 처음에는 전부 카드
+        cardValue = total;
         pointTitle.setText("포인트 (최대 " + String.format("%,d", maxPoint) + ")");
         JPanel amounts = new JPanel(new GridLayout(0, 1, 0, 0));
         amounts.add(amountRow(new JLabel("카드"), cardValueLabel));
@@ -244,19 +240,19 @@ public class PaymentDialog {
     private void press(String key) {
         int value = editingCard ? cardValue : pointValue;
         int max = editingCard ? total : maxPoint;
-        if (freshInput && !key.equals("지움")) value = 0;   // 칸을 고른 뒤 처음 누르는 숫자는 새로 입력
+        if (freshInput && !key.equals("지움")) value = 0;
         freshInput = false;
         switch (key) {
             case "지움": value = 0; break;
             case "00": value = value * 100; break;
             default: value = value * 10 + Integer.parseInt(key);
         }
-        if (value > max) value = max;   // 넘치면 최대 금액까지만
+        if (value > max) value = max;
         if (editingCard) {
             cardValue = value;
         } else {
             pointValue = value;
-            if (pointValue + cardValue > total) cardValue = total - pointValue;   // 포인트를 쓰면 카드 금액을 줄인다
+            if (pointValue + cardValue > total) cardValue = total - pointValue;
         }
         recalc();
     }
@@ -266,7 +262,7 @@ public class PaymentDialog {
         int perPerson = FeeCalculator.perPerson(minutes);
         items.add(new PaymentDetailDTO(0, 0, "이용료", null, usage.getPeople(), perPerson, perPerson * usage.getPeople()));
 
-        Map<String, int[]> merged = new LinkedHashMap<>();   // "메뉴번호/단가" → {메뉴번호, 수량, 단가}
+        Map<String, int[]> merged = new LinkedHashMap<>();
         for (OrderDetailDTO d : new OrderDAO().findDetailsByUsage(usageId)) {
             String key = d.getMenuId() + "/" + d.getUnitPrice();
             int[] v = merged.get(key);
@@ -316,7 +312,7 @@ public class PaymentDialog {
             UIUtil.warn(root, "결제 금액 합계가 총액과 다릅니다.");
             return;
         }
-        Integer staffId = null;   // 처리 직원은 기록하지 않는다 (2차 회의)
+        Integer staffId = null;
         Integer memberId = member == null ? null : member.getMemberId();
         PaymentDTO p = new PaymentDTO(0, usageId, staffId, memberId, null, total, card(), cash(), point(), earnPoint());
         try {

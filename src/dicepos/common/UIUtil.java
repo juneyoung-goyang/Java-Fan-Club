@@ -11,7 +11,7 @@ import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
 import javax.swing.table.DefaultTableModel;
 
-/** 안내창과 금액 표시처럼 모든 화면에서 같이 쓰는 기능. */
+/** 안내창과 금액 표시처럼 모든 화면에서 같이 쓰는 기능 */
 public class UIUtil {
     private static final DecimalFormat WON = new DecimalFormat("#,###");
     private static final DateTimeFormatter DT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
@@ -54,7 +54,7 @@ public class UIUtil {
         }
     }
 
-    /** 2026-11-03T21:20 → "2026-11-03 21:20", null이면 "" */
+    /** 2026-11-03T21:20 → "2026-11-03 21:20" */
     public static String dateTime(LocalDateTime t) {
         return t == null ? "" : t.format(DT);
     }
@@ -70,7 +70,7 @@ public class UIUtil {
         return (minutes / 60) + "시간 " + (minutes % 60) + "분";
     }
 
-    /** DB 오류를 안내창으로 보여 준다. */
+    /** DB 오류를 안내창으로 보여 준다 */
     public static void dbError(Component parent, Exception e) {
         warn(parent, "DB 작업 중 오류가 났습니다.\n" + e.getMessage());
     }

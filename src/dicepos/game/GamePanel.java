@@ -32,7 +32,7 @@ public class GamePanel extends JPanel implements Refreshable {
 
     private final DefaultTableModel model = UIUtil.tableModel("번호", "이름", "장르", "인원", "난이도", "시간", "보유", "대여중", "위치");
     private final JTable table = UIUtil.table(model);
-    private final JButton addButton = new JButton("등록");   // [새로 입력]을 눌러야 켜진다
+    private final JButton addButton = new JButton("등록");
     private final JTextField searchField = new JTextField(15);
 
     private final JTextField nameField = new JTextField(12);
@@ -96,7 +96,7 @@ public class GamePanel extends JPanel implements Refreshable {
         Theme.primary(addButton);
         addButton.setEnabled(false);
         JPanel buttons = new JPanel(new GridLayout(2, 3, 5, 5));
-        buttons.add(clearButton);   // [새로 입력] 오른쪽에 [등록]
+        buttons.add(clearButton);
         buttons.add(addButton);
         buttons.add(editButton);
         buttons.add(deleteButton);
@@ -114,7 +114,7 @@ public class GamePanel extends JPanel implements Refreshable {
         add(new JScrollPane(table), BorderLayout.CENTER);
         add(right, BorderLayout.EAST);
 
-        int[] widths = {40, 150, 46, 64, 72, 50, 40, 52, 46};   // 게임 이름 칸을 넓게
+        int[] widths = {40, 150, 46, 64, 72, 50, 40, 52, 46};
         for (int i = 0; i < widths.length; i++) table.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
 
         // 슬라이더를 움직이면 ★을 바로 바꾼다
@@ -129,7 +129,7 @@ public class GamePanel extends JPanel implements Refreshable {
         discardButton.addActionListener(e -> discard());
         clearButton.addActionListener(e -> {
             clearForm();
-            addButton.setEnabled(true);   // [새로 입력]을 눌러야 [등록]을 쓸 수 있다
+            addButton.setEnabled(true);
             nameField.requestFocus();
         });
         refresh();
@@ -165,7 +165,7 @@ public class GamePanel extends JPanel implements Refreshable {
     private void fillForm() {
         GameDTO g = selected();
         if (g == null) return;
-        addButton.setEnabled(false);   // 표에서 고른 게임은 [수정]으로 바꾼다
+        addButton.setEnabled(false);
         nameField.setText(g.getName());
         genreCombo.setSelectedItem(g.getGenre());
         minSpinner.setValue(g.getMinPlayer());
@@ -189,7 +189,7 @@ public class GamePanel extends JPanel implements Refreshable {
         addButton.setEnabled(false);
     }
 
-    /** 폼 값 검사 후 DTO로. 틀리면 null */
+    /** 폼 값 검사 후 DTO로 */
     private GameDTO readForm(int gameId, int stock) {
         String name = nameField.getText().trim();
         Integer minutes = UIUtil.toInt(minutesField.getText());
@@ -268,7 +268,7 @@ public class GamePanel extends JPanel implements Refreshable {
         }
     }
 
-    /** 폐기 수량을 받아 보유 수량을 줄인다. 대여 중이 아닌 수량까지만 폐기할 수 있다. */
+    /** 폐기 수량을 받아 보유 수량을 줄인다 */
     private void discard() {
         GameDTO g = selected();
         if (g == null) {

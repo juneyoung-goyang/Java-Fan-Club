@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-/** purchase_order(발주)·purchase_order_detail(발주 상세) 테이블 (④ 박준영) */
+/** purchase_order·purchase_order_detail 테이블 (④ 박준영) */
 public class PurchaseOrderDAO {
     private final MenuDAO menuDAO = new MenuDAO();
     private final GameDAO gameDAO = new GameDAO();
@@ -30,10 +30,7 @@ public class PurchaseOrderDAO {
         }
     }
 
-    /**
-     * 발주 요청 (트랜잭션): 헤더 1줄(상태 '요청') + 품목마다 상세 1줄. 하나라도 실패하면 rollback
-     * details의 poDetailId, poId는 쓰지 않는다 (DB가 정한다).
-     */
+    /** 발주 요청 (트랜잭션) */
     public void save(Integer staffId, String supplier, List<PurchaseDetailDTO> details) throws SQLException {
         int total = 0;
         for (PurchaseDetailDTO d : details) total += d.getAmount();
@@ -95,7 +92,7 @@ public class PurchaseOrderDAO {
         return list;
     }
 
-    /** 발주 상세. 한 줄: {구분, 품목 이름, 수량, 단가, 금액} */
+    /** 발주 상세 */
     public List<Object[]> findDetails(int poId) throws SQLException {
         String sql = "SELECT d.item_type, COALESCE(m.name, g.name), d.qty, d.unit_cost, d.amount FROM purchase_order_detail d"
                    + " LEFT JOIN menu m ON m.menu_id = d.menu_id LEFT JOIN game g ON g.game_id = d.game_id"
@@ -120,10 +117,7 @@ public class PurchaseOrderDAO {
         }
     }
 
-    /**
-     * 입고 처리 (트랜잭션): 발주 상태 '입고' + 메뉴 재고 증가(④) + 보드게임 보유 수량 증가(③ GameDAO)
-     * 하나라도 실패하면 rollback
-     */
+    /** 입고 처리 (트랜잭션) */
     public void receive(int poId) throws SQLException {
         Connection con = DBUtil.getConnection();
         try {

@@ -52,9 +52,9 @@ public class WorkSalaryPanel extends JPanel implements Refreshable {
     private final WorkLogDAO logDAO = new WorkLogDAO();
     private final SalaryDAO salaryDAO = new SalaryDAO();
     private List<WorkLogDTO> logs = new ArrayList<>();
-    private StaffDTO staff;      // 조회한 직원
-    private String month;        // 조회한 달
-    private SalaryDTO salary;    // 확정된 급여 (없으면 null)
+    private StaffDTO staff;
+    private String month;
+    private SalaryDTO salary;
     private int workMinutes;
     private int baseAmount;
 
@@ -119,7 +119,7 @@ public class WorkSalaryPanel extends JPanel implements Refreshable {
         refresh();
     }
 
-    /** 화면을 열 때 직원 목록을 다시 읽는다. */
+    /** 화면을 열 때 직원 목록을 다시 읽는다 */
     @Override
     public void refresh() {
         Object before = staffCombo.getSelectedItem();
@@ -131,7 +131,7 @@ public class WorkSalaryPanel extends JPanel implements Refreshable {
         } catch (SQLException e) {
             UIUtil.dbError(this, e);
         }
-        // JComboBox는 toString()으로 글자를 보여 주므로 이름만 보이게 렌더러를 쓴다
+        // JComboBox는 toString으로 글자를 보여 주므로 이름만 보이게
         staffCombo.setRenderer(new javax.swing.DefaultListCellRenderer() {
             @Override
             public java.awt.Component getListCellRendererComponent(javax.swing.JList<?> list, Object value, int index,
@@ -162,7 +162,7 @@ public class WorkSalaryPanel extends JPanel implements Refreshable {
         load();
     }
 
-    /** 고른 직원·달의 근무 기록과 급여를 다시 읽는다. */
+    /** 고른 직원·달의 근무 기록과 급여를 다시 읽는다 */
     private void load() {
         try {
             logs = logDAO.findByMonth(staff.getStaffId(), month);
@@ -184,7 +184,7 @@ public class WorkSalaryPanel extends JPanel implements Refreshable {
         }
 
         if (salary != null) {
-            // 확정된 달은 저장된 값을 그대로 보여 준다 (시급이 바뀌어도 지난달 급여는 그대로)
+            // 확정된 달은 저장된 값을 그대로 보여 준다
             minutesLabel.setText(UIUtil.minutes(salary.getWorkMinutes()));
             baseAmount = salary.getBaseAmount();
             extraSpinner.setValue(salary.getExtraAmount());

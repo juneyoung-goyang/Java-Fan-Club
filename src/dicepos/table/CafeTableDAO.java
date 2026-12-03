@@ -67,7 +67,7 @@ public class CafeTableDAO {
         }
     }
 
-    /** oldNo 룸을 t의 내용으로 바꾼다 (이용 기록이 있는 룸은 번호를 바꿀 수 없다) */
+    /** oldNo 룸을 t의 내용으로 바꾼다 */
     public void update(int oldNo, CafeTableDTO t) throws SQLException {
         try (Connection con = DBUtil.getConnection();
              PreparedStatement ps = con.prepareStatement(

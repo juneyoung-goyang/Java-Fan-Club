@@ -21,11 +21,11 @@ import javax.swing.JRadioButton;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 
-/** 직원 상세 정보 팝업. 추가와 변경에 같이 쓴다. (① 김재민) */
+/** 직원 상세 정보 팝업 (① 김재민) */
 public class StaffDialog extends JDialog {
-    public static final int MIN_WAGE = 10320;   // 2026년 최저시급
+    public static final int MIN_WAGE = 10320;
 
-    private final StaffDTO old;   // 변경이면 원래 정보, 추가면 null
+    private final StaffDTO old;
     private final JTextField nameField = new JTextField(12);
     private final JTextField idField = new JTextField(12);
     private final JTextField phone1 = new JTextField("010", 3);
@@ -40,14 +40,14 @@ public class StaffDialog extends JDialog {
     private final JTextField monthlyField = new JTextField(12);
     private final JTextField hireField = new JTextField(LocalDate.now().toString(), 12);
     private static final String[] DAYS = {"월", "화", "수", "목", "금", "토", "일"};
-    private final JCheckBox[] dayChecks = new JCheckBox[DAYS.length];   // 근무 요일
+    private final JCheckBox[] dayChecks = new JCheckBox[DAYS.length];
     private final JTextField workTimeField = new JTextField(12);
     private final JComboBox<String> statusCombo = new JComboBox<>(new String[] {"재직", "퇴사"});
     private final JTextField addressField = new JTextField(20);
     private final StaffDAO dao = new StaffDAO();
     private boolean saved = false;
 
-    /** 팝업을 띄우고 저장했으면 true. old가 null이면 추가, 아니면 변경 */
+    /** 팝업을 띄우고 저장했으면 true */
     public static boolean open(Component parent, StaffDTO old) {
         StaffDialog dialog = new StaffDialog(parent, old);
         dialog.setVisible(true);
@@ -215,7 +215,7 @@ public class StaffDialog extends JDialog {
             UIUtil.warn(this, "입사일을 2026-08-15 처럼 입력하세요.");
             return;
         }
-        // 근무 요일: 고른 요일을 "월,수,금"처럼 쉼표로 이어 저장 (하나도 안 고르면 null)
+        // 근무 요일: 고른 요일을 "월,수,금"처럼 쉼표로 이어 저장
         StringBuilder days = new StringBuilder();
         for (int i = 0; i < DAYS.length; i++) {
             if (dayChecks[i].isSelected()) days.append(days.length() == 0 ? "" : ",").append(DAYS[i]);

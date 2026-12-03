@@ -28,20 +28,17 @@ import javax.swing.JScrollPane;
 import javax.swing.JToggleButton;
 import javax.swing.SwingConstants;
 
-/**
- * [키오스크] 음식·음료 주문 (⑥ 김하진).
- * 장바구니는 표(그리드)로 보여 주고, 줄마다 [-][+][X] 버튼이 있다. 합계 위에 [전체 삭제].
- */
+/** [키오스크] 음식·음료 주문 (⑥ 김하진) */
 public class KioskOrderPanel extends JPanel implements KioskScreen {
     private final KioskFrame kiosk;
     private final JPanel cardGrid = new JPanel(new GridLayout(0, 3, 14, 14));
-    private static final int CELL_HEIGHT = 128, GAP = 14;   // 메뉴 카드 한 개 높이, 사이 간격
-    private int pageSize = 9;   // 한 페이지 메뉴 수: 화면 높이에 들어가는 줄 수 × 3 (창 크기가 바뀌면 다시 계산)
+    private static final int CELL_HEIGHT = 128, GAP = 14;
+    private int pageSize = 9;
     private final JButton prevButton = new JButton("< 이전");
     private final JButton nextButton = new JButton("다음 >");
     private final JLabel pageLabel = new JLabel(" ", SwingConstants.CENTER);
     private int page = 0;
-    private final List<CartItem> cart = new ArrayList<>();   // 장바구니 (DB에는 [주문하기] 때 저장)
+    private final List<CartItem> cart = new ArrayList<>();
     private final JPanel cartRows = new JPanel(new GridLayout(0, 1, 0, 0));
     private final JLabel totalLabel = new JLabel("합계 0원");
     private final JButton orderButton = Theme.primary(Theme.big("주문하기", 24f));
@@ -63,7 +60,7 @@ public class KioskOrderPanel extends JPanel implements KioskScreen {
             b.setPreferredSize(new Dimension(150, 64));
             b.addActionListener(e -> {
                 category = c;
-                page = 0;   // 분류를 바꾸면 첫 페이지부터
+                page = 0;
                 loadCards();
             });
             group.add(b);
@@ -85,7 +82,7 @@ public class KioskOrderPanel extends JPanel implements KioskScreen {
             }
         });
         cardHolder.setBorder(BorderFactory.createEmptyBorder(4, 4, 4, 4));
-        // 메뉴가 많으면 페이지로 나눠 [< 이전] [다음 >]으로 넘긴다
+        // 메뉴가 많으면 페이지로 나눠 [ ]으로 넘긴다
         pageLabel.setFont(Theme.font(Font.BOLD, 18f));
         pageLabel.setPreferredSize(new Dimension(80, 50));
         prevButton.setPreferredSize(new Dimension(130, 52));
@@ -126,7 +123,7 @@ public class KioskOrderPanel extends JPanel implements KioskScreen {
         clearRow.add(clearButton);
         JPanel cartSouth = new JPanel(new BorderLayout(0, 10));
         cartSouth.setOpaque(false);
-        cartSouth.add(clearRow, BorderLayout.NORTH);      // 합계 위에 [전체 삭제]
+        cartSouth.add(clearRow, BorderLayout.NORTH);
         cartSouth.add(totalLabel, BorderLayout.CENTER);
         cartSouth.add(orderButton, BorderLayout.SOUTH);
 
@@ -215,7 +212,7 @@ public class KioskOrderPanel extends JPanel implements KioskScreen {
         cardGrid.repaint();
     }
 
-    /** [< 이전] [다음 >]: 메뉴 페이지를 바꾼다 */
+    /** [ ]: 메뉴 페이지를 바꾼다 */
     private void showPage(int newPage) {
         page = newPage;
         loadCards();
@@ -275,11 +272,11 @@ public class KioskOrderPanel extends JPanel implements KioskScreen {
             buttons.add(remove);
 
             JPanel row = cartRow(name, qty, amount, buttons);
-            row.setBackground(i % 2 == 0 ? Theme.SURFACE : Theme.STRIPE);   // 한 줄씩 음영
+            row.setBackground(i % 2 == 0 ? Theme.SURFACE : Theme.STRIPE);
             cartRows.add(row);
             total += item.getSubtotal();
         }
-        if (cart.isEmpty()) {   // 빈 장바구니에는 안내 한 줄 (손님용)
+        if (cart.isEmpty()) {
             JLabel empty = new JLabel("메뉴를 누르면 여기에 담깁니다.", SwingConstants.CENTER);
             empty.setFont(Theme.font(Font.PLAIN, 17f));
             empty.setForeground(Theme.MUTED);
@@ -289,7 +286,7 @@ public class KioskOrderPanel extends JPanel implements KioskScreen {
         cartRows.revalidate();
         cartRows.repaint();
         totalLabel.setText("합계 " + UIUtil.won(total));
-        orderButton.setEnabled(!cart.isEmpty());   // 비어 있으면 주문할 수 없다
+        orderButton.setEnabled(!cart.isEmpty());
         clearButton.setEnabled(!cart.isEmpty());
     }
 
@@ -301,7 +298,7 @@ public class KioskOrderPanel extends JPanel implements KioskScreen {
         return b;
     }
 
-    /** 확인 팝업 → 장바구니 전체를 한 주문으로 저장 (경로 '키오스크', 상태 '조리중') */
+    /** 확인 팝업 → 장바구니 전체를 한 주문으로 저장 */
     private void order() {
         StringBuilder sb = new StringBuilder("아래와 같이 주문할까요?\n\n");
         int total = 0;

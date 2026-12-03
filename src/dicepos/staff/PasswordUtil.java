@@ -5,7 +5,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 
-/** 비밀번호를 솔트와 함께 SHA-256으로 바꾼다. 원래 비밀번호는 어디에도 저장하지 않는다. */
+/** 비밀번호를 솔트와 함께 SHA-256으로 바꾼다 */
 public class PasswordUtil {
 
     /** 직원마다 다른 16자리 무작위 솔트 */
@@ -22,7 +22,7 @@ public class PasswordUtil {
             byte[] result = md.digest((salt + password).getBytes(StandardCharsets.UTF_8));
             return toHex(result);
         } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException(e);   // SHA-256은 모든 Java에 있으므로 일어나지 않는다
+            throw new IllegalStateException(e);
         }
     }
 

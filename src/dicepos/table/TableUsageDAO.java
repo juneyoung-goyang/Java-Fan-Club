@@ -14,7 +14,7 @@ import java.util.List;
 /** table_usage(테이블 이용) 테이블 (⑤ 서윤채) */
 public class TableUsageDAO {
 
-    /** 지금까지 이용한 시간(분). 결제가 끝났으면 퇴장 시각까지 */
+    /** 지금까지 이용한 시간(분) */
     public static int minutesUsed(TableUsageDTO usage) {
         LocalDateTime end = usage.getEndTime() == null ? LocalDateTime.now() : usage.getEndTime();
         return (int) Math.max(0, Duration.between(usage.getStartTime(), end).toMinutes());
@@ -31,7 +31,7 @@ public class TableUsageDAO {
         return list;
     }
 
-    /** 이 테이블이 지금 이용 중이면 그 이용 건, 아니면 null (키오스크도 쓴다) */
+    /** 이 테이블이 지금 이용 중이면 그 이용 건, 아니면 null */
     public TableUsageDTO findActiveByTable(int tableNo) throws SQLException {
         try (Connection con = DBUtil.getConnection();
              PreparedStatement ps = con.prepareStatement(
@@ -66,7 +66,7 @@ public class TableUsageDAO {
         }
     }
 
-    /** ② 결제 트랜잭션 안에서 부른다. 이용 상태를 결제완료로 바꾸고 퇴장 시각을 적는다. */
+    /** ② 결제 트랜잭션 안에서 부른다 */
     public void finish(Connection con, int usageId) throws SQLException {
         try (PreparedStatement ps = con.prepareStatement(
                 "UPDATE table_usage SET status = '결제완료', end_time = NOW() WHERE usage_id = ? AND status = '이용중'")) {

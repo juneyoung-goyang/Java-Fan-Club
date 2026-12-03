@@ -8,10 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JPanel;
 
-/**
- * 매출 막대그래프. paintComponent에서 직접 그린다. (① 김재민)
- * 왼쪽 y축에 금액 눈금, 아래 x축에 날짜(일별은 "3일"처럼 일만, 월별은 "11월")를 쓴다.
- */
+/** 매출 막대그래프 (① 김재민) */
 public class BarChart extends JPanel {
     private static final Color BAR = new Color(70, 110, 180);
     private static final Color GRID = new Color(225, 230, 235);
@@ -26,7 +23,7 @@ public class BarChart extends JPanel {
     public void setData(List<String> labels, List<Integer> values) {
         this.labels = labels;
         this.values = values;
-        repaint();   // 다시 그리기
+        repaint();
     }
 
     @Override
@@ -35,10 +32,10 @@ public class BarChart extends JPanel {
         int w = getWidth();
         int h = getHeight();
         FontMetrics fm = g.getFontMetrics();
-        int left = 70;           // y축 금액 자리
+        int left = 70;
         int right = w - 12;
-        int bottom = h - 26;     // 아래 날짜 자리
-        int top = 22;            // 위 금액 자리
+        int bottom = h - 26;
+        int top = 22;
 
         if (values.isEmpty()) {
             g.setColor(Color.GRAY);
@@ -49,7 +46,7 @@ public class BarChart extends JPanel {
 
         int max = 1;
         for (int v : values) max = Math.max(max, v);
-        int step = niceStep(max / 4.0);                    // 눈금 간격 (1, 2, 5 × 10ⁿ)
+        int step = niceStep(max / 4.0);
         int axisMax = (int) Math.ceil((double) max / step) * step;
 
         // y축 눈금과 가로 보조선
@@ -65,7 +62,7 @@ public class BarChart extends JPanel {
         g.drawLine(left, top, left, bottom);
         g.drawLine(left, bottom, right, bottom);
 
-        int slot = (right - left) / values.size();      // 막대 하나가 쓰는 너비
+        int slot = (right - left) / values.size();
         int barWidth = Math.max(4, slot * 6 / 10);
         // 날짜 글자가 겹치지 않게, 칸이 좁으면 몇 개씩 건너뛰어 쓴다
         int widest = 0;
@@ -104,7 +101,7 @@ public class BarChart extends JPanel {
         return String.format("%,d", v);
     }
 
-    /** 대략 raw 크기의 보기 좋은 눈금 간격 (1, 2, 5, 10, 20, 50 …) */
+    /** 대략 raw 크기의 보기 좋은 눈금 간격 */
     private static int niceStep(double raw) {
         if (raw <= 1) return 1;
         double pow = Math.pow(10, Math.floor(Math.log10(raw)));

@@ -27,12 +27,12 @@ import javax.swing.SwingConstants;
 /** [키오스크] 게임 추천 · 대여 신청 · 예약 (③ 김은별) */
 public class KioskRecommendPanel extends JPanel implements KioskScreen {
     private final KioskFrame kiosk;
-    private final JSpinner peopleSpinner = new JSpinner(new SpinnerNumberModel(2, 1, 6, 1));   // 모든 방 최대 6명
+    private final JSpinner peopleSpinner = new JSpinner(new SpinnerNumberModel(2, 1, 6, 1));
     private final JSlider difficultySlider = new JSlider(1, 5, 3);
     private final JLabel starLabel = new JLabel();
     private final ButtonGroup timeGroup = new ButtonGroup();
     private final ButtonGroup genreGroup = new ButtonGroup();
-    private static final int PAGE_SIZE = 6;   // 한 페이지에 결과 6개
+    private static final int PAGE_SIZE = 6;
     private final JPanel resultGrid = new JPanel(new GridLayout(0, 3, 14, 14));
     private final JButton prevButton = new JButton("< 이전");
     private final JButton nextButton = new JButton("다음 >");
@@ -44,7 +44,7 @@ public class KioskRecommendPanel extends JPanel implements KioskScreen {
     private final GameRentalDAO rentalDAO = new GameRentalDAO();
     private final RecommendDAO recommendDAO = new RecommendDAO();
     private TableUsageDTO usage;
-    private int maxMinutes = 0;      // 0 = 상관없음
+    private int maxMinutes = 0;
     private String genre = "전체";
 
     public KioskRecommendPanel(KioskFrame kiosk) {
@@ -70,7 +70,7 @@ public class KioskRecommendPanel extends JPanel implements KioskScreen {
         difficultySlider.addChangeListener(e -> starLabel.setText(GamePanel.stars(difficultySlider.getValue()) + " 이하"));
         starLabel.setText(GamePanel.stars(difficultySlider.getValue()) + " 이하");
 
-        // 인원: [-] 숫자 [+]  (값은 peopleSpinner 모델에 그대로 저장)
+        // 인원: [-] 숫자 [+]
         JButton minus = Theme.big("-", 24f);
         JButton plus = Theme.big("+", 24f);
         minus.setPreferredSize(new Dimension(60, 48));
@@ -118,7 +118,7 @@ public class KioskRecommendPanel extends JPanel implements KioskScreen {
         question.setForeground(Theme.BRAND_DARK);
         JButton searchButton = Theme.primary(Theme.big("추천받기", 24f));
         searchButton.setPreferredSize(new Dimension(200, 110));
-        JPanel searchHolder = new JPanel(new java.awt.GridBagLayout());   // 버튼을 세로 가운데에
+        JPanel searchHolder = new JPanel(new java.awt.GridBagLayout());
         searchHolder.setOpaque(false);
         searchHolder.add(searchButton);
         JPanel north = new JPanel(new BorderLayout(16, 8));
@@ -193,7 +193,7 @@ public class KioskRecommendPanel extends JPanel implements KioskScreen {
                 return;
             }
             for (GameDTO g : results) {
-                recommendDAO.insert(usage.getUsageId(), usage.getMemberId(), g.getGameId());   // 추천 기록 남기기
+                recommendDAO.insert(usage.getUsageId(), usage.getMemberId(), g.getGameId());
             }
             showPage(0);
         } catch (SQLException e) {
@@ -204,7 +204,7 @@ public class KioskRecommendPanel extends JPanel implements KioskScreen {
     /** 결과 대신 안내 문구 한 줄 */
     private void showMessage(String text) {
         resultGrid.removeAll();
-        resultGrid.setLayout(new GridLayout(1, 1));   // 안내 문구는 한 줄 전체를 쓴다
+        resultGrid.setLayout(new GridLayout(1, 1));
         JLabel l = new JLabel(text);
         l.setFont(Theme.font(Font.BOLD, 20f));
         l.setForeground(Theme.MUTED);
@@ -221,7 +221,7 @@ public class KioskRecommendPanel extends JPanel implements KioskScreen {
         if (newPage < 0 || newPage >= pages) return;
         page = newPage;
         resultGrid.removeAll();
-        resultGrid.setLayout(new GridLayout(0, 3, 14, 14));   // 카드는 한 줄에 3개
+        resultGrid.setLayout(new GridLayout(0, 3, 14, 14));
         try {
             for (int i = page * PAGE_SIZE; i < Math.min(results.size(), (page + 1) * PAGE_SIZE); i++) {
                 GameDTO g = results.get(i);

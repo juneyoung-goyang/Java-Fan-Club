@@ -17,7 +17,7 @@ public class StaffDTO {
     private Integer hourlyWage;
     private Integer monthlyPay;
     private LocalDate hireDate;
-    private String workDays;   // 근무 요일 (예: "월,수,금"), 없으면 null
+    private String workDays;
     private String status;
     private String address;
     private String workTime;

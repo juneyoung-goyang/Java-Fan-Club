@@ -25,7 +25,7 @@ import javax.swing.JTable;
 import javax.swing.Timer;
 import javax.swing.table.DefaultTableModel;
 
-/** [직원] 게임 대여·예약 현황 (③ 김은별). 키오스크에서 들어온 신청도 5초마다 새로 읽는다. */
+/** [직원] 게임 대여·예약 현황 (③ 김은별) */
 public class GameRentalPanel extends JPanel implements Refreshable {
     private final DefaultTableModel rentModel = UIUtil.tableModel("번호", "게임", "테이블", "상태", "신청", "받은 시각");
     private final DefaultTableModel waitModel = UIUtil.tableModel("번호", "게임", "테이블", "상태", "신청 시각", "대기 순서");
@@ -79,12 +79,11 @@ public class GameRentalPanel extends JPanel implements Refreshable {
         handOverButton.addActionListener(e -> handOver());
         cancelButton.addActionListener(e -> cancel());
 
-        // 5초마다 다시 읽는다 (javax.swing.Timer는 Swing 스레드에서 실행된다)
-        // 키오스크에서 새 예약이 들어오면 어느 화면에 있든 POS에 알림을 띄운다
+        // 5초마다 다시 읽는다
         try {
             lastSeenRentalId = dao.maxRentalId();
         } catch (SQLException e) {
-            lastSeenRentalId = Integer.MAX_VALUE;   // 못 읽으면 알림을 쉰다
+            lastSeenRentalId = Integer.MAX_VALUE;
         }
         new Timer(5000, e -> {
             if (isShowing()) loadTables();
@@ -163,7 +162,7 @@ public class GameRentalPanel extends JPanel implements Refreshable {
             rentRows = dao.findByStatus("대여중", "호출");
             waitRows = dao.findByStatus("예약", "예약");
         } catch (SQLException e) {
-            return;   // 5초마다 부르므로 오류창을 계속 띄우지 않는다
+            return;
         }
         rentModel.setRowCount(0);
         for (Object[] r : rentRows) {
@@ -171,7 +170,7 @@ public class GameRentalPanel extends JPanel implements Refreshable {
                     "호출".equals(r[3]) ? "게임을 건네주세요" : UIUtil.time((LocalDateTime) r[5])});
         }
         waitModel.setRowCount(0);
-        Map<Object, Integer> order = new HashMap<>();   // 게임 이름별 대기 순서
+        Map<Object, Integer> order = new HashMap<>();
         for (Object[] r : waitRows) {
             int n = order.merge(r[1], 1, Integer::sum);
             waitModel.addRow(new Object[] {r[0], r[1], r[2], r[3], UIUtil.time((LocalDateTime) r[4]), n + "번째"});
@@ -193,7 +192,7 @@ public class GameRentalPanel extends JPanel implements Refreshable {
                 return;
             }
             int rentalId = dao.request(game.id, usage.id);
-            lastSeenRentalId = Math.max(lastSeenRentalId, rentalId);   // 내가 만든 예약은 알림에서 뺀다
+            lastSeenRentalId = Math.max(lastSeenRentalId, rentalId);
             if ("대여중".equals(dao.findStatus(rentalId))) {
                 UIUtil.info(this, game.text + "을(를) " + usage.text + "에 대여했습니다.");
             } else {

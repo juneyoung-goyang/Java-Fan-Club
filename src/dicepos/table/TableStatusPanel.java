@@ -28,15 +28,12 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
 
-/**
- * [직원] 테이블 현황 (⑤ 서윤채).
- * 왼쪽은 룸 카드, 오른쪽은 빈 공간이었다가 카드를 고르거나 버튼을 누르면 그 내용이 채워진다. (팝업 대신)
- */
+/** [직원] 테이블 현황 (⑤ 서윤채) */
 public class TableStatusPanel extends JPanel implements Refreshable {
-    private static final int COLUMNS = 3;   // 한 줄에 카드 3개 (왼쪽 카드 : 오른쪽 칸 = 5 : 5)
+    private static final int COLUMNS = 3;
 
     private final JPanel grid = new JPanel();
-    private final JPanel detail = new JPanel(new BorderLayout());   // 오른쪽 내용 칸
+    private final JPanel detail = new JPanel(new BorderLayout());
     private final JLabel detailTitle = new JLabel();
     private final JLabel timeLabel = new JLabel();
     private final JButton startButton = new JButton("이용 시작");
@@ -46,11 +43,11 @@ public class TableStatusPanel extends JPanel implements Refreshable {
     private final TableUsageDAO usageDAO = new TableUsageDAO();
     private final MemberDAO memberDAO = new MemberDAO();
     private TableCard selected;
-    private int selectedNo = -1;   // 새로 고쳐도 같은 카드를 다시 고르기 위해 번호를 기억한다
-    private String mode = "요약";   // 오른쪽 칸에 무엇을 보여 주는지: 요약 / 요금 / 종료
+    private int selectedNo = -1;
+    private String mode = "요약";
 
     public TableStatusPanel() {
-        super(new CardLayout());   // "현황" 화면 위에 "결제" 화면을 덮는다
+        super(new CardLayout());
         JPanel main = new JPanel(new BorderLayout(12, 10));
 
         JButton refreshButton = new JButton("새로 고침");
@@ -63,7 +60,7 @@ public class TableStatusPanel extends JPanel implements Refreshable {
         top.add(legend, BorderLayout.WEST);
         top.add(timeLabel, BorderLayout.EAST);
 
-        JPanel gridHolder = new JPanel(new BorderLayout());   // 카드가 위쪽에 모이도록
+        JPanel gridHolder = new JPanel(new BorderLayout());
         gridHolder.add(grid, BorderLayout.NORTH);
         gridHolder.setBorder(BorderFactory.createEmptyBorder(4, 4, 4, 4));
         JScrollPane gridScroll = new JScrollPane(gridHolder);
@@ -92,7 +89,7 @@ public class TableStatusPanel extends JPanel implements Refreshable {
         right.add(detailCard, BorderLayout.CENTER);
         right.add(buttons, BorderLayout.SOUTH);
 
-        JPanel halves = new JPanel(new GridLayout(1, 2, 14, 0));   // 5 : 5
+        JPanel halves = new JPanel(new GridLayout(1, 2, 14, 0));
         halves.add(gridScroll);
         halves.add(right);
         main.add(top, BorderLayout.NORTH);
@@ -118,7 +115,7 @@ public class TableStatusPanel extends JPanel implements Refreshable {
         return l;
     }
 
-    /** 1분마다 화면을 새로 고치는 스레드. 화면 바꾸기는 Swing 스레드에서 해야 하므로 invokeLater를 쓴다. */
+    /** 1분마다 화면을 새로 고치는 스레드 */
     private void startRefreshThread() {
         Thread thread = new Thread(() -> {
             while (true) {
@@ -130,7 +127,7 @@ public class TableStatusPanel extends JPanel implements Refreshable {
                 SwingUtilities.invokeLater(this::refresh);
             }
         });
-        thread.setDaemon(true);   // 프로그램을 끄면 같이 끝난다
+        thread.setDaemon(true);
         thread.start();
     }
 
@@ -147,7 +144,7 @@ public class TableStatusPanel extends JPanel implements Refreshable {
         }
 
         grid.removeAll();
-        int rows = (tables.size() + COLUMNS - 1) / COLUMNS;   // 테이블 수에 맞춰 행 수 계산
+        int rows = (tables.size() + COLUMNS - 1) / COLUMNS;
         grid.setLayout(new GridLayout(Math.max(rows, 1), COLUMNS, 12, 12));
         TableCard before = selected;
         selected = null;
@@ -183,7 +180,7 @@ public class TableStatusPanel extends JPanel implements Refreshable {
         try {
             fee = FeeCalculator.total(minutes, usage.getPeople());
         } catch (SQLException e) {
-            // 카드 하나 그리기 실패로 전체를 멈추지 않는다. 요금은 0으로 보인다.
+            // 카드 하나 그리기 실패로 전체를 멈추지 않는다
         }
         return new TableCard(t, usage, memberName, minutes, fee);
     }
@@ -276,7 +273,7 @@ public class TableStatusPanel extends JPanel implements Refreshable {
         if (StartUsageDialog.open(this, selected.getTable())) refresh();
     }
 
-    /** [이용 종료]: 이용 시간·요금·결제할 금액을 오른쪽 칸에 보여 준다. [결제하기]를 누르면 결제 화면이 전체를 덮는다. */
+    /** [이용 종료]: 이용 시간·요금·결제할 금액을 오른쪽 칸에 보여 준다 */
     private void endUsage() {
         if (selected == null || selected.getUsage() == null) return;
         int usageId = selected.getUsage().getUsageId();
@@ -289,7 +286,7 @@ public class TableStatusPanel extends JPanel implements Refreshable {
         }
     }
 
-    /** ② 결제 화면으로 테이블 현황 전체를 덮는다. 결제가 끝나면 테이블을 비우고(초기화) 돌아온다 */
+    /** ② 결제 화면으로 테이블 현황 전체를 덮는다 */
     private void showPayment(int usageId) {
         CardLayout cl = (CardLayout) getLayout();
         JPanel[] holder = new JPanel[1];
@@ -298,7 +295,7 @@ public class TableStatusPanel extends JPanel implements Refreshable {
             remove(holder[0]);
             if (paid) {
                 mode = "요약";
-                refresh();   // 결제 완료 → 빈자리로
+                refresh();
             }
         });
         if (holder[0] == null) return;
@@ -306,7 +303,7 @@ public class TableStatusPanel extends JPanel implements Refreshable {
         cl.show(this, "결제");
     }
 
-    /** [요금 계산]: 지금까지의 이용료 + 음식값 합계를 오른쪽 칸에 보여 준다. DB는 바꾸지 않는다. */
+    /** [요금 계산]: 지금까지의 이용료 + 음식값 합계를 오른쪽 칸에 보여 준다 */
     private void showFee() {
         TableUsageDTO u = selected.getUsage();
         int minutes = TableUsageDAO.minutesUsed(u);
@@ -314,7 +311,7 @@ public class TableStatusPanel extends JPanel implements Refreshable {
             int perPerson = FeeCalculator.perPerson(minutes);
             int fee = perPerson * u.getPeople();
             // 같은 메뉴는 한 줄로 합친다
-            java.util.Map<String, int[]> foods = new java.util.LinkedHashMap<>();   // 이름 → {수량, 금액}
+            java.util.Map<String, int[]> foods = new java.util.LinkedHashMap<>();
             for (dicepos.order.OrderDetailDTO d : new dicepos.order.OrderDAO().findDetailsByUsage(u.getUsageId())) {
                 int[] v = foods.computeIfAbsent(d.getMenuName(), k -> new int[2]);
                 v[0] += d.getQty();

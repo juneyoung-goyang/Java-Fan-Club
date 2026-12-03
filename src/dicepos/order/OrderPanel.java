@@ -40,18 +40,15 @@ import javax.swing.Timer;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 
-/**
- * [직원] 손님 주문받기 (⑥ 김하진). OKPOS 후불 주문 방식.
- * 가운데는 메뉴 버튼(넓게), 오른쪽 위는 주문 내역(주문 번호별로 묶음), 오른쪽 아래는 주문할 메뉴와 큰 [주문] 버튼.
- */
+/** [직원] 손님 주문받기 (⑥ 김하진) */
 public class OrderPanel extends JPanel implements Refreshable {
     private final JComboBox<UsageItem> usageCombo = new JComboBox<>();
     private final DefaultTableModel historyModel = UIUtil.tableModel("주문번호", "메뉴", "수량", "단가", "금액", "경로", "상태", "시각");
     private final JTable historyTable = UIUtil.table(historyModel);
     private final JLabel historyTotal = new JLabel("합계 0원");
     private final JPanel menuButtons = new JPanel(new GridLayout(0, 3, 10, 10));
-    private static final int CELL_HEIGHT = 96, GAP = 10;   // 메뉴 버튼 한 개 높이, 사이 간격
-    private int pageSize = 9;   // 한 페이지 메뉴 수: 화면 높이에 들어가는 줄 수 × 3 (창 크기가 바뀌면 다시 계산)
+    private static final int CELL_HEIGHT = 96, GAP = 10;
+    private int pageSize = 9;
     private final JButton prevButton = new JButton("< 이전");
     private final JButton nextButton = new JButton("다음 >");
     private final JLabel pageLabel = new JLabel(" ", SwingConstants.CENTER);
@@ -73,7 +70,7 @@ public class OrderPanel extends JPanel implements Refreshable {
     private String category = "음료";
     private boolean loading = false;
 
-    /** 모든 메뉴 버튼이 같이 쓰는 리스너 하나: 누른 메뉴를 주문 대기 목록에 담는다 */
+    /** 모든 메뉴 버튼이 같이 쓰는 리스너 하나 */
     private final Map<JButton, MenuDTO> buttonMenu = new HashMap<>();
     private final ActionListener menuListener = new ActionListener() {
         @Override
@@ -122,7 +119,7 @@ public class OrderPanel extends JPanel implements Refreshable {
             b.setPreferredSize(new Dimension(120, 56));
             b.addActionListener(e -> {
                 category = c;
-                page = 0;   // 분류를 바꾸면 첫 페이지부터
+                page = 0;
                 loadMenuButtons();
             });
             group.add(b);
@@ -143,7 +140,7 @@ public class OrderPanel extends JPanel implements Refreshable {
                 }
             }
         });
-        // 메뉴가 많으면 페이지로 나눠 [< 이전] [다음 >]으로 넘긴다
+        // 메뉴가 많으면 페이지로 나눠 [ ]으로 넘긴다
         pageLabel.setFont(Theme.font(Font.BOLD, 17f));
         pageLabel.setPreferredSize(new Dimension(80, 46));
         prevButton.setPreferredSize(new Dimension(130, 50));
@@ -192,7 +189,7 @@ public class OrderPanel extends JPanel implements Refreshable {
         history.add(historySouth, BorderLayout.SOUTH);
         Theme.card(history, 12);
 
-        // 오른쪽 아래: 주문할 메뉴 ([빼기]·[비우기]는 위, [주문]은 맨 아래 크게)
+        // 오른쪽 아래: 주문할 메뉴
         JButton orderButton = Theme.primary(Theme.big("주문", 22f));
         orderButton.setPreferredSize(new Dimension(200, 64));
         JButton removeButton = new JButton("빼기");
@@ -258,7 +255,7 @@ public class OrderPanel extends JPanel implements Refreshable {
         historyTable.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
             public void mouseClicked(java.awt.event.MouseEvent e) {
-                if (e.getClickCount() == 2) changeByPad();   // 두 번 누르면 키패드로 수량 입력
+                if (e.getClickCount() == 2) changeByPad();
             }
         });
         cancelAllButton.addActionListener(e -> cancelAll());
@@ -274,14 +271,14 @@ public class OrderPanel extends JPanel implements Refreshable {
         });
         allButton.addActionListener(e -> showAllOrders());
 
-        // 전체 주문 내역을 보고 있으면 5초마다 다시 읽는다 (키오스크 주문이 새로 들어온다)
+        // 전체 주문 내역을 보고 있으면 5초마다 다시 읽는다
         new Timer(5000, e -> {
             if (showingAll && isShowing()) loadAllOrders();
         }).start();
         refresh();
     }
 
-    private static final Color DARK = new Color(0xD9D9D9);   // 제목줄·합계줄: 표 제목행과 같은 회색
+    private static final Color DARK = new Color(0xD9D9D9);
     private static final Color GOLD = Color.BLACK;
 
     /** 진한 바탕 + 금색 글씨 제목줄 (POS 레퍼런스) */
@@ -359,7 +356,7 @@ public class OrderPanel extends JPanel implements Refreshable {
         return p;
     }
 
-    /** 전체 주문 내역 화면으로 (위 로고 줄의 [조리중 주문 n건]도 여기로 온다) */
+    /** 전체 주문 내역 화면으로 */
     public void showAllOrders() {
         showingAll = true;
         loadAllOrders();
@@ -418,7 +415,7 @@ public class OrderPanel extends JPanel implements Refreshable {
         return OrderNo.of(channel, orderId);
     }
 
-    /** 같은 주문 번호의 줄은 같은 바탕색으로 묶고, 주문 번호는 첫 줄에만 굵게 쓴다 */
+    /** 같은 주문 번호의 줄은 같은 바탕색으로 묶는다 */
     private class OrderGroupRenderer extends DefaultTableCellRenderer {
         @Override
         public Component getTableCellRendererComponent(JTable t, Object value, boolean selected, boolean focus, int row, int col) {
@@ -456,14 +453,14 @@ public class OrderPanel extends JPanel implements Refreshable {
         loadHistory();
     }
 
-    /** 분류별 메뉴 버튼을 새로 만든다. 품절 메뉴 버튼은 누를 수 없다. */
+    /** 분류별 메뉴 버튼을 새로 만든다 */
     private void loadMenuButtons() {
         menuButtons.removeAll();
         buttonMenu.clear();
         try {
             List<MenuDTO> menus = new MenuDAO().findByCategory(category);
             int pages = Math.max(1, (menus.size() + pageSize - 1) / pageSize);
-            page = Math.max(0, Math.min(page, pages - 1));   // 메뉴가 줄어 페이지가 없어졌으면 마지막 페이지로
+            page = Math.max(0, Math.min(page, pages - 1));
             pageLabel.setText((page + 1) + " / " + pages);
             prevButton.setEnabled(page > 0);
             nextButton.setEnabled(page < pages - 1);
@@ -485,7 +482,7 @@ public class OrderPanel extends JPanel implements Refreshable {
         menuButtons.repaint();
     }
 
-    /** [< 이전] [다음 >]: 메뉴 페이지를 바꾼다 */
+    /** [ ]: 메뉴 페이지를 바꾼다 */
     private void showPage(int newPage) {
         page = newPage;
         loadMenuButtons();
@@ -496,7 +493,7 @@ public class OrderPanel extends JPanel implements Refreshable {
             CartItem item = pendingModel.get(i);
             if (item.getMenuId() == m.getMenuId()) {
                 item.setQty(item.getQty() + 1);
-                pendingModel.set(i, item);   // 목록을 다시 그리게 한다
+                pendingModel.set(i, item);
                 showPendingTotal();
                 return;
             }
@@ -551,7 +548,7 @@ public class OrderPanel extends JPanel implements Refreshable {
         historyTotal.setText("합계 " + UIUtil.won(total));
     }
 
-    /** [주문]: 주문 대기 목록을 한 주문으로 저장한다 (경로 POS, 상태 확인, 받은 직원) */
+    /** [주문]: 주문 대기 목록을 한 주문으로 저장한다 */
     private void order() {
         UsageItem u = currentUsage();
         if (u == null) return;
@@ -566,7 +563,7 @@ public class OrderPanel extends JPanel implements Refreshable {
             pendingModel.clear();
             showPendingTotal();
             loadHistory();
-            loadMenuButtons();   // 재고·품절이 바뀌었을 수 있다
+            loadMenuButtons();
         } catch (SQLException e) {
             UIUtil.warn(this, "주문하지 못했습니다. 아무것도 저장되지 않았습니다.\n" + e.getMessage());
             loadMenuButtons();
@@ -586,7 +583,7 @@ public class OrderPanel extends JPanel implements Refreshable {
         Object[] r = selectedHistory();
         if (r == null) return;
         int newQty = (Integer) r[2] + diff;
-        if (newQty <= 0) {   // 1개에서 [-]를 누르면 그 메뉴 주문을 취소한다
+        if (newQty <= 0) {
             cancelOne();
             return;
         }

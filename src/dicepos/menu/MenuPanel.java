@@ -46,7 +46,7 @@ public class MenuPanel extends JPanel implements Refreshable {
     private final MenuDAO dao = new MenuDAO();
     private List<MenuDTO> list = new ArrayList<>();
     private String category = "전체";
-    private boolean filling = false;   // 폼을 채우는 중에는 체크박스 이벤트를 무시한다
+    private boolean filling = false;
 
     public MenuPanel() {
         super(new BorderLayout(8, 8));
@@ -181,7 +181,7 @@ public class MenuPanel extends JPanel implements Refreshable {
         filling = false;
     }
 
-    /** 폼 값 검사 후 DTO로. 틀리면 null */
+    /** 폼 값 검사 후 DTO로 */
     private MenuDTO readForm(int menuId) throws SQLException {
         String name = nameField.getText().trim();
         Integer price = UIUtil.toInt(priceField.getText());
@@ -232,7 +232,7 @@ public class MenuPanel extends JPanel implements Refreshable {
     /** 품절 체크박스를 누르면 바로 저장한다 */
     private void changeSoldOut(boolean soldOut) {
         MenuDTO m = selected();
-        if (m == null) return;   // 새로 입력하는 중이면 [추가] 때 저장된다
+        if (m == null) return;
         if (!soldOut && m.getStock() == 0) {
             UIUtil.warn(this, "재고가 0이라 품절을 풀 수 없습니다. 재고를 먼저 늘리세요.");
             filling = true;

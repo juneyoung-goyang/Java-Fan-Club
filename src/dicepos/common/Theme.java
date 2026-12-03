@@ -20,35 +20,29 @@ import javax.swing.border.AbstractBorder;
 import javax.swing.plaf.ColorUIResource;
 import javax.swing.plaf.FontUIResource;
 
-/**
- * 화면 공통 설정 (④ 박준영) — 최소 디자인 버전.
- * 자바 기본 모양(Metal)을 그대로 쓰고, 꼭 필요한 것만 정한다.
- * - 글자 크기 16, 표 제목행 회색 음영
- * - 지우는 버튼(삭제, X, 취소 등)은 빨간색, 지금 고른 버튼은 옅은 회색
- * - 묶음은 얇은 회색 테두리
- */
+/** 화면 공통 설정 (④ 박준영) */
 public class Theme {
     // 색: 검정·회색과 빨강(지우기·경고)만 쓴다
-    public static final Color BRAND = new Color(0x333333);        // 강조 글자
+    public static final Color BRAND = new Color(0x333333);
     public static final Color BRAND_DARK = new Color(0x222222);
-    public static final Color ADMIN = new Color(0xEEEEEE);        // 관리자 창 제목 줄 (색 없음)
+    public static final Color ADMIN = new Color(0xEEEEEE);
     public static final Color ADMIN_DARK = new Color(0x999999);
-    public static final Color BRAND_SOFT = new Color(0xD6DCE4);   // 선택된 줄, 지금 고른 버튼
-    public static final Color DANGER = new Color(0xC0392B);       // 빨강: 지우기, 품절, 퇴사, 경고
-    public static final Color BG = new Color(0xEEEEEE);           // 자바 기본 바탕색
+    public static final Color BRAND_SOFT = new Color(0xD6DCE4);
+    public static final Color DANGER = new Color(0xC0392B);
+    public static final Color BG = new Color(0xEEEEEE);
     public static final Color SURFACE = Color.WHITE;
-    public static final Color LINE = new Color(0xB8B8B8);         // 테두리
-    public static final Color STRIPE = Color.WHITE;               // 표 줄무늬 없음
+    public static final Color LINE = new Color(0xB8B8B8);
+    public static final Color STRIPE = Color.WHITE;
     public static final Color TEXT = Color.BLACK;
     public static final Color MUTED = new Color(0x666666);
 
-    public static final int FONT_SIZE = 16;     // 기본 글자 크기
-    public static final int ROW_HEIGHT = 28;    // 표 한 줄 높이
+    public static final int FONT_SIZE = 16;
+    public static final int ROW_HEIGHT = 28;
     private static final String family = Font.DIALOG;
 
-    /** 프로그램을 켤 때 화면을 만들기 전에 한 번 부른다 (PosMain, KioskMain) */
+    /** 프로그램을 켤 때 화면을 만들기 전에 한 번 부른다 */
     public static void apply() {
-        // 윈도우·맥 모두 자바 기본 모양(Metal). 맥 모양은 드롭다운 높이가 고정이라 글자를 키우면 밀린다.
+        // 윈도우·맥 모두 자바 기본 모양(Metal)
         try {
             UIManager.setLookAndFeel(UIManager.getCrossPlatformLookAndFeelClassName());
         } catch (Exception e) {
@@ -65,7 +59,7 @@ public class Theme {
             }
         }
         UIManager.put("Table.rowHeight", ROW_HEIGHT);
-        UIManager.put("TableHeader.background", new ColorUIResource(new Color(0xD9D9D9)));   // 표 제목행 음영
+        UIManager.put("TableHeader.background", new ColorUIResource(new Color(0xD9D9D9)));
         UIManager.put("TableHeader.font", new FontUIResource(family, Font.BOLD, FONT_SIZE - 1));
         UIManager.put("Table.selectionBackground", new ColorUIResource(BRAND_SOFT));
         UIManager.put("Table.selectionForeground", new ColorUIResource(TEXT));
@@ -91,10 +85,7 @@ public class Theme {
         return b;
     }
 
-    /**
-     * "theme.kind" 값에 맞춰 버튼 색을 바꾼다. 값이 null로 돌아오면 기본색으로 되돌린다.
-     * (화면 코드는 putClientProperty("theme.kind", null)로 강조를 끈다)
-     */
+    /** "theme.kind" 값에 맞춰 버튼 색을 바꾼다 */
     private static void watch(AbstractButton b) {
         if (b.getClientProperty("theme.watch") != null) return;
         b.putClientProperty("theme.watch", Boolean.TRUE);
@@ -145,7 +136,7 @@ public class Theme {
         return p;
     }
 
-    /** 맨 위 제목 줄. right에는 근무자 정보·버튼 등을 넣는다 */
+    /** 맨 위 제목 줄 */
     public static JPanel logoBar(String logo, String sub, JComponent right) {
         return logoBar(logo, sub, null, right);
     }
@@ -168,7 +159,7 @@ public class Theme {
         bar.add(left, java.awt.BorderLayout.WEST);
         if (right != null) bar.add(right, java.awt.BorderLayout.EAST);
         if (middle != null) bar.add(middle, java.awt.BorderLayout.CENTER);
-        darkText(bar);   // 원래 진한 바탕용으로 흰 글자를 쓴 곳은 검은 글자로
+        darkText(bar);
         return bar;
     }
 
@@ -176,7 +167,7 @@ public class Theme {
     private static void darkText(Container c) {
         for (Component x : c.getComponents()) {
             if (x instanceof JLabel && Color.WHITE.equals(x.getForeground())) x.setForeground(TEXT);
-            if (x instanceof JPanel) ((JPanel) x).setOpaque(false);   // 버튼은 그대로 (빨간 버튼 바탕이 보이게)
+            if (x instanceof JPanel) ((JPanel) x).setOpaque(false);
             if (x instanceof Container && !(x instanceof AbstractButton)) darkText((Container) x);
         }
     }

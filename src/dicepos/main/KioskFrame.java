@@ -36,11 +36,7 @@ import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import javax.swing.Timer;
 
-/**
- * 손님용 키오스크 창 (③ 김은별). POS 메뉴가 아예 없는 별도 창이다.
- * 가운데 판을 CardLayout으로 바꿔 끼운다: 메인 → 게임 추천(③) / 음식 주문(⑥) / 이용 현황(⑥)
- * [처음으로]는 맨 위 [룸 변경] 옆에 고정되어 있어서 어느 화면에서든 같은 자리에서 누른다.
- */
+/** 손님용 키오스크 창 (③ 김은별) */
 public class KioskFrame extends JFrame {
     private final CardLayout cards = new CardLayout();
     private final JPanel center = new JPanel(cards);
@@ -81,11 +77,11 @@ public class KioskFrame extends JFrame {
         add(Theme.logoBar("DICE", "보드게임 카페 키오스크", right), BorderLayout.NORTH);
         add(center, BorderLayout.CENTER);
         showRoom();
-        homeButton.setVisible(false);   // 메인 화면에서는 숨긴다
+        homeButton.setVisible(false);
 
         homeButton.addActionListener(e -> showHome());
         changeRoom.addActionListener(e -> changeRoom());
-        // 5초마다 조리완료 음식과 호출된 게임이 있는지 확인해 알림을 띄운다 (어느 화면에 있든)
+        // 5초마다 조리완료 음식과 호출된 게임이 있는지 확인해 알림을 띄운다
         new Timer(5000, e -> checkAlerts()).start();
 
         // 키오스크를 끌 때도 관리자 비밀번호가 필요하다
@@ -132,7 +128,7 @@ public class KioskFrame extends JFrame {
         text.setOpaque(false);
         text.add(t);
         text.add(d);
-        JPanel iconHolder = new JPanel(new java.awt.GridBagLayout());   // 아이콘은 크기 그대로 가운데에
+        JPanel iconHolder = new JPanel(new java.awt.GridBagLayout());
         iconHolder.setOpaque(false);
         iconHolder.add(i);
         JPanel card = new JPanel(new BorderLayout(0, 10));
@@ -188,7 +184,7 @@ public class KioskFrame extends JFrame {
 
     /** 조리완료된 주문, 호출된 게임 예약이 있으면 알림창을 띄운다 */
     private void checkAlerts() {
-        if (alerting) return;   // 알림창이 떠 있는 동안은 기다린다
+        if (alerting) return;
         try {
             TableUsageDTO usage = new TableUsageDAO().findActiveByTable(table.getTableNo());
             if (usage == null) {
@@ -196,7 +192,7 @@ public class KioskFrame extends JFrame {
                 return;
             }
             boolean firstLook = usage.getUsageId() != watchedUsageId;
-            if (firstLook) {   // 새 손님(또는 키오스크를 막 켬): 이미 끝난 알림은 다시 띄우지 않는다
+            if (firstLook) {
                 watchedUsageId = usage.getUsageId();
                 shownOrders.clear();
                 shownRentals.clear();
@@ -224,7 +220,7 @@ public class KioskFrame extends JFrame {
     private void alert(String title, String line1, String line2) {
         alerting = true;
         JDialog d = new JDialog(this, title, java.awt.Dialog.ModalityType.APPLICATION_MODAL);
-        d.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);   // X로 닫지 못하게
+        d.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
         JLabel t = new JLabel(title, SwingConstants.CENTER);
         t.setFont(Theme.font(Font.BOLD, 30f));
         t.setForeground(Theme.BRAND_DARK);
@@ -248,7 +244,7 @@ public class KioskFrame extends JFrame {
         ok.addActionListener(e -> d.dispose());
         d.pack();
         d.setLocationRelativeTo(this);
-        d.setVisible(true);   // [확인]을 누를 때까지 여기서 기다린다
+        d.setVisible(true);
         alerting = false;
     }
 }

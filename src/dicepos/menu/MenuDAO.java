@@ -11,7 +11,7 @@ import java.util.List;
 /** menu(메뉴) 테이블 (④ 박준영) */
 public class MenuDAO {
 
-    /** 분류별 메뉴 ("전체"면 모두). ⑥ 주문 화면이 메뉴 버튼을 만들 때도 쓴다. */
+    /** 분류별 메뉴 ("전체"면 모두) */
     public List<MenuDTO> findByCategory(String category) throws SQLException {
         List<MenuDTO> list = new ArrayList<>();
         try (Connection con = DBUtil.getConnection();
@@ -39,7 +39,7 @@ public class MenuDAO {
         }
     }
 
-    /** 추가. 재고가 0이면 자동으로 품절 */
+    /** 추가 */
     public void insert(MenuDTO m) throws SQLException {
         try (Connection con = DBUtil.getConnection();
              PreparedStatement ps = con.prepareStatement(
@@ -53,7 +53,7 @@ public class MenuDAO {
         }
     }
 
-    /** 수정. 재고를 0으로 저장해도 자동으로 품절 */
+    /** 수정 */
     public void update(MenuDTO m) throws SQLException {
         try (Connection con = DBUtil.getConnection();
              PreparedStatement ps = con.prepareStatement(
@@ -78,7 +78,7 @@ public class MenuDAO {
         }
     }
 
-    /** 주문·결제·발주 기록 수. 0이 아니면 삭제 대신 품절 처리를 안내한다. */
+    /** 주문·결제·발주 기록 수 */
     public int countRecords(int menuId) throws SQLException {
         String sql = "SELECT (SELECT COUNT(*) FROM order_detail WHERE menu_id = ?)"
                    + " + (SELECT COUNT(*) FROM payment_detail WHERE menu_id = ?)"
@@ -103,7 +103,7 @@ public class MenuDAO {
         }
     }
 
-    /** ⑥ 주문 트랜잭션 안에서 부른다. 재고가 모자라면 SQLException, 0이 되면 품절 */
+    /** ⑥ 주문 트랜잭션 안에서 부른다 */
     public void decreaseStock(Connection con, int menuId, int qty) throws SQLException {
         try (PreparedStatement ps = con.prepareStatement(
                 "UPDATE menu SET stock = stock - ? WHERE menu_id = ? AND stock >= ? AND sold_out = 0")) {
@@ -118,11 +118,11 @@ public class MenuDAO {
         }
     }
 
-    /** ⑥ 주문 취소, ④ 입고에서 부른다. 재고가 0이어서 품절이었으면 품절을 푼다. */
+    /** ⑥ 주문 취소, ④ 입고에서 부른다 */
     public void increaseStock(Connection con, int menuId, int qty) throws SQLException {
         try (PreparedStatement ps = con.prepareStatement(
                 "UPDATE menu SET sold_out = IF(stock = 0, 0, sold_out), stock = stock + ? WHERE menu_id = ?")) {
-            // SET은 왼쪽부터 처리되므로 sold_out을 정할 때 stock은 아직 늘기 전 값이다
+            // SET은 왼쪽부터 처리: sold_out을 정할 때 stock은 늘기 전 값
             ps.setInt(1, qty);
             ps.setInt(2, menuId);
             ps.executeUpdate();

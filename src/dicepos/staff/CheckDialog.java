@@ -17,18 +17,15 @@ import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
-/**
- * 근무자 확인(출근·퇴근·잠금 해제)과 관리자 확인 팝업. (① 김재민)
- * 비밀번호를 3번 틀리면 30초 동안 입력할 수 없다. 틀린 횟수는 모든 팝업이 같이 센다.
- */
+/** 근무자 확인(출근·퇴근·잠금 해제)과 관리자 확인 팝업 (① 김재민) */
 public class CheckDialog extends JDialog {
-    public static final int CLOCK_IN = 1;    // 출근
-    public static final int CLOCK_OUT = 2;   // 퇴근
-    public static final int UNLOCK = 3;      // 근무자 확인 (화면 잠금 해제, 근무자 변경)
-    public static final int ADMIN = 4;       // 관리자 확인
+    public static final int CLOCK_IN = 1;
+    public static final int CLOCK_OUT = 2;
+    public static final int UNLOCK = 3;
+    public static final int ADMIN = 4;
 
     private static int failCount = 0;
-    private static long lockedUntil = 0;     // 이 시각(밀리초)까지 입력 금지
+    private static long lockedUntil = 0;
 
     private final int mode;
     private final JTextField idField = new JTextField(15);
@@ -40,10 +37,10 @@ public class CheckDialog extends JDialog {
     private final WorkLogDAO workLogDAO = new WorkLogDAO();
     private StaffDTO result;
 
-    /** 팝업을 띄우고, 확인에 성공하면 그 직원을, 취소하면 null을 돌려준다. */
+    /** 팝업을 띄우고, 확인에 성공하면 그 직원을, 취소하면 null을 돌려준다 */
     public static StaffDTO show(Component parent, int mode) {
         CheckDialog dialog = new CheckDialog(parent, mode);
-        dialog.setVisible(true);   // 모달이라 창이 닫힐 때까지 여기서 기다린다
+        dialog.setVisible(true);
         return dialog.result;
     }
 
@@ -78,7 +75,7 @@ public class CheckDialog extends JDialog {
         setContentPane(root);
 
         okButton.addActionListener(e -> check());
-        pwField.addActionListener(e -> check());   // 비밀번호 칸에서 Enter
+        pwField.addActionListener(e -> check());
         idField.addActionListener(e -> pwField.requestFocus());
         cancel.addActionListener(e -> dispose());
 
@@ -158,7 +155,7 @@ public class CheckDialog extends JDialog {
         }
     }
 
-    /** 비밀번호가 맞은 다음 할 일. 팝업을 닫아도 되면 true */
+    /** 비밀번호가 맞은 다음 할 일 */
     private boolean afterPasswordOk(StaffDTO staff) throws SQLException {
         WorkLogDTO open = workLogDAO.findOpen(staff.getStaffId());
         switch (mode) {
@@ -184,7 +181,7 @@ public class CheckDialog extends JDialog {
                     return false;
                 }
                 return true;
-            default:   // ADMIN
+            default:
                 if (!"관리자".equals(staff.getRole())) {
                     message.setText("관리자 권한이 없는 직원입니다.");
                     return false;

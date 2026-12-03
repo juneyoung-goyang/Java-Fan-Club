@@ -14,7 +14,7 @@ import java.util.Map;
 /** member(회원) 테이블 (② 송하안) */
 public class MemberDAO {
 
-    /** 이름에 검색어가 들어가거나 전화번호 뒤 4자리가 같은 회원. 검색어가 비면 전체 */
+    /** 이름에 검색어가 들어가거나 전화번호 뒤 4자리가 같은 회원 */
     public List<MemberDTO> search(String keyword) throws SQLException {
         String sql = "SELECT * FROM member WHERE name LIKE ? OR phone3 = ? ORDER BY member_id";
         List<MemberDTO> list = new ArrayList<>();
@@ -73,11 +73,8 @@ public class MemberDAO {
         }
     }
 
-    /** 등록: 등급 '일반', 포인트 0, 가입일 오늘. 전화번호가 겹치면 SQLIntegrityConstraintViolationException */
-    /**
-     * 같은 전화번호의 회원이 이미 있는지 (exceptMemberId는 자기 자신, 새로 등록이면 0).
-     * 등록하기 전에 먼저 확인해야 INSERT 실패로 회원번호(AUTO_INCREMENT)가 건너뛰지 않는다.
-     */
+    /** 등록: 등급 '일반', 포인트 0, 가입일 오늘 */
+    /** 같은 전화번호의 회원이 이미 있는지 */
     public boolean isPhoneTaken(String p1, String p2, String p3, int exceptMemberId) throws SQLException {
         try (Connection con = DBUtil.getConnection();
              PreparedStatement ps = con.prepareStatement(

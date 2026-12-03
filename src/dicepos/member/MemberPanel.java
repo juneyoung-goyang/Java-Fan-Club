@@ -57,7 +57,7 @@ public class MemberPanel extends JPanel implements Refreshable {
         searchField.addKeyListener(new KeyAdapter() {
             @Override
             public void keyReleased(KeyEvent e) {
-                refresh();   // 글자를 칠 때마다 다시 조회
+                refresh();
             }
         });
 
@@ -79,7 +79,7 @@ public class MemberPanel extends JPanel implements Refreshable {
             f.setFont(Theme.font(Font.PLAIN, 18f));
             f.setPreferredSize(new Dimension(f == nameField ? 200 : (f == phone1 ? 62 : 76), 42));
         }
-        // 왼쪽 칸은 제목, 오른쪽 칸은 입력 (GridBagLayout: 칸마다 너비가 다르다)
+        // 왼쪽 칸은 제목, 오른쪽 칸은 입력
         JPanel form = new JPanel(new java.awt.GridBagLayout());
         String[] titles = {"이름 *", "전화번호 *", "성별", "등급"};
         java.awt.Component[] inputs = {nameField, phonePanel, genderPanel, gradeLabel};
@@ -100,7 +100,7 @@ public class MemberPanel extends JPanel implements Refreshable {
         JButton addButton = Theme.primary(Theme.big("등록", 19f));
         JButton editButton = Theme.big("수정", 19f);
         JButton deleteButton = Theme.danger(Theme.big("삭제", 19f));
-        JButton clearButton = new JButton("비우기");   // 입력칸을 비운다 (예전 [새로 입력])
+        JButton clearButton = new JButton("비우기");
         JPanel buttons = new JPanel(new GridLayout(1, 3, 8, 0));
         buttons.setOpaque(false);
         buttons.setPreferredSize(new Dimension(0, 64));
@@ -128,7 +128,7 @@ public class MemberPanel extends JPanel implements Refreshable {
         right.add(formBody, BorderLayout.CENTER);
         Theme.card(right, 14);
 
-        JPanel rightHolder = new JPanel(new BorderLayout());   // 폼은 위쪽에 붙인다
+        JPanel rightHolder = new JPanel(new BorderLayout());
         rightHolder.add(right, BorderLayout.NORTH);
         rightHolder.setPreferredSize(new Dimension(430, 0));
 
@@ -215,7 +215,7 @@ public class MemberPanel extends JPanel implements Refreshable {
     private void add() {
         if (!checkForm()) return;
         try {
-            // 먼저 확인하고 중복이면 INSERT를 하지 않는다 (실패한 INSERT도 회원번호를 하나 써 버리기 때문)
+            // 먼저 확인하고 중복이면 INSERT를 하지 않는다
             if (dao.isPhoneTaken(phone1.getText().trim(), phone2.getText().trim(), phone3.getText().trim(), 0)) {
                 UIUtil.warn(this, "이미 등록된 전화번호입니다.");
                 return;
@@ -255,8 +255,7 @@ public class MemberPanel extends JPanel implements Refreshable {
             return;
         }
         try {
-            // 결제 기록이 있어도 본인이 원하면 삭제한다 (1차 회의).
-            // 결제·이용 기록은 지우지 않고 회원 칸만 비워져(ON DELETE SET NULL) 비회원 기록으로 남는다.
+            // 결제 기록이 있어도 본인이 원하면 삭제한다 (1차 회의)
             String message = m.getName() + " 회원을 삭제할까요?";
             if (dao.hasPayments(m.getMemberId())) {
                 message += "\n예전 결제 기록은 비회원 결제로 남습니다. (매출에는 영향 없음)";

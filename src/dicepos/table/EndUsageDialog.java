@@ -21,10 +21,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 
-/**
- * 이용 종료: 이용 시간과 요금을 보여 주고 ② 결제 팝업을 연다. (⑤ 서윤채)
- * 테이블 현황은 createContent()로 만든 내용을 오른쪽 칸에 넣는다. open()은 따로 팝업으로 띄울 때 쓴다.
- */
+/** 이용 종료: 이용 시간과 요금을 보여 주고 ② 결제 팝업을 연다 (⑤ 서윤채) */
 public class EndUsageDialog extends JDialog {
 
     public static void open(Component parent, CafeTableDTO table, int usageId) {
@@ -46,7 +43,7 @@ public class EndUsageDialog extends JDialog {
         JPanel root = new JPanel(new BorderLayout(0, 10));
         root.setBorder(BorderFactory.createEmptyBorder(14, 14, 14, 14));
         root.add(createContent(parent, table, usageId, () -> {
-            if (PaymentDialog.open(this, usageId)) dispose();   // 팝업으로 쓸 때는 결제도 팝업
+            if (PaymentDialog.open(this, usageId)) dispose();
         }), BorderLayout.CENTER);
         root.add(buttons, BorderLayout.SOUTH);
         setContentPane(root);
@@ -55,7 +52,7 @@ public class EndUsageDialog extends JDialog {
         setLocationRelativeTo(parent);
     }
 
-    /** 이용 시간·요금표와 [결제하기] 버튼. [결제하기]를 누르면 onPay를 부른다 (테이블 현황은 결제 화면으로 덮는다). */
+    /** 이용 시간·요금표와 [결제하기] 버튼 */
     public static JPanel createContent(Component parent, CafeTableDTO table, int usageId, Runnable onPay) throws SQLException {
         TableUsageDTO u = new TableUsageDAO().findById(usageId);
         int minutes = TableUsageDAO.minutesUsed(u);

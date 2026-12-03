@@ -17,7 +17,7 @@ public class StaffDAO {
     /** 고용 형태("전체"면 모두)와 검색어(이름·아이디)로 직원 목록 */
     public List<StaffDTO> find(String empType, String keyword) throws SQLException {
         String sql = "SELECT * FROM staff WHERE (? = '전체' OR emp_type = ?) AND (name LIKE ? OR login_id LIKE ?)"
-                   + " ORDER BY (status = '퇴사'), staff_id";   // 퇴사자는 맨 아래
+                   + " ORDER BY (status = '퇴사'), staff_id";
         List<StaffDTO> list = new ArrayList<>();
         try (Connection con = DBUtil.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -93,7 +93,7 @@ public class StaffDAO {
         }
     }
 
-    /** 정보 변경. 비밀번호가 null이면 기존 비밀번호를 그대로 둔다. */
+    /** 정보 변경 */
     public void update(StaffDTO s) throws SQLException {
         boolean newPassword = s.getPassword() != null;
         String sql = "UPDATE staff SET login_id = ?, name = ?, phone1 = ?, phone2 = ?, phone3 = ?, role = ?, emp_type = ?,"
@@ -131,7 +131,7 @@ public class StaffDAO {
         ps.setString(start + 9, s.getWorkDays());
     }
 
-    /** 퇴사 처리: 기록을 남기기 위해 지우지 않고 상태만 바꾼다. */
+    /** 퇴사 처리: 기록을 남기기 위해 지우지 않고 상태만 바꾼다 */
     public void retire(int staffId) throws SQLException {
         try (Connection con = DBUtil.getConnection();
              PreparedStatement ps = con.prepareStatement("UPDATE staff SET status = '퇴사' WHERE staff_id = ?")) {

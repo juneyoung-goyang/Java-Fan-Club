@@ -9,7 +9,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-/** fee_setting(이용 요금 설정) 테이블 (⑤ 서윤채). 요금 계산은 dicepos.common.FeeCalculator가 한다. */
+/** fee_setting(이용 요금 설정) 테이블 (⑤ 서윤채) */
 public class FeeSettingDAO {
 
     public List<FeeSettingDTO> findAll() throws SQLException {

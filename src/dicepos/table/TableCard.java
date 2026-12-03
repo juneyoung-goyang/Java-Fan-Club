@@ -12,16 +12,16 @@ import javax.swing.BorderFactory;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 
-/** 테이블 현황의 카드 하나 (직접 만든 JPanel). (⑤ 서윤채) */
+/** 테이블 현황의 카드 하나 (직접 만든 JPanel) (⑤ 서윤채) */
 public class TableCard extends JPanel {
-    static final Color EMPTY = new Color(0xE6F4EB);   // 빈자리
-    static final Color USING = new Color(0xFFEBCC);   // 이용 중
-    static final Color OFF = new Color(0xD8DCDA);     // 사용불가
+    static final Color EMPTY = new Color(0xE6F4EB);
+    static final Color USING = new Color(0xFFEBCC);
+    static final Color OFF = new Color(0xD8DCDA);
 
     private final CafeTableDTO table;
-    private final TableUsageDTO usage;   // 비어 있으면 null
+    private final TableUsageDTO usage;
 
-    /** memberName은 비회원이면 null, minutes·fee는 이용 중일 때만 쓴다 */
+    /** memberName은 비회원이면 null */
     public TableCard(CafeTableDTO table, TableUsageDTO usage, String memberName, int minutes, int fee) {
         super(new BorderLayout(0, 4));
         this.table = table;
@@ -67,7 +67,7 @@ public class TableCard extends JPanel {
     public CafeTableDTO getTable() { return table; }
     public TableUsageDTO getUsage() { return usage; }
 
-    /** 고른 카드는 두꺼운 초록 테두리, 나머지는 그림자 테두리 */
+    /** 고른 카드는 두꺼운 테두리, 나머지는 얇은 테두리 */
     public void setSelected(boolean selected) {
         if (selected) {
             setBorder(BorderFactory.createCompoundBorder(

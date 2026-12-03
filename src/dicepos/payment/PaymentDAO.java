@@ -28,19 +28,14 @@ public class PaymentDAO {
         return "일반";
     }
 
-    /** 등급별 적립률(%) — 카드·현금으로 낸 금액에만 적립한다 (포인트로 낸 금액은 적립 안 함) */
+    /** 등급별 적립률 — 카드·현금으로 낸 금액에만 적립한다 */
     public static int earnRate(String grade) {
         if ("골드".equals(grade)) return 5;
         if ("실버".equals(grade)) return 3;
         return 1;
     }
 
-    /**
-     * 결제하기 (트랜잭션)
-     * ① payment 1줄 ② 결제 항목마다 payment_detail ③ 회원 포인트 차감·적립과 등급 갱신
-     * ④ 이용 상태 '결제완료'(⑤ TableUsageDAO.finish) + 남은 게임 예약 취소(③ GameDAO.cancelReservations)
-     * 하나라도 실패하면 rollback 한다. 결제 번호를 돌려준다.
-     */
+    /** 결제하기 (트랜잭션) */
     public int pay(PaymentDTO p, List<PaymentDetailDTO> details, int memberPointBefore) throws SQLException {
         Connection con = DBUtil.getConnection();
         try {
@@ -90,7 +85,7 @@ public class PaymentDAO {
                 memberDAO.updatePointAndGrade(con, p.getMemberId(), point, grade);
             }
 
-            // ④ 이용 상태 결제완료 + 남은 예약 취소 (다른 팀원 DAO에 같은 Connection을 넘긴다)
+            // ④ 이용 상태 결제완료 + 남은 예약 취소
             usageDAO.finish(con, p.getUsageId());
             gameDAO.cancelReservations(con, p.getUsageId());
 
@@ -117,10 +112,7 @@ public class PaymentDAO {
         }
     }
 
-    /**
-     * 결제 내역. method는 "전체", "카드", "현금", "포인트" (그 수단으로 낸 금액이 있는 결제)
-     * 한 줄: {결제 번호, 일시, 테이블, 회원, 총액, 카드, 현금, 포인트, 적립, 처리 직원}
-     */
+    /** 결제 내역 */
     public List<Object[]> findList(LocalDate from, LocalDate to, String method) throws SQLException {
         String where = "";
         if ("카드".equals(method)) where = " AND p.card_amount > 0";
@@ -146,7 +138,7 @@ public class PaymentDAO {
         return list;
     }
 
-    /** 결제 상세 (영수증). 한 줄: {구분, 항목 이름, 수량, 단가, 소계} */
+    /** 결제 상세 (영수증) */
     public List<Object[]> findDetails(int payId) throws SQLException {
         String sql = "SELECT d.item_type, COALESCE(m.name, '이용료'), d.qty, d.unit_price, d.subtotal FROM payment_detail d"
                    + " LEFT JOIN menu m ON m.menu_id = d.menu_id WHERE d.pay_id = ? ORDER BY d.pay_detail_id";

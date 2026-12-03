@@ -16,7 +16,7 @@ import java.util.List;
 public class OrderDAO {
     private final MenuDAO menuDAO = new MenuDAO();
 
-    /** 한 이용 건에서 주문한 메뉴들. ② 결제 팝업이 결제 항목을 만들 때 쓴다. */
+    /** 한 이용 건에서 주문한 메뉴들 */
     public List<OrderDetailDTO> findDetailsByUsage(int usageId) throws SQLException {
         String sql = "SELECT d.order_detail_id, d.order_id, d.menu_id, d.qty, d.unit_price, d.subtotal, m.name FROM orders o"
                    + " JOIN order_detail d ON d.order_id = o.order_id"
@@ -36,9 +36,7 @@ public class OrderDAO {
         return list;
     }
 
-    /**
-     * 주문 내역 표. 한 줄: {order_detail_id, 메뉴, 수량, 단가, 금액, 경로, 상태, 주문 시각, 주문 번호}
-     */
+    /** 주문 내역 표 */
     public List<Object[]> findLinesByUsage(int usageId) throws SQLException {
         String sql = "SELECT d.order_detail_id, m.name, d.qty, d.unit_price, d.subtotal, o.channel, o.status, o.order_time, o.order_id"
                    + " FROM orders o JOIN order_detail d ON d.order_id = o.order_id JOIN menu m ON m.menu_id = d.menu_id"
@@ -69,11 +67,7 @@ public class OrderDAO {
         }
     }
 
-    /**
-     * 주문 저장 (트랜잭션): orders 1줄 + 메뉴마다 order_detail 1줄 + 메뉴 재고 감소(④ MenuDAO)
-     * 단가는 주문하는 순간의 menu.price를 다시 읽어서 저장한다. 하나라도 실패하면 rollback
-     * staffId는 기록하지 않으면 null, status는 처음에 '조리중' (직원이 [호출]하면 '조리완료')
-     */
+    /** 주문 저장 (트랜잭션) */
     public void saveOrder(int usageId, Integer staffId, String channel, String status, List<CartItem> items) throws SQLException {
         Connection con = DBUtil.getConnection();
         try {
@@ -129,14 +123,12 @@ public class OrderDAO {
         }
     }
 
-    /**
-     * 수량 변경 (트랜잭션): 주문 상세의 qty·subtotal을 바꾸고, 늘거나 준 만큼 재고를 조정하고, 주문 합계를 다시 계산
-     */
+    /** 수량 변경 (트랜잭션) */
     public void changeQty(int orderDetailId, int newQty) throws SQLException {
         Connection con = DBUtil.getConnection();
         try {
             con.setAutoCommit(false);
-            int[] d = findDetail(con, orderDetailId);   // {order_id, menu_id, qty, usage_id}
+            int[] d = findDetail(con, orderDetailId);
             checkUsing(con, d[3]);
             int diff = newQty - d[2];
             if (diff > 0) menuDAO.decreaseStock(con, d[1], diff);
@@ -159,7 +151,7 @@ public class OrderDAO {
         }
     }
 
-    /** 선택 취소 (트랜잭션): 상세를 지우고 재고를 되돌린다. 상세가 하나도 없어진 주문(헤더)도 지운다. */
+    /** 선택 취소 (트랜잭션) */
     public void cancelDetail(int orderDetailId) throws SQLException {
         Connection con = DBUtil.getConnection();
         try {
@@ -177,7 +169,7 @@ public class OrderDAO {
         }
     }
 
-    /** 전체 취소 (트랜잭션): 그 이용 건의 모든 주문을 지우고 재고를 되돌린다. */
+    /** 전체 취소 (트랜잭션) */
     public void cancelAll(int usageId) throws SQLException {
         Connection con = DBUtil.getConnection();
         try {
@@ -254,9 +246,7 @@ public class OrderDAO {
         }
     }
 
-    /**
-     * 전체 주문 내역 (오늘 주문, 조리중이 위로). 한 줄: {order_id, 경로, 룸 이름, 주문 시각, "메뉴 x수량, ...", 금액, 상태}
-     */
+    /** 전체 주문 내역 (오늘 주문, 조리중이 위로) */
     public List<Object[]> findToday() throws SQLException {
         String sql = "SELECT o.order_id, o.channel, t.table_name, o.order_time,"
                    + " GROUP_CONCAT(CONCAT(m.name, ' x', d.qty) ORDER BY d.order_detail_id SEPARATOR ', '), o.total_amount, o.status"
@@ -277,7 +267,7 @@ public class OrderDAO {
         return list;
     }
 
-    /** [호출]: 조리중 → 조리완료. 손님 키오스크에 "픽업해 주세요" 알림이 뜬다 */
+    /** [호출]: 조리중 → 조리완료 */
     public void markReady(int orderId) throws SQLException {
         try (Connection con = DBUtil.getConnection();
              PreparedStatement ps = con.prepareStatement("UPDATE orders SET status = '조리완료' WHERE order_id = ? AND status = '조리중'")) {
@@ -286,7 +276,7 @@ public class OrderDAO {
         }
     }
 
-    /** 이 이용 건의 조리완료 주문. 한 줄: {order_id, 경로}. 키오스크가 알림을 띄울 때 쓴다 */
+    /** 이 이용 건의 조리완료 주문 */
     public List<Object[]> findReady(int usageId) throws SQLException {
         List<Object[]> list = new ArrayList<>();
         try (Connection con = DBUtil.getConnection();

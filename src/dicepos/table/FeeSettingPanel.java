@@ -54,18 +54,18 @@ public class FeeSettingPanel extends JPanel implements Refreshable {
         buttons.add(editButton);
         buttons.add(deleteButton);
 
-        buttons.setPreferredSize(new java.awt.Dimension(0, 56));   // 버튼은 한 줄 높이로
+        buttons.setPreferredSize(new java.awt.Dimension(0, 56));
         JPanel formAndButtons = new JPanel(new BorderLayout(0, 12));
         formAndButtons.add(form, BorderLayout.NORTH);
         formAndButtons.add(buttons, BorderLayout.CENTER);
         formAndButtons.add(exampleLabel, BorderLayout.SOUTH);
         JPanel left = new JPanel(new BorderLayout());
         left.setBorder(BorderFactory.createTitledBorder("요금 입력"));
-        left.add(formAndButtons, BorderLayout.NORTH);   // 위에 모으고 남는 공간은 비워 둔다
+        left.add(formAndButtons, BorderLayout.NORTH);
         updateButtons();
 
         add(new JScrollPane(table), BorderLayout.CENTER);
-        add(left, BorderLayout.EAST);   // 요금 입력창은 오른쪽 (다른 관리자 화면과 같게)
+        add(left, BorderLayout.EAST);
 
         table.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) fillForm();
@@ -85,7 +85,7 @@ public class FeeSettingPanel extends JPanel implements Refreshable {
             return;
         }
         model.setRowCount(0);
-        boolean currentFound = false;   // 목록은 적용 시작일이 늦은 것부터라서 처음 만나는 '시작됨'이 지금 요금
+        boolean currentFound = false;
         for (FeeSettingDTO f : list) {
             String state;
             if (f.getApplyDate().isAfter(LocalDate.now())) {
@@ -106,7 +106,7 @@ public class FeeSettingPanel extends JPanel implements Refreshable {
         return row < 0 ? null : list.get(row);
     }
 
-    /** 이미 적용이 시작된 요금(적용 중·지난 요금)은 고치거나 지울 수 없으므로 버튼을 끈다 */
+    /** 이미 적용이 시작된 요금은 고치거나 지울 수 없으므로 버튼을 끈다 */
     private void updateButtons() {
         FeeSettingDTO f = selected();
         boolean planned = f != null && f.getApplyDate().isAfter(LocalDate.now());
@@ -136,7 +136,7 @@ public class FeeSettingPanel extends JPanel implements Refreshable {
         exampleLabel.setText("예) 130분 이용 → 1인 " + UIUtil.won(f.getBasePrice() + units * f.getExtraPrice()));
     }
 
-    /** 입력값 검사. 틀리면 null */
+    /** 입력값 검사 */
     private FeeSettingDTO readForm(int feeId) {
         Integer baseMin = UIUtil.toInt(baseMinField.getText());
         Integer basePrice = UIUtil.toInt(basePriceField.getText());

@@ -347,7 +347,7 @@ INSERT INTO menu (name, category, price, stock) VALUES
  ('치즈떡볶이', '식사', 7000, 10),
  ('볶음우동', '식사', 6500, 12),
  ('유부초밥', '식사', 4500, 15);
-UPDATE menu SET sold_out = 1 WHERE menu_id = 5;  -- 츄러스(재고 0) 품절. Workbench 안전 모드(Safe Updates)는 키 없는 WHERE를 막으므로 번호로 지정
+UPDATE menu SET sold_out = 1 WHERE menu_id = 5;  -- 츄러스(재고 0) 품절
 INSERT INTO game (name, genre, min_player, max_player, difficulty, play_min, stock, location) VALUES
  ('스플렌더', '전략', 2, 4, 2, 30, 1, 'A-2'),
  ('딕싯', '가족', 3, 6, 2, 30, 2, 'C-2'),

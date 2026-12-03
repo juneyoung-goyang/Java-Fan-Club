@@ -21,7 +21,7 @@ import javax.swing.JTable;
 import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
 
-/** [키오스크] 이용 현황: 이용 시간, 이용 요금, 주문 내역, 예상 요금. 30초마다 다시 계산한다. (⑥ 김하진) */
+/** [키오스크] 이용 현황: 이용 시간, 이용 요금, 주문 내역, 예상 요금 (⑥ 김하진) */
 public class KioskStatusPanel extends JPanel implements KioskScreen {
     private final KioskFrame kiosk;
     private final JLabel startLabel = new JLabel();
@@ -39,7 +39,7 @@ public class KioskStatusPanel extends JPanel implements KioskScreen {
         this.kiosk = kiosk;
         setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
 
-        // 이용 정보: 왼쪽 제목 칸은 회색, 오른쪽 값 칸은 흰색인 표 (레퍼런스처럼). 마지막 줄은 강조
+        // 이용 정보: 왼쪽 제목 칸은 회색, 오른쪽 값 칸은 흰색인 표
         JPanel info = new JPanel(new GridLayout(0, 1, 0, 0));
         info.setBackground(GRID);
         addRow(info, "입장 시각", startLabel, false);
@@ -58,7 +58,7 @@ public class KioskStatusPanel extends JPanel implements KioskScreen {
 
         JTabbedPane tabs = new JTabbedPane();
         tabs.setFont(Theme.font(Font.BOLD, 18f));
-        tabs.addTab("이용 정보", centered(info));        // 두 탭 모두 같은 크기 (여백:표 = 3:7)
+        tabs.addTab("이용 정보", centered(info));
         tabs.addTab("주문 정보", centered(orderScroll));
         add(tabs, BorderLayout.CENTER);
     }
@@ -84,7 +84,7 @@ public class KioskStatusPanel extends JPanel implements KioskScreen {
         g.weighty = 0;
         g.fill = java.awt.GridBagConstraints.NONE;
         p.add(javax.swing.Box.createHorizontalStrut(1), g);
-        // GridBag은 남는 너비를 weightx 비율로 나눈다. 세 칸의 기본 너비를 0으로 맞춰 3:7 비율이 되게 한다
+        // GridBag은 남는 너비를 weightx 비율로 나눈다
         c.setMinimumSize(new java.awt.Dimension(0, c.getPreferredSize().height));
         c.setPreferredSize(new java.awt.Dimension(0, c.getPreferredSize().height));
         return p;
@@ -103,7 +103,7 @@ public class KioskStatusPanel extends JPanel implements KioskScreen {
         value.setForeground(total ? Theme.BRAND_DARK : Theme.TEXT);
         value.setBorder(BorderFactory.createEmptyBorder(0, 20, 0, 20));
         JPanel row = new JPanel(new GridLayout(1, 2, 1, 0));
-        row.setBackground(GRID);   // 칸 사이 1px 선
+        row.setBackground(GRID);
         row.setPreferredSize(new java.awt.Dimension(0, ROW_H));
         row.add(t);
         row.add(value);
@@ -125,7 +125,7 @@ public class KioskStatusPanel extends JPanel implements KioskScreen {
                 try {
                     Thread.sleep(30_000);
                 } catch (InterruptedException e) {
-                    return;   // stop()이 부르면 끝난다
+                    return;
                 }
                 SwingUtilities.invokeLater(this::update);
             }
@@ -145,7 +145,7 @@ public class KioskStatusPanel extends JPanel implements KioskScreen {
     private void update() {
         try {
             TableUsageDTO now = new TableUsageDAO().findById(usage.getUsageId());
-            if (!"이용중".equals(now.getStatus())) {   // 그새 결제가 끝났으면 처음 화면으로
+            if (!"이용중".equals(now.getStatus())) {
                 kiosk.showHome();
                 return;
             }

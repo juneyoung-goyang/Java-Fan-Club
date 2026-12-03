@@ -36,7 +36,7 @@ public class RecommendDAO {
         }
     }
 
-    /** 회원이 지난 방문 때 추천받은 게임 이름 (이번 이용 건 제외, 최근 것부터 5개) */
+    /** 회원이 지난 방문 때 추천받은 게임 이름 */
     public List<String> pastGames(int memberId, int exceptUsageId) throws SQLException {
         String sql = "SELECT g.name FROM recommend r JOIN game g ON g.game_id = r.game_id"
                    + " WHERE r.member_id = ? AND r.usage_id <> ? GROUP BY g.game_id, g.name"

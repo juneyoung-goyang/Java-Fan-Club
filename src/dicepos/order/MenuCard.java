@@ -12,7 +12,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
-/** 키오스크 메뉴 카드 (직접 만든 JPanel). 누르는 동작은 MouseListener로 밖에서 붙인다. (⑥ 김하진) */
+/** 키오스크 메뉴 카드 (직접 만든 JPanel) (⑥ 김하진) */
 public class MenuCard extends JPanel {
     private final MenuDTO menu;
 
@@ -37,7 +37,7 @@ public class MenuCard extends JPanel {
             price.setForeground(Theme.BRAND_DARK);
             setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         }
-        Theme.card(this, 14);   // 둥근 테두리 + 그림자
+        Theme.card(this, 14);
     }
 
     public MenuDTO getMenu() {

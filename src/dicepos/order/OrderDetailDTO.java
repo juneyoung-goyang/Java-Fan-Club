@@ -1,6 +1,6 @@
 package dicepos.order;
 
-/** order_detail (주문 상세) + 메뉴 이름(JOIN) 한 줄을 담는 그릇 */
+/** order_detail + 메뉴 이름 한 줄을 담는 그릇 */
 public class OrderDetailDTO {
     private int orderDetailId;
     private int orderId;
