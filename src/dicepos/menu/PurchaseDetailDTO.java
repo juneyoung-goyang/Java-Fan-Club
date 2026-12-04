@@ -2,14 +2,14 @@ package dicepos.menu;
 
 /** purchase_order_detail (발주 상세) 한 줄을 담는 그릇 */
 public class PurchaseDetailDTO {
-    private int poDetailId;
-    private int poId;
-    private String itemType;
-    private Integer menuId;
-    private Integer gameId;
-    private int qty;
-    private int unitCost;
-    private int amount;
+    int poDetailId;
+    int poId;
+    String itemType;
+    Integer menuId;
+    Integer gameId;
+    int qty;
+    int unitCost;
+    int amount;
 
     public PurchaseDetailDTO(int poDetailId, int poId, String itemType, Integer menuId, Integer gameId, int qty, int unitCost, int amount) {
         this.poDetailId = poDetailId;

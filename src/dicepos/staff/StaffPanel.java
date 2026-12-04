@@ -22,13 +22,13 @@ import javax.swing.table.DefaultTableModel;
 
 /** [관리자] 직원 관리 (① 김재민) */
 public class StaffPanel extends JPanel implements Refreshable {
-    private final DefaultTableModel model = UIUtil.tableModel(
+    final DefaultTableModel model = UIUtil.tableModel(
             "번호", "이름", "아이디", "연락처", "권한", "고용 형태", "시급 / 월 기본급", "입사일", "근무 요일", "기본 근무", "상태");
-    private final JTable table = UIUtil.table(model);
-    private final JTextField searchField = new JTextField(15);
-    private final StaffDAO dao = new StaffDAO();
-    private List<StaffDTO> list = new ArrayList<>();
-    private String typeFilter = "전체";
+    final JTable table = UIUtil.table(model);
+    final JTextField searchField = new JTextField(15);
+    final StaffDAO dao = new StaffDAO();
+    List<StaffDTO> list = new ArrayList<>();
+    String typeFilter = "전체";
 
     public StaffPanel() {
         super(new BorderLayout(0, 8));
@@ -117,7 +117,7 @@ public class StaffPanel extends JPanel implements Refreshable {
         }
     }
 
-    private StaffDTO selected() {
+    StaffDTO selected() {
         int row = table.getSelectedRow();
         if (row < 0) {
             UIUtil.warn(this, "표에서 직원을 먼저 고르세요.");
@@ -126,7 +126,7 @@ public class StaffPanel extends JPanel implements Refreshable {
         return list.get(row);
     }
 
-    private void retire() {
+    void retire() {
         StaffDTO s = selected();
         if (s == null) return;
         if ("퇴사".equals(s.getStatus())) {

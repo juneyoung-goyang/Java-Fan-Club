@@ -168,7 +168,7 @@ public class GameRentalDAO {
         updateStatus(rentalId, "UPDATE game_rental SET status = '취소' WHERE rental_id = ? AND status IN ('예약', '호출')");
     }
 
-    private void updateStatus(int rentalId, String sql) throws SQLException {
+    void updateStatus(int rentalId, String sql) throws SQLException {
         try (Connection con = DBUtil.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, rentalId);

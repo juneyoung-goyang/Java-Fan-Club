@@ -2,10 +2,10 @@ package dicepos.order;
 
 /** 주문 대기 목록·장바구니의 한 줄 (아직 DB에 저장하기 전) */
 public class CartItem {
-    private final int menuId;
-    private final String name;
-    private final int price;
-    private int qty;
+    final int menuId;
+    final String name;
+    final int price;
+    int qty;
 
     public CartItem(int menuId, String name, int price, int qty) {
         this.menuId = menuId;

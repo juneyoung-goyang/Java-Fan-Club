@@ -30,21 +30,21 @@ import javax.swing.SwingUtilities;
 
 /** [직원] 테이블 현황 (⑤ 서윤채) */
 public class TableStatusPanel extends JPanel implements Refreshable {
-    private static final int COLUMNS = 3;
+    static final int COLUMNS = 3;
 
-    private final JPanel grid = new JPanel();
-    private final JPanel detail = new JPanel(new BorderLayout());
-    private final JLabel detailTitle = new JLabel();
-    private final JLabel timeLabel = new JLabel();
-    private final JButton startButton = new JButton("이용 시작");
-    private final JButton endButton = new JButton("이용 종료");
-    private final JButton feeButton = new JButton("요금 계산");
-    private final CafeTableDAO tableDAO = new CafeTableDAO();
-    private final TableUsageDAO usageDAO = new TableUsageDAO();
-    private final MemberDAO memberDAO = new MemberDAO();
-    private TableCard selected;
-    private int selectedNo = -1;
-    private String mode = "요약";
+    final JPanel grid = new JPanel();
+    final JPanel detail = new JPanel(new BorderLayout());
+    final JLabel detailTitle = new JLabel();
+    final JLabel timeLabel = new JLabel();
+    final JButton startButton = new JButton("이용 시작");
+    final JButton endButton = new JButton("이용 종료");
+    final JButton feeButton = new JButton("요금 계산");
+    final CafeTableDAO tableDAO = new CafeTableDAO();
+    final TableUsageDAO usageDAO = new TableUsageDAO();
+    final MemberDAO memberDAO = new MemberDAO();
+    TableCard selected;
+    int selectedNo = -1;
+    String mode = "요약";
 
     public TableStatusPanel() {
         super(new CardLayout());
@@ -105,7 +105,7 @@ public class TableStatusPanel extends JPanel implements Refreshable {
         startRefreshThread();
     }
 
-    private JLabel chip(String text, Color color) {
+    JLabel chip(String text, Color color) {
         JLabel l = new JLabel(text);
         l.setOpaque(true);
         l.setBackground(color);
@@ -116,7 +116,7 @@ public class TableStatusPanel extends JPanel implements Refreshable {
     }
 
     /** 1분마다 화면을 새로 고치는 스레드 */
-    private void startRefreshThread() {
+    void startRefreshThread() {
         Thread thread = new Thread(() -> {
             while (true) {
                 try {
@@ -172,7 +172,7 @@ public class TableStatusPanel extends JPanel implements Refreshable {
         updateButtons();
     }
 
-    private TableCard makeCard(CafeTableDTO t, TableUsageDTO usage) {
+    TableCard makeCard(CafeTableDTO t, TableUsageDTO usage) {
         if (usage == null) return new TableCard(t, null, null, 0, 0);
         String memberName = memberName(usage);
         int minutes = TableUsageDAO.minutesUsed(usage);
@@ -185,7 +185,7 @@ public class TableStatusPanel extends JPanel implements Refreshable {
         return new TableCard(t, usage, memberName, minutes, fee);
     }
 
-    private String memberName(TableUsageDTO usage) {
+    String memberName(TableUsageDTO usage) {
         if (usage.getMemberId() == null) return null;
         try {
             MemberDTO m = memberDAO.findById(usage.getMemberId());
@@ -195,7 +195,7 @@ public class TableStatusPanel extends JPanel implements Refreshable {
         }
     }
 
-    private void select(TableCard card) {
+    void select(TableCard card) {
         if (!card.getTable().isActive()) {
             UIUtil.warn(this, card.getTable().getTableName() + "은(는) 사용불가 룸입니다.");
             return;
@@ -208,7 +208,7 @@ public class TableStatusPanel extends JPanel implements Refreshable {
         updateButtons();
     }
 
-    private void updateButtons() {
+    void updateButtons() {
         boolean using = selected != null && selected.getUsage() != null;
         startButton.setEnabled(selected != null && !using);
         endButton.setEnabled(using);
@@ -219,7 +219,7 @@ public class TableStatusPanel extends JPanel implements Refreshable {
     // ---------- 오른쪽 칸 ----------
 
     /** 오른쪽 칸 내용을 바꾼다 */
-    private void showDetail(String title, JComponent body) {
+    void showDetail(String title, JComponent body) {
         detailTitle.setText(title);
         detail.removeAll();
         if (body != null) detail.add(body, BorderLayout.NORTH);
@@ -228,7 +228,7 @@ public class TableStatusPanel extends JPanel implements Refreshable {
     }
 
     /** 카드를 고르면: 룸 요약 */
-    private void showSummary() {
+    void showSummary() {
         mode = "요약";
         if (selected == null) {
             showDetail("룸을 고르세요", null);
@@ -253,7 +253,7 @@ public class TableStatusPanel extends JPanel implements Refreshable {
     }
 
     /** "제목", "값" 을 번갈아 받아 두 칸짜리 표로 만든다 */
-    private JPanel rows(String... pairs) {
+    JPanel rows(String... pairs) {
         JPanel p = new JPanel(new GridLayout(0, 2, 8, 12));
         p.setOpaque(false);
         for (int i = 0; i < pairs.length; i += 2) {
@@ -268,13 +268,13 @@ public class TableStatusPanel extends JPanel implements Refreshable {
         return p;
     }
 
-    private void startUsage() {
+    void startUsage() {
         if (selected == null) return;
         if (StartUsageDialog.open(this, selected.getTable())) refresh();
     }
 
     /** [이용 종료]: 이용 시간·요금·결제할 금액을 오른쪽 칸에 보여 준다 */
-    private void endUsage() {
+    void endUsage() {
         if (selected == null || selected.getUsage() == null) return;
         int usageId = selected.getUsage().getUsageId();
         try {
@@ -287,7 +287,7 @@ public class TableStatusPanel extends JPanel implements Refreshable {
     }
 
     /** ② 결제 화면으로 테이블 현황 전체를 덮는다 */
-    private void showPayment(int usageId) {
+    void showPayment(int usageId) {
         CardLayout cl = (CardLayout) getLayout();
         JPanel[] holder = new JPanel[1];
         holder[0] = PaymentDialog.createPanel(this, usageId, paid -> {
@@ -304,7 +304,7 @@ public class TableStatusPanel extends JPanel implements Refreshable {
     }
 
     /** [요금 계산]: 지금까지의 이용료 + 음식값 합계를 오른쪽 칸에 보여 준다 */
-    private void showFee() {
+    void showFee() {
         TableUsageDTO u = selected.getUsage();
         int minutes = TableUsageDAO.minutesUsed(u);
         try {

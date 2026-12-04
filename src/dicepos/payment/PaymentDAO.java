@@ -17,9 +17,9 @@ import java.util.List;
 
 /** payment(결제)·payment_detail(결제 상세) 테이블 (② 송하안) */
 public class PaymentDAO {
-    private final MemberDAO memberDAO = new MemberDAO();
-    private final TableUsageDAO usageDAO = new TableUsageDAO();
-    private final GameDAO gameDAO = new GameDAO();
+    final MemberDAO memberDAO = new MemberDAO();
+    final TableUsageDAO usageDAO = new TableUsageDAO();
+    final GameDAO gameDAO = new GameDAO();
 
     /** 누적 결제 금액으로 등급을 정한다 */
     public static String gradeOf(int totalPaid) {

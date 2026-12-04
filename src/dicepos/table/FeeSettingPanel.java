@@ -19,18 +19,18 @@ import javax.swing.table.DefaultTableModel;
 
 /** [관리자] 이용 요금 설정 (⑤ 서윤채) */
 public class FeeSettingPanel extends JPanel implements Refreshable {
-    private final DefaultTableModel model = UIUtil.tableModel("번호", "기본 시간", "1인 기본요금", "추가 단위", "1인 추가요금", "적용 시작일", "상태");
-    private final JTable table = UIUtil.table(model);
-    private final JTextField baseMinField = new JTextField(8);
-    private final JTextField basePriceField = new JTextField(8);
-    private final JTextField unitField = new JTextField(8);
-    private final JTextField extraPriceField = new JTextField(8);
-    private final JTextField dateField = new JTextField(LocalDate.now().plusDays(1).toString(), 8);
-    private final JLabel exampleLabel = new JLabel(" ");
-    private final JButton editButton = new JButton("수정");
-    private final JButton deleteButton = new JButton("삭제");
-    private final FeeSettingDAO dao = new FeeSettingDAO();
-    private List<FeeSettingDTO> list = new ArrayList<>();
+    final DefaultTableModel model = UIUtil.tableModel("번호", "기본 시간", "1인 기본요금", "추가 단위", "1인 추가요금", "적용 시작일", "상태");
+    final JTable table = UIUtil.table(model);
+    final JTextField baseMinField = new JTextField(8);
+    final JTextField basePriceField = new JTextField(8);
+    final JTextField unitField = new JTextField(8);
+    final JTextField extraPriceField = new JTextField(8);
+    final JTextField dateField = new JTextField(LocalDate.now().plusDays(1).toString(), 8);
+    final JLabel exampleLabel = new JLabel(" ");
+    final JButton editButton = new JButton("수정");
+    final JButton deleteButton = new JButton("삭제");
+    final FeeSettingDAO dao = new FeeSettingDAO();
+    List<FeeSettingDTO> list = new ArrayList<>();
 
     public FeeSettingPanel() {
         super(new BorderLayout(8, 8));
@@ -101,13 +101,13 @@ public class FeeSettingPanel extends JPanel implements Refreshable {
         }
     }
 
-    private FeeSettingDTO selected() {
+    FeeSettingDTO selected() {
         int row = table.getSelectedRow();
         return row < 0 ? null : list.get(row);
     }
 
     /** 이미 적용이 시작된 요금은 고치거나 지울 수 없으므로 버튼을 끈다 */
-    private void updateButtons() {
+    void updateButtons() {
         FeeSettingDTO f = selected();
         boolean planned = f != null && f.getApplyDate().isAfter(LocalDate.now());
         editButton.setEnabled(planned);
@@ -117,7 +117,7 @@ public class FeeSettingPanel extends JPanel implements Refreshable {
         deleteButton.setToolTipText(tip);
     }
 
-    private void fillForm() {
+    void fillForm() {
         updateButtons();
         FeeSettingDTO f = selected();
         if (f == null) return;
@@ -130,14 +130,14 @@ public class FeeSettingPanel extends JPanel implements Refreshable {
     }
 
     /** "130분이면 1인 7,000원" 처럼 예시를 보여 준다 */
-    private void showExample(FeeSettingDTO f) {
+    void showExample(FeeSettingDTO f) {
         int over = Math.max(0, 130 - f.getBaseMinutes());
         int units = (over + f.getExtraUnit() - 1) / f.getExtraUnit();
         exampleLabel.setText("예) 130분 이용 → 1인 " + UIUtil.won(f.getBasePrice() + units * f.getExtraPrice()));
     }
 
     /** 입력값 검사 */
-    private FeeSettingDTO readForm(int feeId) {
+    FeeSettingDTO readForm(int feeId) {
         Integer baseMin = UIUtil.toInt(baseMinField.getText());
         Integer basePrice = UIUtil.toInt(basePriceField.getText());
         Integer unit = UIUtil.toInt(unitField.getText());
@@ -158,7 +158,7 @@ public class FeeSettingPanel extends JPanel implements Refreshable {
         return new FeeSettingDTO(feeId, baseMin, basePrice, unit, extra, date);
     }
 
-    private void add() {
+    void add() {
         FeeSettingDTO f = readForm(0);
         if (f == null) return;
         if (f.getApplyDate().isBefore(LocalDate.now())) {
@@ -174,7 +174,7 @@ public class FeeSettingPanel extends JPanel implements Refreshable {
         }
     }
 
-    private void edit() {
+    void edit() {
         FeeSettingDTO old = selected();
         if (old == null) {
             UIUtil.warn(this, "표에서 요금을 먼저 고르세요.");
@@ -198,7 +198,7 @@ public class FeeSettingPanel extends JPanel implements Refreshable {
         }
     }
 
-    private void delete() {
+    void delete() {
         FeeSettingDTO f = selected();
         if (f == null) {
             UIUtil.warn(this, "표에서 요금을 먼저 고르세요.");

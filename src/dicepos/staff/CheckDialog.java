@@ -24,18 +24,18 @@ public class CheckDialog extends JDialog {
     public static final int UNLOCK = 3;
     public static final int ADMIN = 4;
 
-    private static int failCount = 0;
-    private static long lockedUntil = 0;
+    static int failCount = 0;
+    static long lockedUntil = 0;
 
-    private final int mode;
-    private final JTextField idField = new JTextField(15);
-    private final JPasswordField pwField = new JPasswordField(15);
-    private final JLabel message = new JLabel(" ");
-    private final JButton okButton = new JButton("확인");
-    private final Timer lockTimer;
-    private final StaffDAO staffDAO = new StaffDAO();
-    private final WorkLogDAO workLogDAO = new WorkLogDAO();
-    private StaffDTO result;
+    final int mode;
+    final JTextField idField = new JTextField(15);
+    final JPasswordField pwField = new JPasswordField(15);
+    final JLabel message = new JLabel(" ");
+    final JButton okButton = new JButton("확인");
+    final Timer lockTimer;
+    final StaffDAO staffDAO = new StaffDAO();
+    final WorkLogDAO workLogDAO = new WorkLogDAO();
+    StaffDTO result;
 
     /** 팝업을 띄우고, 확인에 성공하면 그 직원을, 취소하면 null을 돌려준다 */
     public static StaffDTO show(Component parent, int mode) {
@@ -44,7 +44,7 @@ public class CheckDialog extends JDialog {
         return dialog.result;
     }
 
-    private CheckDialog(Component parent, int mode) {
+    CheckDialog(Component parent, int mode) {
         super(parent == null ? null : SwingUtilities.getWindowAncestor(parent), titleOf(mode), ModalityType.APPLICATION_MODAL);
         this.mode = mode;
 
@@ -90,7 +90,7 @@ public class CheckDialog extends JDialog {
         setLocationRelativeTo(parent);
     }
 
-    private static String titleOf(int mode) {
+    static String titleOf(int mode) {
         switch (mode) {
             case CLOCK_IN: return "근무자 확인 (출근)";
             case CLOCK_OUT: return "근무자 확인 (퇴근)";
@@ -99,7 +99,7 @@ public class CheckDialog extends JDialog {
         }
     }
 
-    private static String guideOf(int mode) {
+    static String guideOf(int mode) {
         switch (mode) {
             case CLOCK_IN: return "출근할 직원의 아이디와 비밀번호를 입력하세요.";
             case CLOCK_OUT: return "퇴근할 직원의 아이디와 비밀번호를 입력하세요.";
@@ -108,11 +108,11 @@ public class CheckDialog extends JDialog {
         }
     }
 
-    private static boolean isLocked() {
+    static boolean isLocked() {
         return System.currentTimeMillis() < lockedUntil;
     }
 
-    private void showLockState() {
+    void showLockState() {
         boolean locked = isLocked();
         idField.setEnabled(!locked);
         pwField.setEnabled(!locked);
@@ -127,7 +127,7 @@ public class CheckDialog extends JDialog {
         }
     }
 
-    private void check() {
+    void check() {
         if (isLocked()) return;
         String loginId = idField.getText().trim();
         String password = new String(pwField.getPassword());
@@ -156,7 +156,7 @@ public class CheckDialog extends JDialog {
     }
 
     /** 비밀번호가 맞은 다음 할 일 */
-    private boolean afterPasswordOk(StaffDTO staff) throws SQLException {
+    boolean afterPasswordOk(StaffDTO staff) throws SQLException {
         WorkLogDTO open = workLogDAO.findOpen(staff.getStaffId());
         switch (mode) {
             case CLOCK_IN:
@@ -190,7 +190,7 @@ public class CheckDialog extends JDialog {
         }
     }
 
-    private void fail() {
+    void fail() {
         failCount++;
         pwField.setText("");
         if (failCount >= 3) {

@@ -26,18 +26,18 @@ import javax.swing.table.DefaultTableModel;
 
 /** [관리자] 테이블 설정: 룸 등록·정원, 사용가능/사용불가 (⑤ 서윤채) */
 public class TableSettingPanel extends JPanel implements Refreshable {
-    private final DefaultTableModel model = UIUtil.tableModel("번호", "표시 이름", "정원", "사용 여부", "이용 기록 수");
-    private final JTable table = UIUtil.table(model);
-    private final JTextField noField = new JTextField(6);
-    private final JTextField nameField = new JTextField(10);
-    private final JSpinner capacitySpinner = new JSpinner(new SpinnerNumberModel(4, 1, 20, 1));
-    private final JCheckBox activeCheck = new JCheckBox("사용가능", true);
-    private final JPanel preview = new JPanel();
-    private final CafeTableDAO dao = new CafeTableDAO();
-    private final TableUsageDAO usageDAO = new TableUsageDAO();
-    private List<CafeTableDTO> list = new ArrayList<>();
-    private List<Integer> usageCounts = new ArrayList<>();
-    private boolean filling = false;
+    final DefaultTableModel model = UIUtil.tableModel("번호", "표시 이름", "정원", "사용 여부", "이용 기록 수");
+    final JTable table = UIUtil.table(model);
+    final JTextField noField = new JTextField(6);
+    final JTextField nameField = new JTextField(10);
+    final JSpinner capacitySpinner = new JSpinner(new SpinnerNumberModel(4, 1, 20, 1));
+    final JCheckBox activeCheck = new JCheckBox("사용가능", true);
+    final JPanel preview = new JPanel();
+    final CafeTableDAO dao = new CafeTableDAO();
+    final TableUsageDAO usageDAO = new TableUsageDAO();
+    List<CafeTableDTO> list = new ArrayList<>();
+    List<Integer> usageCounts = new ArrayList<>();
+    boolean filling = false;
 
     public TableSettingPanel() {
         super(new BorderLayout(8, 8));
@@ -110,7 +110,7 @@ public class TableSettingPanel extends JPanel implements Refreshable {
     }
 
     /** 아래쪽에 룸 배치를 작게 보여 준다 */
-    private void showPreview() {
+    void showPreview() {
         preview.removeAll();
         preview.setLayout(new GridLayout(0, 10, 4, 4));
         Set<Integer> using = new HashSet<>();
@@ -131,12 +131,12 @@ public class TableSettingPanel extends JPanel implements Refreshable {
         preview.repaint();
     }
 
-    private CafeTableDTO selected() {
+    CafeTableDTO selected() {
         int row = table.getSelectedRow();
         return row < 0 ? null : list.get(row);
     }
 
-    private void fillForm() {
+    void fillForm() {
         CafeTableDTO t = selected();
         if (t == null) return;
         filling = true;
@@ -147,7 +147,7 @@ public class TableSettingPanel extends JPanel implements Refreshable {
         filling = false;
     }
 
-    private void clearForm() {
+    void clearForm() {
         filling = true;
         table.clearSelection();
         noField.setText("");
@@ -158,7 +158,7 @@ public class TableSettingPanel extends JPanel implements Refreshable {
     }
 
     /** 폼 값 검사 후 DTO로 만든다 */
-    private CafeTableDTO readForm(int exceptNo) throws SQLException {
+    CafeTableDTO readForm(int exceptNo) throws SQLException {
         Integer no = UIUtil.toInt(noField.getText());
         String name = nameField.getText().trim();
         if (no == null || no <= 0 || name.isEmpty()) {
@@ -172,7 +172,7 @@ public class TableSettingPanel extends JPanel implements Refreshable {
         return new CafeTableDTO(no, name, (Integer) capacitySpinner.getValue(), activeCheck.isSelected());
     }
 
-    private void add() {
+    void add() {
         try {
             CafeTableDTO t = readForm(-1);
             if (t == null) return;
@@ -184,7 +184,7 @@ public class TableSettingPanel extends JPanel implements Refreshable {
         }
     }
 
-    private void edit() {
+    void edit() {
         CafeTableDTO old = selected();
         if (old == null) {
             UIUtil.warn(this, "표에서 룸을 먼저 고르세요.");
@@ -205,7 +205,7 @@ public class TableSettingPanel extends JPanel implements Refreshable {
     }
 
     /** 사용 여부 체크박스: 고른 룸에 바로 저장한다 */
-    private void changeActive(boolean active) {
+    void changeActive(boolean active) {
         CafeTableDTO t = selected();
         if (t == null) return;
         try {
@@ -225,7 +225,7 @@ public class TableSettingPanel extends JPanel implements Refreshable {
         }
     }
 
-    private void delete() {
+    void delete() {
         CafeTableDTO t = selected();
         if (t == null) {
             UIUtil.warn(this, "표에서 룸을 먼저 고르세요.");

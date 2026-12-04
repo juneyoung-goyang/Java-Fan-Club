@@ -36,17 +36,17 @@ import javax.swing.table.DefaultTableModel;
 
 /** [관리자] 메뉴 관리 (④ 박준영) */
 public class MenuPanel extends JPanel implements Refreshable {
-    private final DefaultTableModel model = UIUtil.tableModel("번호", "이름", "분류", "가격", "재고", "품절");
-    private final JTable table = UIUtil.table(model);
-    private final JTextField nameField = new JTextField(12);
-    private final JComboBox<String> categoryCombo = new JComboBox<>(new String[] {"음료", "간식", "식사"});
-    private final JTextField priceField = new JTextField(8);
-    private final JSpinner stockSpinner = new JSpinner(new SpinnerNumberModel(0, 0, 9999, 1));
-    private final JCheckBox soldOutCheck = new JCheckBox("품절 (주문 불가)");
-    private final MenuDAO dao = new MenuDAO();
-    private List<MenuDTO> list = new ArrayList<>();
-    private String category = "전체";
-    private boolean filling = false;
+    final DefaultTableModel model = UIUtil.tableModel("번호", "이름", "분류", "가격", "재고", "품절");
+    final JTable table = UIUtil.table(model);
+    final JTextField nameField = new JTextField(12);
+    final JComboBox<String> categoryCombo = new JComboBox<>(new String[] {"음료", "간식", "식사"});
+    final JTextField priceField = new JTextField(8);
+    final JSpinner stockSpinner = new JSpinner(new SpinnerNumberModel(0, 0, 9999, 1));
+    final JCheckBox soldOutCheck = new JCheckBox("품절 (주문 불가)");
+    final MenuDAO dao = new MenuDAO();
+    List<MenuDTO> list = new ArrayList<>();
+    String category = "전체";
+    boolean filling = false;
 
     public MenuPanel() {
         super(new BorderLayout(8, 8));
@@ -128,7 +128,7 @@ public class MenuPanel extends JPanel implements Refreshable {
         refresh();
     }
 
-    private void addRow(JPanel form, GridBagConstraints gc, int row, String label, Component field) {
+    void addRow(JPanel form, GridBagConstraints gc, int row, String label, Component field) {
         gc.gridy = row;
         gc.gridx = 0;
         gc.weightx = 0;
@@ -153,12 +153,12 @@ public class MenuPanel extends JPanel implements Refreshable {
         }
     }
 
-    private MenuDTO selected() {
+    MenuDTO selected() {
         int row = table.getSelectedRow();
         return row < 0 ? null : list.get(row);
     }
 
-    private void fillForm() {
+    void fillForm() {
         MenuDTO m = selected();
         if (m == null) return;
         filling = true;
@@ -170,7 +170,7 @@ public class MenuPanel extends JPanel implements Refreshable {
         filling = false;
     }
 
-    private void clearForm() {
+    void clearForm() {
         filling = true;
         table.clearSelection();
         nameField.setText("");
@@ -182,7 +182,7 @@ public class MenuPanel extends JPanel implements Refreshable {
     }
 
     /** 폼 값 검사 후 DTO로 */
-    private MenuDTO readForm(int menuId) throws SQLException {
+    MenuDTO readForm(int menuId) throws SQLException {
         String name = nameField.getText().trim();
         Integer price = UIUtil.toInt(priceField.getText());
         if (name.isEmpty()) {
@@ -201,7 +201,7 @@ public class MenuPanel extends JPanel implements Refreshable {
                 (Integer) stockSpinner.getValue(), soldOutCheck.isSelected());
     }
 
-    private void add() {
+    void add() {
         try {
             MenuDTO m = readForm(0);
             if (m == null) return;
@@ -213,7 +213,7 @@ public class MenuPanel extends JPanel implements Refreshable {
         }
     }
 
-    private void edit() {
+    void edit() {
         MenuDTO old = selected();
         if (old == null) {
             UIUtil.warn(this, "표에서 메뉴를 먼저 고르세요.");
@@ -230,7 +230,7 @@ public class MenuPanel extends JPanel implements Refreshable {
     }
 
     /** 품절 체크박스를 누르면 바로 저장한다 */
-    private void changeSoldOut(boolean soldOut) {
+    void changeSoldOut(boolean soldOut) {
         MenuDTO m = selected();
         if (m == null) return;
         if (!soldOut && m.getStock() == 0) {
@@ -250,7 +250,7 @@ public class MenuPanel extends JPanel implements Refreshable {
         }
     }
 
-    private void delete() {
+    void delete() {
         MenuDTO m = selected();
         if (m == null) {
             UIUtil.warn(this, "표에서 메뉴를 먼저 고르세요.");

@@ -10,10 +10,10 @@ import javax.swing.JPanel;
 
 /** 매출 막대그래프 (① 김재민) */
 public class BarChart extends JPanel {
-    private static final Color BAR = new Color(70, 110, 180);
-    private static final Color GRID = new Color(225, 230, 235);
-    private List<String> labels = new ArrayList<>();
-    private List<Integer> values = new ArrayList<>();
+    static final Color BAR = new Color(70, 110, 180);
+    static final Color GRID = new Color(225, 230, 235);
+    List<String> labels = new ArrayList<>();
+    List<Integer> values = new ArrayList<>();
 
     public BarChart() {
         setPreferredSize(new Dimension(400, 220));
@@ -27,7 +27,7 @@ public class BarChart extends JPanel {
     }
 
     @Override
-    protected void paintComponent(Graphics g) {
+    public void paintComponent(Graphics g) {
         super.paintComponent(g);
         int w = getWidth();
         int h = getHeight();
@@ -88,7 +88,7 @@ public class BarChart extends JPanel {
     }
 
     /** "2026-11-03" → "3일", "2026-11" → "11월" */
-    private static String shortLabel(String label) {
+    static String shortLabel(String label) {
         String[] parts = label.split("-");
         if (parts.length == 3) return Integer.parseInt(parts[2]) + "일";
         if (parts.length == 2) return Integer.parseInt(parts[1]) + "월";
@@ -96,13 +96,13 @@ public class BarChart extends JPanel {
     }
 
     /** y축 금액: 1만 원 이상은 "50만", "1,200만"처럼 */
-    private static String money(int v) {
+    static String money(int v) {
         if (v >= 10_000) return String.format("%,d만", v / 10_000);
         return String.format("%,d", v);
     }
 
     /** 대략 raw 크기의 보기 좋은 눈금 간격 */
-    private static int niceStep(double raw) {
+    static int niceStep(double raw) {
         if (raw <= 1) return 1;
         double pow = Math.pow(10, Math.floor(Math.log10(raw)));
         double n = raw / pow;

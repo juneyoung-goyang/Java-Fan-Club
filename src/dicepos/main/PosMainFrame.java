@@ -36,20 +36,20 @@ import javax.swing.Timer;
 
 /** POS 창 (④ 박준영) */
 public class PosMainFrame extends JFrame {
-    private final boolean adminWindow;
-    private final CardLayout cards = new CardLayout();
-    private final JPanel center = new JPanel(cards);
-    private final JPanel menu = new JPanel(new GridLayout(0, 1, 0, 6));
-    private final JLabel workerLabel = new JLabel();
-    private final JButton adminButton = new JButton("관리자 창 열기");
-    private final JButton cookingButton = new JButton("조리중 주문 0건");
-    private final List<JButton> menuButtons = new ArrayList<>();
-    private final Map<String, JPanel> screens = new HashMap<>();
-    private final Map<String, JButton> buttonsByName = new HashMap<>();
-    private final WorkLogDAO workLogDAO = new WorkLogDAO();
-    private JButton currentButton;
-    private String currentName;
-    private PosMainFrame adminFrame;
+    final boolean adminWindow;
+    final CardLayout cards = new CardLayout();
+    final JPanel center = new JPanel(cards);
+    final JPanel menu = new JPanel(new GridLayout(0, 1, 0, 6));
+    final JLabel workerLabel = new JLabel();
+    final JButton adminButton = new JButton("관리자 창 열기");
+    final JButton cookingButton = new JButton("조리중 주문 0건");
+    final List<JButton> menuButtons = new ArrayList<>();
+    final Map<String, JPanel> screens = new HashMap<>();
+    final Map<String, JButton> buttonsByName = new HashMap<>();
+    final WorkLogDAO workLogDAO = new WorkLogDAO();
+    JButton currentButton;
+    String currentName;
+    PosMainFrame adminFrame;
 
     /** adminWindow가 true면 관리자 창, false면 직원 창 */
     public PosMainFrame(boolean adminWindow) {
@@ -99,7 +99,7 @@ public class PosMainFrame extends JFrame {
     }
 
     /** 직원 창 맨 위: 로고 + 조리중 주문 + 근무 중인 직원, 출근·퇴근 */
-    private JPanel makeStaffTop() {
+    JPanel makeStaffTop() {
         workerLabel.setForeground(Color.WHITE);
         workerLabel.setFont(Theme.font(Font.BOLD, 17f));
         workerLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 10));
@@ -122,7 +122,7 @@ public class PosMainFrame extends JFrame {
     }
 
     /** 관리자 창 맨 위: 제목 줄 + 관리자 이름, [관리자 창 닫기] */
-    private JPanel makeAdminTop() {
+    JPanel makeAdminTop() {
         workerLabel.setForeground(Color.WHITE);
         workerLabel.setFont(Theme.font(Font.BOLD, 17f));
         workerLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 10));
@@ -140,7 +140,7 @@ public class PosMainFrame extends JFrame {
     }
 
     /** 왼쪽 메뉴 */
-    private JPanel makeSide() {
+    JPanel makeSide() {
         JLabel title = new JLabel(adminWindow ? "관리자 화면" : "직원 화면");
         title.setFont(Theme.font(Font.BOLD, 14f));
         title.setForeground(Theme.MUTED);
@@ -175,7 +175,7 @@ public class PosMainFrame extends JFrame {
     }
 
     /** 아무도 출근하지 않았을 때 직원 창 가운데에 보이는 화면 */
-    private JPanel makeClosedScreen() {
+    JPanel makeClosedScreen() {
         JLabel title = new JLabel("근무 중인 직원이 없습니다", SwingConstants.CENTER);
         title.setFont(Theme.font(Font.BOLD, 26f));
         JButton inButton = Theme.primary(Theme.big("출근", 22f));
@@ -212,7 +212,7 @@ public class PosMainFrame extends JFrame {
         this.adminFrame = adminFrame;
     }
 
-    private void open(String name) {
+    void open(String name) {
         if (!adminWindow && !Session.isLoggedIn()) return;
         currentName = name;
         refreshCurrent();
@@ -221,14 +221,14 @@ public class PosMainFrame extends JFrame {
     }
 
     /** 지금 보고 있는 화면만 DB에서 다시 읽는다 */
-    private void refreshCurrent() {
+    void refreshCurrent() {
         if (currentName == null) return;
         JPanel screen = screens.get(currentName);
         if (screen instanceof Refreshable) ((Refreshable) screen).refresh();
     }
 
     /** 이 창이 띄운 팝업(확인창, 결제창 등)이 열려 있으면 true */
-    private boolean hasOpenDialog() {
+    boolean hasOpenDialog() {
         for (Window w : getOwnedWindows()) {
             if (w.isShowing()) return true;
         }
@@ -236,7 +236,7 @@ public class PosMainFrame extends JFrame {
     }
 
     /** 지금 열린 화면의 버튼 표시 */
-    private void markCurrent(JButton button) {
+    void markCurrent(JButton button) {
         if (currentButton != null) {
             currentButton.putClientProperty("theme.kind", null);
             currentButton.repaint();
@@ -249,7 +249,7 @@ public class PosMainFrame extends JFrame {
     }
 
     /** [관리자 창 열기]: 관리자 확인을 통과하면 관리자 창을 띄운다 */
-    private void openAdmin() {
+    void openAdmin() {
         if (adminFrame == null) return;
         if (!adminFrame.isVisible()) {
             StaffDTO admin = CheckDialog.show(this, CheckDialog.ADMIN);
@@ -263,13 +263,13 @@ public class PosMainFrame extends JFrame {
     }
 
     /** 관리자 창을 닫는다 (직원 창은 그대로) */
-    private void closeAdmin() {
+    void closeAdmin() {
         Session.lockAdmin();
         setVisible(false);
     }
 
     /** 근무 중인 직원을 다시 읽어 위에 모두 보여 준다 */
-    private void showWorkers() {
+    void showWorkers() {
         List<Object[]> onDuty;
         try {
             onDuty = workLogDAO.findOnDuty();
@@ -299,7 +299,7 @@ public class PosMainFrame extends JFrame {
     }
 
     /** 출근을 기록하고 근무 중인 직원을 다시 보여 준다 */
-    private void clockIn() {
+    void clockIn() {
         boolean wasClosed = !Session.isLoggedIn();
         StaffDTO s = CheckDialog.show(this, CheckDialog.CLOCK_IN);
         if (s == null) return;
@@ -308,7 +308,7 @@ public class PosMainFrame extends JFrame {
     }
 
     /** 퇴근을 기록한다 */
-    private void clockOut() {
+    void clockOut() {
         StaffDTO s = CheckDialog.show(this, CheckDialog.CLOCK_OUT);
         if (s == null) return;
         showWorkers();
@@ -319,7 +319,7 @@ public class PosMainFrame extends JFrame {
     }
 
     /** 조리중인 주문 수 */
-    private void countCooking() {
+    void countCooking() {
         try {
             int n = new OrderDAO().countCooking();
             cookingButton.setText("조리중 주문 " + n + "건");
@@ -332,7 +332,7 @@ public class PosMainFrame extends JFrame {
     }
 
     /** [조리중 주문 n건]: 손님 주문받기 화면의 전체 주문 내역으로 간다 */
-    private void openAllOrders() {
+    void openAllOrders() {
         if (!Session.isLoggedIn()) return;
         for (Map.Entry<String, JPanel> e : screens.entrySet()) {
             if (e.getValue() instanceof OrderPanel) {
@@ -343,7 +343,7 @@ public class PosMainFrame extends JFrame {
         }
     }
 
-    private void setMenusEnabled(boolean enabled) {
+    void setMenusEnabled(boolean enabled) {
         for (JButton b : menuButtons) b.setEnabled(enabled);
         adminButton.setEnabled(enabled);
         cookingButton.setEnabled(enabled);

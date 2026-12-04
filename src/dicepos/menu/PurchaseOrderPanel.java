@@ -28,30 +28,30 @@ import javax.swing.table.DefaultTableModel;
 
 /** [관리자] 발주 관리 — 메뉴·보드게임 (④ 박준영) */
 public class PurchaseOrderPanel extends JPanel implements Refreshable {
-    private final JToggleButton menuToggle = new JToggleButton("메뉴", true);
-    private final JToggleButton gameToggle = new JToggleButton("보드게임");
-    private final JComboBox<ItemOption> itemCombo = new JComboBox<>();
-    private final JSpinner qtySpinner = new JSpinner(new SpinnerNumberModel(1, 1, 999, 1));
-    private final JTextField costField = new JTextField(7);
-    private final JTextField supplierField = new JTextField(10);
+    final JToggleButton menuToggle = new JToggleButton("메뉴", true);
+    final JToggleButton gameToggle = new JToggleButton("보드게임");
+    final JComboBox<ItemOption> itemCombo = new JComboBox<>();
+    final JSpinner qtySpinner = new JSpinner(new SpinnerNumberModel(1, 1, 999, 1));
+    final JTextField costField = new JTextField(7);
+    final JTextField supplierField = new JTextField(10);
 
-    private final DefaultTableModel cartModel = UIUtil.tableModel("구분", "품목", "수량", "매입 단가", "금액");
-    private final JTable cartTable = UIUtil.table(cartModel);
-    private final JLabel totalLabel = new JLabel("총 발주 금액 0원");
-    private final List<PurchaseDetailDTO> cart = new ArrayList<>();
-    private final List<String> cartNames = new ArrayList<>();
+    final DefaultTableModel cartModel = UIUtil.tableModel("구분", "품목", "수량", "매입 단가", "금액");
+    final JTable cartTable = UIUtil.table(cartModel);
+    final JLabel totalLabel = new JLabel("총 발주 금액 0원");
+    final List<PurchaseDetailDTO> cart = new ArrayList<>();
+    final List<String> cartNames = new ArrayList<>();
 
-    private final DefaultTableModel orderModel = UIUtil.tableModel("발주 번호", "발주 일시", "거래처", "총액", "상태", "입고 일시");
-    private final JTable orderTable = UIUtil.table(orderModel);
-    private final DefaultTableModel detailModel = UIUtil.tableModel("구분", "품목", "수량", "매입 단가", "금액");
-    private final JButton receiveButton = new JButton("입고 처리");
-    private final JButton cancelButton = new JButton("발주 취소");
-    private List<PurchaseOrderDTO> orders = new ArrayList<>();
+    final DefaultTableModel orderModel = UIUtil.tableModel("발주 번호", "발주 일시", "거래처", "총액", "상태", "입고 일시");
+    final JTable orderTable = UIUtil.table(orderModel);
+    final DefaultTableModel detailModel = UIUtil.tableModel("구분", "품목", "수량", "매입 단가", "금액");
+    final JButton receiveButton = new JButton("입고 처리");
+    final JButton cancelButton = new JButton("발주 취소");
+    List<PurchaseOrderDTO> orders = new ArrayList<>();
 
-    private final PurchaseOrderDAO dao = new PurchaseOrderDAO();
+    final PurchaseOrderDAO dao = new PurchaseOrderDAO();
 
     /** 품목 콤보박스 한 칸 */
-    private static class ItemOption {
+    static class ItemOption {
         final int id;
         final String name;
 
@@ -141,7 +141,7 @@ public class PurchaseOrderPanel extends JPanel implements Refreshable {
         refresh();
     }
 
-    private String itemType() {
+    String itemType() {
         return menuToggle.isSelected() ? "메뉴" : "보드게임";
     }
 
@@ -151,7 +151,7 @@ public class PurchaseOrderPanel extends JPanel implements Refreshable {
         loadOrders();
     }
 
-    private void loadItems() {
+    void loadItems() {
         itemCombo.removeAllItems();
         try {
             if (menuToggle.isSelected()) {
@@ -165,7 +165,7 @@ public class PurchaseOrderPanel extends JPanel implements Refreshable {
         loadLastCost();
     }
 
-    private void loadLastCost() {
+    void loadLastCost() {
         ItemOption item = (ItemOption) itemCombo.getSelectedItem();
         if (item == null) return;
         try {
@@ -177,7 +177,7 @@ public class PurchaseOrderPanel extends JPanel implements Refreshable {
     }
 
     /** [담기]: 같은 품목은 수량만 합친다 */
-    private void put() {
+    void put() {
         ItemOption item = (ItemOption) itemCombo.getSelectedItem();
         Integer cost = UIUtil.toInt(costField.getText());
         int qty = (Integer) qtySpinner.getValue();
@@ -204,7 +204,7 @@ public class PurchaseOrderPanel extends JPanel implements Refreshable {
         showCart();
     }
 
-    private void removeFromCart() {
+    void removeFromCart() {
         int row = cartTable.getSelectedRow();
         if (row < 0) return;
         cart.remove(row);
@@ -212,7 +212,7 @@ public class PurchaseOrderPanel extends JPanel implements Refreshable {
         showCart();
     }
 
-    private void showCart() {
+    void showCart() {
         cartModel.setRowCount(0);
         int total = 0;
         for (int i = 0; i < cart.size(); i++) {
@@ -224,7 +224,7 @@ public class PurchaseOrderPanel extends JPanel implements Refreshable {
     }
 
     /** [발주 요청]: 발주 직원은 관리자 확인을 통과한 관리자 */
-    private void order() {
+    void order() {
         if (cart.isEmpty()) {
             UIUtil.warn(this, "발주할 품목을 먼저 담으세요.");
             return;
@@ -243,7 +243,7 @@ public class PurchaseOrderPanel extends JPanel implements Refreshable {
         }
     }
 
-    private void loadOrders() {
+    void loadOrders() {
         try {
             orders = dao.findAll();
         } catch (SQLException e) {
@@ -260,12 +260,12 @@ public class PurchaseOrderPanel extends JPanel implements Refreshable {
         cancelButton.setEnabled(false);
     }
 
-    private PurchaseOrderDTO selectedOrder() {
+    PurchaseOrderDTO selectedOrder() {
         int row = orderTable.getSelectedRow();
         return row < 0 ? null : orders.get(row);
     }
 
-    private void showDetails() {
+    void showDetails() {
         PurchaseOrderDTO o = selectedOrder();
         detailModel.setRowCount(0);
         boolean requested = o != null && "요청".equals(o.getStatus());
@@ -281,7 +281,7 @@ public class PurchaseOrderPanel extends JPanel implements Refreshable {
         }
     }
 
-    private void receive() {
+    void receive() {
         PurchaseOrderDTO o = selectedOrder();
         if (o == null) return;
         if (!UIUtil.confirm(this, "발주 " + o.getPoId() + "번을 입고 처리할까요?\n메뉴 재고와 게임 보유 수량이 늘어납니다.")) return;
@@ -294,7 +294,7 @@ public class PurchaseOrderPanel extends JPanel implements Refreshable {
         }
     }
 
-    private void cancelOrder() {
+    void cancelOrder() {
         PurchaseOrderDTO o = selectedOrder();
         if (o == null) return;
         if (!UIUtil.confirm(this, "발주 " + o.getPoId() + "번을 취소할까요? 기록은 '취소'로 남습니다.")) return;

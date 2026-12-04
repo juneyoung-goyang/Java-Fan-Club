@@ -2,15 +2,15 @@ package dicepos.game;
 
 /** game (보드게임) 한 줄을 담는 그릇 */
 public class GameDTO {
-    private int gameId;
-    private String name;
-    private String genre;
-    private int minPlayer;
-    private int maxPlayer;
-    private int difficulty;
-    private int playMin;
-    private int stock;
-    private String location;
+    int gameId;
+    String name;
+    String genre;
+    int minPlayer;
+    int maxPlayer;
+    int difficulty;
+    int playMin;
+    int stock;
+    String location;
 
     public GameDTO(int gameId, String name, String genre, int minPlayer, int maxPlayer, int difficulty, int playMin, int stock, String location) {
         this.gameId = gameId;

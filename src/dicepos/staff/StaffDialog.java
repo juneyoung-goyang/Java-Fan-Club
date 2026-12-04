@@ -25,27 +25,27 @@ import javax.swing.SwingUtilities;
 public class StaffDialog extends JDialog {
     public static final int MIN_WAGE = 10320;
 
-    private final StaffDTO old;
-    private final JTextField nameField = new JTextField(12);
-    private final JTextField idField = new JTextField(12);
-    private final JTextField phone1 = new JTextField("010", 3);
-    private final JTextField phone2 = new JTextField(4);
-    private final JTextField phone3 = new JTextField(4);
-    private final JPasswordField pwField = new JPasswordField(12);
-    private final JPasswordField pwCheckField = new JPasswordField(12);
-    private final JRadioButton adminRadio = new JRadioButton("관리자");
-    private final JRadioButton staffRadio = new JRadioButton("직원", true);
-    private final JComboBox<String> typeCombo = new JComboBox<>(new String[] {"시간제", "정규직"});
-    private final JTextField wageField = new JTextField(12);
-    private final JTextField monthlyField = new JTextField(12);
-    private final JTextField hireField = new JTextField(LocalDate.now().toString(), 12);
-    private static final String[] DAYS = {"월", "화", "수", "목", "금", "토", "일"};
-    private final JCheckBox[] dayChecks = new JCheckBox[DAYS.length];
-    private final JTextField workTimeField = new JTextField(12);
-    private final JComboBox<String> statusCombo = new JComboBox<>(new String[] {"재직", "퇴사"});
-    private final JTextField addressField = new JTextField(20);
-    private final StaffDAO dao = new StaffDAO();
-    private boolean saved = false;
+    final StaffDTO old;
+    final JTextField nameField = new JTextField(12);
+    final JTextField idField = new JTextField(12);
+    final JTextField phone1 = new JTextField("010", 3);
+    final JTextField phone2 = new JTextField(4);
+    final JTextField phone3 = new JTextField(4);
+    final JPasswordField pwField = new JPasswordField(12);
+    final JPasswordField pwCheckField = new JPasswordField(12);
+    final JRadioButton adminRadio = new JRadioButton("관리자");
+    final JRadioButton staffRadio = new JRadioButton("직원", true);
+    final JComboBox<String> typeCombo = new JComboBox<>(new String[] {"시간제", "정규직"});
+    final JTextField wageField = new JTextField(12);
+    final JTextField monthlyField = new JTextField(12);
+    final JTextField hireField = new JTextField(LocalDate.now().toString(), 12);
+    static final String[] DAYS = {"월", "화", "수", "목", "금", "토", "일"};
+    final JCheckBox[] dayChecks = new JCheckBox[DAYS.length];
+    final JTextField workTimeField = new JTextField(12);
+    final JComboBox<String> statusCombo = new JComboBox<>(new String[] {"재직", "퇴사"});
+    final JTextField addressField = new JTextField(20);
+    final StaffDAO dao = new StaffDAO();
+    boolean saved = false;
 
     /** 팝업을 띄우고 저장했으면 true */
     public static boolean open(Component parent, StaffDTO old) {
@@ -54,7 +54,7 @@ public class StaffDialog extends JDialog {
         return dialog.saved;
     }
 
-    private StaffDialog(Component parent, StaffDTO old) {
+    StaffDialog(Component parent, StaffDTO old) {
         super(SwingUtilities.getWindowAncestor(parent), old == null ? "직원 추가" : "직원 정보 변경", ModalityType.APPLICATION_MODAL);
         this.old = old;
 
@@ -122,12 +122,12 @@ public class StaffDialog extends JDialog {
         setLocationRelativeTo(parent);
     }
 
-    private void addRow(JPanel form, String label, Component field) {
+    void addRow(JPanel form, String label, Component field) {
         form.add(new JLabel(label));
         form.add(field);
     }
 
-    private void fill(StaffDTO s) {
+    void fill(StaffDTO s) {
         nameField.setText(s.getName());
         idField.setText(s.getLoginId());
         phone1.setText(s.getPhone1());
@@ -146,7 +146,7 @@ public class StaffDialog extends JDialog {
         addressField.setText(s.getAddress() == null ? "" : s.getAddress());
     }
 
-    private void updateTypeFields() {
+    void updateTypeFields() {
         String type = (String) typeCombo.getSelectedItem();
         boolean hourly = "시간제".equals(type);
         wageField.setEnabled(hourly);
@@ -155,11 +155,11 @@ public class StaffDialog extends JDialog {
         else wageField.setText("");
     }
 
-    private boolean isDigits(String text, int minLength, int maxLength) {
+    boolean isDigits(String text, int minLength, int maxLength) {
         return text.matches("[0-9]{" + minLength + "," + maxLength + "}");
     }
 
-    private void save() {
+    void save() {
         String name = nameField.getText().trim();
         String loginId = idField.getText().trim();
         String p1 = phone1.getText().trim();
@@ -249,7 +249,7 @@ public class StaffDialog extends JDialog {
         }
     }
 
-    private String emptyToNull(String text) {
+    String emptyToNull(String text) {
         return text.trim().isEmpty() ? null : text.trim();
     }
 }

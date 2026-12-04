@@ -87,7 +87,7 @@ public class TableUsageDAO {
         }
     }
 
-    private TableUsageDTO toDTO(ResultSet rs) throws SQLException {
+    TableUsageDTO toDTO(ResultSet rs) throws SQLException {
         return new TableUsageDTO(rs.getInt("usage_id"), rs.getInt("table_no"), rs.getObject("member_id", Integer.class),
                 rs.getInt("people"), rs.getObject("start_time", LocalDateTime.class),
                 rs.getObject("end_time", LocalDateTime.class), rs.getString("status"));

@@ -4,15 +4,15 @@ import java.time.LocalDate;
 
 /** member (회원) 한 줄을 담는 그릇 */
 public class MemberDTO {
-    private int memberId;
-    private String name;
-    private String phone1;
-    private String phone2;
-    private String phone3;
-    private String gender;
-    private String grade;
-    private int point;
-    private LocalDate joinDate;
+    int memberId;
+    String name;
+    String phone1;
+    String phone2;
+    String phone3;
+    String gender;
+    String grade;
+    int point;
+    LocalDate joinDate;
 
     public MemberDTO(int memberId, String name, String phone1, String phone2, String phone3, String gender, String grade, int point, LocalDate joinDate) {
         this.memberId = memberId;

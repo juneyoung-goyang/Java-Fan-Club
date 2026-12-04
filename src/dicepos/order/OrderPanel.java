@@ -42,37 +42,37 @@ import javax.swing.table.DefaultTableModel;
 
 /** [직원] 손님 주문받기 (⑥ 김하진) */
 public class OrderPanel extends JPanel implements Refreshable {
-    private final JComboBox<UsageItem> usageCombo = new JComboBox<>();
-    private final DefaultTableModel historyModel = UIUtil.tableModel("주문번호", "메뉴", "수량", "단가", "금액", "경로", "상태", "시각");
-    private final JTable historyTable = UIUtil.table(historyModel);
-    private final JLabel historyTotal = new JLabel("합계 0원");
-    private final JPanel menuButtons = new JPanel(new GridLayout(0, 3, 10, 10));
-    private static final int CELL_HEIGHT = 96, GAP = 10;
-    private int pageSize = 9;
-    private final JButton prevButton = new JButton("< 이전");
-    private final JButton nextButton = new JButton("다음 >");
-    private final JLabel pageLabel = new JLabel(" ", SwingConstants.CENTER);
-    private int page = 0;
-    private final DefaultListModel<CartItem> pendingModel = new DefaultListModel<>();
-    private final DefaultTableModel pendingTableModel = UIUtil.tableModel("번호", "메뉴명", "단가", "수량", "금액");
-    private final JTable pendingTable = UIUtil.table(pendingTableModel);
-    private final JLabel pendingQty = new JLabel("0");
-    private final JLabel pendingTotal = new JLabel("0");
+    final JComboBox<UsageItem> usageCombo = new JComboBox<>();
+    final DefaultTableModel historyModel = UIUtil.tableModel("주문번호", "메뉴", "수량", "단가", "금액", "경로", "상태", "시각");
+    final JTable historyTable = UIUtil.table(historyModel);
+    final JLabel historyTotal = new JLabel("합계 0원");
+    final JPanel menuButtons = new JPanel(new GridLayout(0, 3, 10, 10));
+    static final int CELL_HEIGHT = 96, GAP = 10;
+    int pageSize = 9;
+    final JButton prevButton = new JButton("< 이전");
+    final JButton nextButton = new JButton("다음 >");
+    final JLabel pageLabel = new JLabel(" ", SwingConstants.CENTER);
+    int page = 0;
+    final DefaultListModel<CartItem> pendingModel = new DefaultListModel<>();
+    final DefaultTableModel pendingTableModel = UIUtil.tableModel("번호", "메뉴명", "단가", "수량", "금액");
+    final JTable pendingTable = UIUtil.table(pendingTableModel);
+    final JLabel pendingQty = new JLabel("0");
+    final JLabel pendingTotal = new JLabel("0");
     // 전체 주문 내역 화면 (오늘 모든 룸의 주문, 조리중이 위로)
-    private final CardLayout views = new CardLayout();
-    private final JPanel viewHolder = new JPanel(views);
-    private final DefaultTableModel allModel = UIUtil.tableModel("주문번호", "룸", "메뉴", "금액", "경로", "상태", "주문 시각");
-    private final JTable allTable = UIUtil.table(allModel);
-    private List<Object[]> allRows = new ArrayList<>();
-    private boolean showingAll = false;
-    private final OrderDAO dao = new OrderDAO();
-    private List<Object[]> historyRows = new ArrayList<>();
-    private String category = "음료";
-    private boolean loading = false;
+    final CardLayout views = new CardLayout();
+    final JPanel viewHolder = new JPanel(views);
+    final DefaultTableModel allModel = UIUtil.tableModel("주문번호", "룸", "메뉴", "금액", "경로", "상태", "주문 시각");
+    final JTable allTable = UIUtil.table(allModel);
+    List<Object[]> allRows = new ArrayList<>();
+    boolean showingAll = false;
+    final OrderDAO dao = new OrderDAO();
+    List<Object[]> historyRows = new ArrayList<>();
+    String category = "음료";
+    boolean loading = false;
 
     /** 모든 메뉴 버튼이 같이 쓰는 리스너 하나 */
-    private final Map<JButton, MenuDTO> buttonMenu = new HashMap<>();
-    private final ActionListener menuListener = new ActionListener() {
+    final Map<JButton, MenuDTO> buttonMenu = new HashMap<>();
+    final ActionListener menuListener = new ActionListener() {
         @Override
         public void actionPerformed(ActionEvent e) {
             addPending(buttonMenu.get((JButton) e.getSource()));
@@ -80,7 +80,7 @@ public class OrderPanel extends JPanel implements Refreshable {
     };
 
     /** 콤보박스 한 칸: 이용 건 번호 + "Room 19 (2명)" */
-    private static class UsageItem {
+    static class UsageItem {
         final int usageId;
         final String text;
 
@@ -278,11 +278,11 @@ public class OrderPanel extends JPanel implements Refreshable {
         refresh();
     }
 
-    private static final Color DARK = new Color(0xD9D9D9);
-    private static final Color GOLD = Color.BLACK;
+    static final Color DARK = new Color(0xD9D9D9);
+    static final Color GOLD = Color.BLACK;
 
     /** 진한 바탕 + 금색 글씨 제목줄 (POS 레퍼런스) */
-    private static class DarkHeader extends DefaultTableCellRenderer {
+    static class DarkHeader extends DefaultTableCellRenderer {
         DarkHeader() {
             setHorizontalAlignment(SwingConstants.CENTER);
         }
@@ -300,7 +300,7 @@ public class OrderPanel extends JPanel implements Refreshable {
     }
 
     /** 숫자 칸(번호 제외)은 오른쪽 정렬 */
-    private static class NumberRightRenderer extends DefaultTableCellRenderer {
+    static class NumberRightRenderer extends DefaultTableCellRenderer {
         @Override
         public Component getTableCellRendererComponent(JTable t, Object value, boolean selected, boolean focus, int row, int col) {
             super.getTableCellRendererComponent(t, value, selected, focus, row, col);
@@ -310,7 +310,7 @@ public class OrderPanel extends JPanel implements Refreshable {
     }
 
     /** 전체 주문 내역 화면: 왼쪽 위 빨간 [호출], 오른쪽 위 [돌아가기] */
-    private JPanel makeAllView() {
+    JPanel makeAllView() {
         JButton callButton = Theme.danger(Theme.big("호출 (조리완료)", 19f));
         callButton.setPreferredSize(new Dimension(220, 56));
         JButton backButton = Theme.big("돌아가기", 19f);
@@ -363,7 +363,7 @@ public class OrderPanel extends JPanel implements Refreshable {
         views.show(viewHolder, "전체");
     }
 
-    private void loadAllOrders() {
+    void loadAllOrders() {
         int selected = allTable.getSelectedRow();
         Object keep = selected >= 0 && selected < allRows.size() ? allRows.get(selected)[0] : null;
         try {
@@ -383,7 +383,7 @@ public class OrderPanel extends JPanel implements Refreshable {
     }
 
     /** [호출]: 고른 주문을 조리완료로 바꾼다 */
-    private void callSelected() {
+    void callSelected() {
         int row = allTable.getSelectedRow();
         if (row < 0) {
             UIUtil.warn(this, "호출할 주문을 표에서 고르세요.");
@@ -403,7 +403,7 @@ public class OrderPanel extends JPanel implements Refreshable {
         loadAllOrders();
     }
 
-    private JLabel cardTitle(String text) {
+    JLabel cardTitle(String text) {
         JLabel l = new JLabel(text);
         l.setFont(Theme.font(Font.BOLD, 17f));
         l.setForeground(Theme.BRAND_DARK);
@@ -416,7 +416,7 @@ public class OrderPanel extends JPanel implements Refreshable {
     }
 
     /** 같은 주문 번호의 줄은 같은 바탕색으로 묶는다 */
-    private class OrderGroupRenderer extends DefaultTableCellRenderer {
+    class OrderGroupRenderer extends DefaultTableCellRenderer {
         @Override
         public Component getTableCellRendererComponent(JTable t, Object value, boolean selected, boolean focus, int row, int col) {
             Component c = super.getTableCellRendererComponent(t, value, selected, focus, row, col);
@@ -454,7 +454,7 @@ public class OrderPanel extends JPanel implements Refreshable {
     }
 
     /** 분류별 메뉴 버튼을 새로 만든다 */
-    private void loadMenuButtons() {
+    void loadMenuButtons() {
         menuButtons.removeAll();
         buttonMenu.clear();
         try {
@@ -483,12 +483,12 @@ public class OrderPanel extends JPanel implements Refreshable {
     }
 
     /** [ ]: 메뉴 페이지를 바꾼다 */
-    private void showPage(int newPage) {
+    void showPage(int newPage) {
         page = newPage;
         loadMenuButtons();
     }
 
-    private void addPending(MenuDTO m) {
+    void addPending(MenuDTO m) {
         for (int i = 0; i < pendingModel.size(); i++) {
             CartItem item = pendingModel.get(i);
             if (item.getMenuId() == m.getMenuId()) {
@@ -503,7 +503,7 @@ public class OrderPanel extends JPanel implements Refreshable {
     }
 
     /** 주문할 메뉴 표와 합계줄을 다시 그린다 */
-    private void showPendingTotal() {
+    void showPendingTotal() {
         int selected = pendingTable.getSelectedRow();
         pendingTableModel.setRowCount(0);
         int total = 0, qty = 0;
@@ -519,13 +519,13 @@ public class OrderPanel extends JPanel implements Refreshable {
         if (selected >= 0 && selected < pendingTableModel.getRowCount()) pendingTable.setRowSelectionInterval(selected, selected);
     }
 
-    private UsageItem currentUsage() {
+    UsageItem currentUsage() {
         UsageItem u = (UsageItem) usageCombo.getSelectedItem();
         if (u == null) UIUtil.warn(this, "이용 중인 테이블이 없습니다. 테이블 현황에서 먼저 입장을 등록하세요.");
         return u;
     }
 
-    private void loadHistory() {
+    void loadHistory() {
         historyModel.setRowCount(0);
         UsageItem u = (UsageItem) usageCombo.getSelectedItem();
         if (u == null) {
@@ -549,7 +549,7 @@ public class OrderPanel extends JPanel implements Refreshable {
     }
 
     /** [주문]: 주문 대기 목록을 한 주문으로 저장한다 */
-    private void order() {
+    void order() {
         UsageItem u = currentUsage();
         if (u == null) return;
         if (pendingModel.isEmpty()) {
@@ -570,7 +570,7 @@ public class OrderPanel extends JPanel implements Refreshable {
         }
     }
 
-    private Object[] selectedHistory() {
+    Object[] selectedHistory() {
         int row = historyTable.getSelectedRow();
         if (row < 0) {
             UIUtil.warn(this, "주문 내역에서 메뉴를 먼저 고르세요.");
@@ -579,7 +579,7 @@ public class OrderPanel extends JPanel implements Refreshable {
         return historyRows.get(row);
     }
 
-    private void changeBy(int diff) {
+    void changeBy(int diff) {
         Object[] r = selectedHistory();
         if (r == null) return;
         int newQty = (Integer) r[2] + diff;
@@ -590,7 +590,7 @@ public class OrderPanel extends JPanel implements Refreshable {
         changeQty((Integer) r[0], newQty);
     }
 
-    private void changeByPad() {
+    void changeByPad() {
         Object[] r = selectedHistory();
         if (r == null) return;
         Integer newQty = NumberPadDialog.ask(this, r[1] + " 수량", (Integer) r[2]);
@@ -602,7 +602,7 @@ public class OrderPanel extends JPanel implements Refreshable {
         changeQty((Integer) r[0], newQty);
     }
 
-    private void changeQty(int detailId, int newQty) {
+    void changeQty(int detailId, int newQty) {
         int row = historyTable.getSelectedRow();
         try {
             dao.changeQty(detailId, newQty);
@@ -614,7 +614,7 @@ public class OrderPanel extends JPanel implements Refreshable {
         if (row >= 0 && row < historyModel.getRowCount()) historyTable.setRowSelectionInterval(row, row);
     }
 
-    private void cancelOne() {
+    void cancelOne() {
         Object[] r = selectedHistory();
         if (r == null) return;
         if (!UIUtil.confirm(this, r[1] + " " + r[2] + "개 주문을 취소할까요?")) return;
@@ -627,7 +627,7 @@ public class OrderPanel extends JPanel implements Refreshable {
         loadMenuButtons();
     }
 
-    private void cancelAll() {
+    void cancelAll() {
         UsageItem u = currentUsage();
         if (u == null || historyRows.isEmpty()) return;
         if (!UIUtil.confirm(this, u.text + "의 주문을 모두 취소할까요?")) return;

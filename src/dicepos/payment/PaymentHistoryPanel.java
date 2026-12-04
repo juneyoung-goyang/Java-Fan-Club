@@ -26,15 +26,15 @@ import javax.swing.table.DefaultTableModel;
 
 /** [직원] 결제 내역 조회 (② 송하안) */
 public class PaymentHistoryPanel extends JPanel implements Refreshable {
-    private final JTextField fromField = new JTextField(LocalDate.now().toString(), 9);
-    private final JTextField toField = new JTextField(LocalDate.now().toString(), 9);
-    private final JComboBox<String> methodCombo = new JComboBox<>(new String[] {"전체", "카드", "현금", "포인트"});
-    private final DefaultTableModel model = UIUtil.tableModel(
+    final JTextField fromField = new JTextField(LocalDate.now().toString(), 9);
+    final JTextField toField = new JTextField(LocalDate.now().toString(), 9);
+    final JComboBox<String> methodCombo = new JComboBox<>(new String[] {"전체", "카드", "현금", "포인트"});
+    final DefaultTableModel model = UIUtil.tableModel(
             "결제 번호", "일시", "테이블", "회원", "총액", "카드", "현금", "포인트");
-    private final JTable table = UIUtil.table(model);
-    private final JTextArea receipt = new JTextArea();
-    private final PaymentDAO dao = new PaymentDAO();
-    private List<Object[]> rows = new ArrayList<>();
+    final JTable table = UIUtil.table(model);
+    final JTextArea receipt = new JTextArea();
+    final PaymentDAO dao = new PaymentDAO();
+    List<Object[]> rows = new ArrayList<>();
 
     public PaymentHistoryPanel() {
         super(new BorderLayout(0, 8));
@@ -91,7 +91,7 @@ public class PaymentHistoryPanel extends JPanel implements Refreshable {
     }
 
     /** 고른 결제의 상세를 영수증처럼 보여 준다 */
-    private void showReceipt() {
+    void showReceipt() {
         int row = table.getSelectedRow();
         if (row < 0) return;
         Object[] r = rows.get(row);

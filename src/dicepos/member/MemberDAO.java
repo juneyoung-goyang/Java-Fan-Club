@@ -137,7 +137,7 @@ public class MemberDAO {
         }
     }
 
-    private MemberDTO toDTO(ResultSet rs) throws SQLException {
+    MemberDTO toDTO(ResultSet rs) throws SQLException {
         return new MemberDTO(rs.getInt("member_id"), rs.getString("name"), rs.getString("phone1"), rs.getString("phone2"),
                 rs.getString("phone3"), rs.getString("gender"), rs.getString("grade"), rs.getInt("point"),
                 rs.getObject("join_date", LocalDate.class));

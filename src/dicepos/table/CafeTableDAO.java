@@ -97,7 +97,7 @@ public class CafeTableDAO {
         }
     }
 
-    private CafeTableDTO toDTO(ResultSet rs) throws SQLException {
+    CafeTableDTO toDTO(ResultSet rs) throws SQLException {
         return new CafeTableDTO(rs.getInt("table_no"), rs.getString("table_name"), rs.getInt("capacity"),
                 rs.getBoolean("is_active"));
     }

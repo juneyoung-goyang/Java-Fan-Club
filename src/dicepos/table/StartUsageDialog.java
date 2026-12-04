@@ -25,17 +25,17 @@ import javax.swing.SwingUtilities;
 
 /** 이용 시작 팝업: 인원과 회원을 입력해 입장을 등록한다 (⑤ 서윤채) */
 public class StartUsageDialog extends JDialog {
-    private final CafeTableDTO table;
-    private int people;
-    private final JLabel peopleLabel = new JLabel("", SwingConstants.CENTER);
-    private final JButton minusButton = Theme.big("-", 24f);
-    private final JButton plusButton = Theme.big("+", 24f);
-    private final JTextField searchField = new JTextField(10);
-    private final DefaultComboBoxModel<Object> memberModel = new DefaultComboBoxModel<>();
-    private final JComboBox<Object> memberCombo = new JComboBox<>(memberModel);
-    private final MemberDAO memberDAO = new MemberDAO();
-    private final TableUsageDAO usageDAO = new TableUsageDAO();
-    private boolean started = false;
+    final CafeTableDTO table;
+    int people;
+    final JLabel peopleLabel = new JLabel("", SwingConstants.CENTER);
+    final JButton minusButton = Theme.big("-", 24f);
+    final JButton plusButton = Theme.big("+", 24f);
+    final JTextField searchField = new JTextField(10);
+    final DefaultComboBoxModel<Object> memberModel = new DefaultComboBoxModel<>();
+    final JComboBox<Object> memberCombo = new JComboBox<>(memberModel);
+    final MemberDAO memberDAO = new MemberDAO();
+    final TableUsageDAO usageDAO = new TableUsageDAO();
+    boolean started = false;
 
     /** 입장을 등록했으면 true */
     public static boolean open(Component parent, CafeTableDTO table) {
@@ -44,7 +44,7 @@ public class StartUsageDialog extends JDialog {
         return d.started;
     }
 
-    private StartUsageDialog(Component parent, CafeTableDTO table) {
+    StartUsageDialog(Component parent, CafeTableDTO table) {
         super(SwingUtilities.getWindowAncestor(parent), "이용 시작 — " + table.getTableName(), ModalityType.APPLICATION_MODAL);
         this.table = table;
         memberModel.addElement("비회원");
@@ -97,14 +97,14 @@ public class StartUsageDialog extends JDialog {
     }
 
     /** 인원을 1명 ~ 정원 사이로 바꾸고, 끝에 닿으면 그쪽 버튼을 끈다 */
-    private void setPeople(int n) {
+    void setPeople(int n) {
         people = Math.max(1, Math.min(table.getCapacity(), n));
         peopleLabel.setText(people + "명");
         minusButton.setEnabled(people > 1);
         plusButton.setEnabled(people < table.getCapacity());
     }
 
-    private void searchMember() {
+    void searchMember() {
         String keyword = searchField.getText().trim();
         if (keyword.isEmpty()) return;
         memberModel.removeAllElements();
@@ -121,7 +121,7 @@ public class StartUsageDialog extends JDialog {
         }
     }
 
-    private void start() {
+    void start() {
         if (people > table.getCapacity()) {
             UIUtil.warn(this, "인원(" + people + "명)이 정원(" + table.getCapacity() + "명)보다 많습니다.");
             return;
@@ -147,7 +147,7 @@ public class StartUsageDialog extends JDialog {
     }
 
     /** 콤보박스에 "김민수 (010-****-5678)"로 보이게 감싼다 */
-    private static class MemberItem {
+    static class MemberItem {
         final MemberDTO member;
 
         MemberItem(MemberDTO member) {

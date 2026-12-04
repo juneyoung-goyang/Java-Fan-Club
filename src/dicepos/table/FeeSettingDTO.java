@@ -4,12 +4,12 @@ import java.time.LocalDate;
 
 /** fee_setting (이용 요금 설정) 한 줄을 담는 그릇 */
 public class FeeSettingDTO {
-    private int feeId;
-    private int baseMinutes;
-    private int basePrice;
-    private int extraUnit;
-    private int extraPrice;
-    private LocalDate applyDate;
+    int feeId;
+    int baseMinutes;
+    int basePrice;
+    int extraUnit;
+    int extraPrice;
+    LocalDate applyDate;
 
     public FeeSettingDTO(int feeId, int baseMinutes, int basePrice, int extraUnit, int extraPrice, LocalDate applyDate) {
         this.feeId = feeId;

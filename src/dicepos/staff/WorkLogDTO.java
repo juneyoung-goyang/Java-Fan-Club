@@ -5,13 +5,13 @@ import java.time.LocalDateTime;
 
 /** work_log (근무 기록) 한 줄을 담는 그릇 */
 public class WorkLogDTO {
-    private int logId;
-    private int staffId;
-    private LocalDate workDate;
-    private LocalDateTime clockIn;
-    private LocalDateTime clockOut;
-    private Integer workMinutes;
-    private String note;
+    int logId;
+    int staffId;
+    LocalDate workDate;
+    LocalDateTime clockIn;
+    LocalDateTime clockOut;
+    Integer workMinutes;
+    String note;
 
     public WorkLogDTO(int logId, int staffId, LocalDate workDate, LocalDateTime clockIn, LocalDateTime clockOut, Integer workMinutes, String note) {
         this.logId = logId;

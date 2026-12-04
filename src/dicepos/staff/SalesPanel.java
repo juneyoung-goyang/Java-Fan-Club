@@ -23,21 +23,21 @@ import javax.swing.table.DefaultTableModel;
 
 /** [관리자] 매출 관리 (① 김재민) */
 public class SalesPanel extends JPanel implements Refreshable {
-    private final JRadioButton dailyRadio = new JRadioButton("일별", true);
-    private final JRadioButton monthlyRadio = new JRadioButton("월별");
-    private final JTextField fromField = new JTextField(LocalDate.now().withDayOfMonth(1).toString(), 9);
-    private final JTextField toField = new JTextField(LocalDate.now().toString(), 9);
+    final JRadioButton dailyRadio = new JRadioButton("일별", true);
+    final JRadioButton monthlyRadio = new JRadioButton("월별");
+    final JTextField fromField = new JTextField(LocalDate.now().withDayOfMonth(1).toString(), 9);
+    final JTextField toField = new JTextField(LocalDate.now().toString(), 9);
 
-    private final JLabel countLabel = new JLabel("0건");
-    private final JLabel totalLabel = new JLabel("0원");
-    private final JLabel avgLabel = new JLabel("0원");
-    private final JLabel methodLabel = new JLabel("-");
-    private final JLabel ratioLabel = new JLabel("이용료 / 메뉴 비율: -");
+    final JLabel countLabel = new JLabel("0건");
+    final JLabel totalLabel = new JLabel("0원");
+    final JLabel avgLabel = new JLabel("0원");
+    final JLabel methodLabel = new JLabel("-");
+    final JLabel ratioLabel = new JLabel("이용료 / 메뉴 비율: -");
 
-    private final DefaultTableModel periodModel = UIUtil.tableModel("기간", "결제 건수", "매출", "카드", "현금", "포인트");
-    private final DefaultTableModel rankModel = UIUtil.tableModel("순위", "메뉴", "판매 수량", "판매 금액");
-    private final BarChart chart = new BarChart();
-    private final SalesDAO dao = new SalesDAO();
+    final DefaultTableModel periodModel = UIUtil.tableModel("기간", "결제 건수", "매출", "카드", "현금", "포인트");
+    final DefaultTableModel rankModel = UIUtil.tableModel("순위", "메뉴", "판매 수량", "판매 금액");
+    final BarChart chart = new BarChart();
+    final SalesDAO dao = new SalesDAO();
 
     public SalesPanel() {
         super(new BorderLayout(0, 8));
@@ -102,7 +102,7 @@ public class SalesPanel extends JPanel implements Refreshable {
         refresh();
     }
 
-    private JPanel card(String title, JLabel value) {
+    JPanel card(String title, JLabel value) {
         JPanel p = new JPanel(new BorderLayout());
         p.setBorder(BorderFactory.createTitledBorder(title));
         value.setFont(value.getFont().deriveFont(16f));
@@ -131,7 +131,7 @@ public class SalesPanel extends JPanel implements Refreshable {
         }
     }
 
-    private void showPeriod(List<Object[]> rows) {
+    void showPeriod(List<Object[]> rows) {
         periodModel.setRowCount(0);
         int count = 0, total = 0, card = 0, cash = 0, point = 0;
         List<String> labels = new ArrayList<>();
@@ -154,7 +154,7 @@ public class SalesPanel extends JPanel implements Refreshable {
         chart.setData(labels, values);
     }
 
-    private void showRatio(List<Object[]> rows) {
+    void showRatio(List<Object[]> rows) {
         int fee = 0, menu = 0;
         for (Object[] r : rows) {
             if ("이용료".equals(r[0])) fee = (Integer) r[1];
@@ -171,7 +171,7 @@ public class SalesPanel extends JPanel implements Refreshable {
         }
     }
 
-    private void showRanking(List<Object[]> rows) {
+    void showRanking(List<Object[]> rows) {
         rankModel.setRowCount(0);
         int rank = 1;
         for (Object[] r : rows) {

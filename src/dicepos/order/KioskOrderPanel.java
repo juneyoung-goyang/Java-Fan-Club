@@ -30,21 +30,21 @@ import javax.swing.SwingConstants;
 
 /** [키오스크] 음식·음료 주문 (⑥ 김하진) */
 public class KioskOrderPanel extends JPanel implements KioskScreen {
-    private final KioskFrame kiosk;
-    private final JPanel cardGrid = new JPanel(new GridLayout(0, 3, 14, 14));
-    private static final int CELL_HEIGHT = 128, GAP = 14;
-    private int pageSize = 9;
-    private final JButton prevButton = new JButton("< 이전");
-    private final JButton nextButton = new JButton("다음 >");
-    private final JLabel pageLabel = new JLabel(" ", SwingConstants.CENTER);
-    private int page = 0;
-    private final List<CartItem> cart = new ArrayList<>();
-    private final JPanel cartRows = new JPanel(new GridLayout(0, 1, 0, 0));
-    private final JLabel totalLabel = new JLabel("합계 0원");
-    private final JButton orderButton = Theme.primary(Theme.big("주문하기", 24f));
-    private final JButton clearButton = Theme.danger(Theme.big("전체 삭제", 17f));
-    private TableUsageDTO usage;
-    private String category = "음료";
+    final KioskFrame kiosk;
+    final JPanel cardGrid = new JPanel(new GridLayout(0, 3, 14, 14));
+    static final int CELL_HEIGHT = 128, GAP = 14;
+    int pageSize = 9;
+    final JButton prevButton = new JButton("< 이전");
+    final JButton nextButton = new JButton("다음 >");
+    final JLabel pageLabel = new JLabel(" ", SwingConstants.CENTER);
+    int page = 0;
+    final List<CartItem> cart = new ArrayList<>();
+    final JPanel cartRows = new JPanel(new GridLayout(0, 1, 0, 0));
+    final JLabel totalLabel = new JLabel("합계 0원");
+    final JButton orderButton = Theme.primary(Theme.big("주문하기", 24f));
+    final JButton clearButton = Theme.danger(Theme.big("전체 삭제", 17f));
+    TableUsageDTO usage;
+    String category = "음료";
 
     public KioskOrderPanel(KioskFrame kiosk) {
         super(new BorderLayout(16, 14));
@@ -144,14 +144,14 @@ public class KioskOrderPanel extends JPanel implements KioskScreen {
         orderButton.addActionListener(e -> order());
     }
 
-    private JLabel headerCell(String text, int align) {
+    JLabel headerCell(String text, int align) {
         JLabel l = new JLabel(text, align);
         l.setFont(Theme.font(Font.BOLD, 15f));
         return l;
     }
 
     /** 장바구니 한 줄: 메뉴 | 수량 | 금액 | 버튼 (칸 너비를 맞춘다) */
-    private JPanel cartRow(JLabel name, JLabel qty, JLabel amount, java.awt.Component buttons) {
+    JPanel cartRow(JLabel name, JLabel qty, JLabel amount, java.awt.Component buttons) {
         JPanel row = new JPanel(new BorderLayout(6, 0));
         name.setPreferredSize(new Dimension(100, 30));
         qty.setPreferredSize(new Dimension(40, 30));
@@ -184,7 +184,7 @@ public class KioskOrderPanel extends JPanel implements KioskScreen {
         showCart();
     }
 
-    private void loadCards() {
+    void loadCards() {
         cardGrid.removeAll();
         try {
             List<MenuDTO> menus = new MenuDAO().findByCategory(category);
@@ -213,13 +213,13 @@ public class KioskOrderPanel extends JPanel implements KioskScreen {
     }
 
     /** [ ]: 메뉴 페이지를 바꾼다 */
-    private void showPage(int newPage) {
+    void showPage(int newPage) {
         page = newPage;
         loadCards();
     }
 
     /** 같은 메뉴는 수량만 늘린다 */
-    private void addToCart(MenuDTO m) {
+    void addToCart(MenuDTO m) {
         for (CartItem item : cart) {
             if (item.getMenuId() == m.getMenuId()) {
                 if (item.getQty() >= m.getStock()) {
@@ -236,7 +236,7 @@ public class KioskOrderPanel extends JPanel implements KioskScreen {
     }
 
     /** 줄의 [-]·[+]: 0개가 되면 장바구니에서 뺀다 */
-    private void change(CartItem item, int diff) {
+    void change(CartItem item, int diff) {
         int newQty = item.getQty() + diff;
         if (newQty <= 0) cart.remove(item);
         else item.setQty(newQty);
@@ -244,7 +244,7 @@ public class KioskOrderPanel extends JPanel implements KioskScreen {
     }
 
     /** 장바구니 표를 다시 그린다 */
-    private void showCart() {
+    void showCart() {
         cartRows.removeAll();
         int total = 0;
         for (int i = 0; i < cart.size(); i++) {
@@ -290,7 +290,7 @@ public class KioskOrderPanel extends JPanel implements KioskScreen {
         clearButton.setEnabled(!cart.isEmpty());
     }
 
-    private JButton smallButton(String text) {
+    JButton smallButton(String text) {
         JButton b = new JButton(text);
         b.setFont(Theme.font(Font.BOLD, 20f));
         Theme.compact(b, 4, 2);
@@ -299,7 +299,7 @@ public class KioskOrderPanel extends JPanel implements KioskScreen {
     }
 
     /** 확인 팝업 → 장바구니 전체를 한 주문으로 저장 */
-    private void order() {
+    void order() {
         StringBuilder sb = new StringBuilder("아래와 같이 주문할까요?\n\n");
         int total = 0;
         for (CartItem item : cart) {

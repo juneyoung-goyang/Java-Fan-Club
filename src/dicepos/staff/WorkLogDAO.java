@@ -111,7 +111,7 @@ public class WorkLogDAO {
         }
     }
 
-    private WorkLogDTO toDTO(ResultSet rs) throws SQLException {
+    WorkLogDTO toDTO(ResultSet rs) throws SQLException {
         return new WorkLogDTO(rs.getInt("log_id"), rs.getInt("staff_id"), rs.getObject("work_date", LocalDate.class),
                 rs.getObject("clock_in", LocalDateTime.class), rs.getObject("clock_out", LocalDateTime.class),
                 rs.getObject("work_minutes", Integer.class), rs.getString("note"));

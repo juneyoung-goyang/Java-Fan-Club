@@ -129,7 +129,7 @@ public class MenuDAO {
         }
     }
 
-    private MenuDTO toDTO(ResultSet rs) throws SQLException {
+    MenuDTO toDTO(ResultSet rs) throws SQLException {
         return new MenuDTO(rs.getInt("menu_id"), rs.getString("name"), rs.getString("category"),
                 rs.getInt("price"), rs.getInt("stock"), rs.getBoolean("sold_out"));
     }

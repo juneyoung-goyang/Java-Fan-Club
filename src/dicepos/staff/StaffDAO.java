@@ -118,7 +118,7 @@ public class StaffDAO {
     }
 
     /** name ~ work_days (10칸)을 start 번째 물음표부터 채운다 */
-    private void setCommon(PreparedStatement ps, int start, StaffDTO s) throws SQLException {
+    void setCommon(PreparedStatement ps, int start, StaffDTO s) throws SQLException {
         ps.setString(start, s.getName());
         ps.setString(start + 1, s.getPhone1());
         ps.setString(start + 2, s.getPhone2());
@@ -149,13 +149,13 @@ public class StaffDAO {
         }
     }
 
-    private static void setInteger(PreparedStatement ps, int index, Integer value) throws SQLException {
+    static void setInteger(PreparedStatement ps, int index, Integer value) throws SQLException {
         if (value == null) ps.setNull(index, Types.INTEGER);
         else ps.setInt(index, value);
     }
 
 
-    private StaffDTO toDTO(ResultSet rs) throws SQLException {
+    StaffDTO toDTO(ResultSet rs) throws SQLException {
         return new StaffDTO(rs.getInt("staff_id"), rs.getString("login_id"), rs.getString("password"), rs.getString("salt"),
                 rs.getString("name"), rs.getString("phone1"), rs.getString("phone2"), rs.getString("phone3"),
                 rs.getString("role"), rs.getString("emp_type"),

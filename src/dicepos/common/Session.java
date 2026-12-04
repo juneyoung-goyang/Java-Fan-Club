@@ -2,9 +2,9 @@ package dicepos.common;
 
 /** 지금 POS를 쓰는 직원과, 관리자 확인을 통과한 관리자 번호를 기억한다 (① 김재민) */
 public class Session {
-    private static int staffId = 0;
-    private static String staffName = "";
-    private static int adminId = 0;
+    static int staffId = 0;
+    static String staffName = "";
+    static int adminId = 0;
 
     /** 근무자 확인을 통과한 직원으로 POS 잠금을 푼다 */
     public static void login(int id, String name) {

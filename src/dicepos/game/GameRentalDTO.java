@@ -4,13 +4,13 @@ import java.time.LocalDateTime;
 
 /** game_rental (게임 대여·예약) 한 줄을 담는 그릇 */
 public class GameRentalDTO {
-    private int rentalId;
-    private int gameId;
-    private int usageId;
-    private String status;
-    private LocalDateTime requestTime;
-    private LocalDateTime startTime;
-    private LocalDateTime returnTime;
+    int rentalId;
+    int gameId;
+    int usageId;
+    String status;
+    LocalDateTime requestTime;
+    LocalDateTime startTime;
+    LocalDateTime returnTime;
 
     public GameRentalDTO(int rentalId, int gameId, int usageId, String status, LocalDateTime requestTime, LocalDateTime startTime, LocalDateTime returnTime) {
         this.rentalId = rentalId;

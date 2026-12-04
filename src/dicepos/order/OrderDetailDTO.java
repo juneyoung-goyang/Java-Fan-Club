@@ -2,13 +2,13 @@ package dicepos.order;
 
 /** order_detail + 메뉴 이름 한 줄을 담는 그릇 */
 public class OrderDetailDTO {
-    private int orderDetailId;
-    private int orderId;
-    private int menuId;
-    private int qty;
-    private int unitPrice;
-    private int subtotal;
-    private String menuName;
+    int orderDetailId;
+    int orderId;
+    int menuId;
+    int qty;
+    int unitPrice;
+    int subtotal;
+    String menuName;
 
     public OrderDetailDTO(int orderDetailId, int orderId, int menuId, int qty, int unitPrice, int subtotal, String menuName) {
         this.orderDetailId = orderDetailId;

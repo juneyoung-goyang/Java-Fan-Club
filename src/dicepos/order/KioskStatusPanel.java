@@ -23,16 +23,16 @@ import javax.swing.table.DefaultTableModel;
 
 /** [키오스크] 이용 현황: 이용 시간, 이용 요금, 주문 내역, 예상 요금 (⑥ 김하진) */
 public class KioskStatusPanel extends JPanel implements KioskScreen {
-    private final KioskFrame kiosk;
-    private final JLabel startLabel = new JLabel();
-    private final JLabel minutesLabel = new JLabel();
-    private final JLabel peopleLabel = new JLabel();
-    private final JLabel feeLabel = new JLabel();
-    private final JLabel foodLabel = new JLabel();
-    private final JLabel totalLabel = new JLabel();
-    private final DefaultTableModel orderModel = UIUtil.tableModel("메뉴", "수량", "금액", "주문 시각", "상태");
-    private TableUsageDTO usage;
-    private Thread thread;
+    final KioskFrame kiosk;
+    final JLabel startLabel = new JLabel();
+    final JLabel minutesLabel = new JLabel();
+    final JLabel peopleLabel = new JLabel();
+    final JLabel feeLabel = new JLabel();
+    final JLabel foodLabel = new JLabel();
+    final JLabel totalLabel = new JLabel();
+    final DefaultTableModel orderModel = UIUtil.tableModel("메뉴", "수량", "금액", "주문 시각", "상태");
+    TableUsageDTO usage;
+    Thread thread;
 
     public KioskStatusPanel(KioskFrame kiosk) {
         super(new BorderLayout(12, 12));
@@ -63,12 +63,12 @@ public class KioskStatusPanel extends JPanel implements KioskScreen {
         add(tabs, BorderLayout.CENTER);
     }
 
-    private static final java.awt.Color GRID = new java.awt.Color(0xC9D3CF);
-    private static final java.awt.Color HEAD = new java.awt.Color(0xE2E8EC);
-    private static final int ROW_H = 60;
+    static final java.awt.Color GRID = new java.awt.Color(0xC9D3CF);
+    static final java.awt.Color HEAD = new java.awt.Color(0xE2E8EC);
+    static final int ROW_H = 60;
 
     /** 표가 탭 너비의 70%를 쓰고 양옆 여백이 15%씩 되도록 가운데에 놓는다 */
-    private JPanel centered(java.awt.Component c) {
+    JPanel centered(java.awt.Component c) {
         JPanel p = new JPanel(new java.awt.GridBagLayout());
         java.awt.GridBagConstraints g = new java.awt.GridBagConstraints();
         g.gridx = 0;
@@ -91,7 +91,7 @@ public class KioskStatusPanel extends JPanel implements KioskScreen {
     }
 
     /** 이용 정보 한 줄: 회색 제목 칸 | 흰색 값 칸 */
-    private void addRow(JPanel p, String title, JLabel value, boolean total) {
+    void addRow(JPanel p, String title, JLabel value, boolean total) {
         JLabel t = new JLabel(title);
         t.setOpaque(true);
         t.setBackground(HEAD);
@@ -142,7 +142,7 @@ public class KioskStatusPanel extends JPanel implements KioskScreen {
         }
     }
 
-    private void update() {
+    void update() {
         try {
             TableUsageDTO now = new TableUsageDAO().findById(usage.getUsageId());
             if (!"이용중".equals(now.getStatus())) {

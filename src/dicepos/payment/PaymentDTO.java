@@ -4,16 +4,16 @@ import java.time.LocalDateTime;
 
 /** payment (결제) 한 줄을 담는 그릇 */
 public class PaymentDTO {
-    private int payId;
-    private int usageId;
-    private Integer staffId;
-    private Integer memberId;
-    private LocalDateTime payTime;
-    private int totalAmount;
-    private int cardAmount;
-    private int cashAmount;
-    private int pointAmount;
-    private int earnPoint;
+    int payId;
+    int usageId;
+    Integer staffId;
+    Integer memberId;
+    LocalDateTime payTime;
+    int totalAmount;
+    int cardAmount;
+    int cashAmount;
+    int pointAmount;
+    int earnPoint;
 
     public PaymentDTO(int payId, int usageId, Integer staffId, Integer memberId, LocalDateTime payTime, int totalAmount, int cardAmount, int cashAmount, int pointAmount, int earnPoint) {
         this.payId = payId;

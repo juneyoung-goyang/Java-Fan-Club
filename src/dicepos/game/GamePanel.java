@@ -30,24 +30,24 @@ import javax.swing.table.DefaultTableModel;
 public class GamePanel extends JPanel implements Refreshable {
     public static final String[] GENRES = {"파티", "가족", "전략", "추리", "카드"};
 
-    private final DefaultTableModel model = UIUtil.tableModel("번호", "이름", "장르", "인원", "난이도", "시간", "보유", "대여중", "위치");
-    private final JTable table = UIUtil.table(model);
-    private final JButton addButton = new JButton("등록");
-    private final JTextField searchField = new JTextField(15);
+    final DefaultTableModel model = UIUtil.tableModel("번호", "이름", "장르", "인원", "난이도", "시간", "보유", "대여중", "위치");
+    final JTable table = UIUtil.table(model);
+    final JButton addButton = new JButton("등록");
+    final JTextField searchField = new JTextField(15);
 
-    private final JTextField nameField = new JTextField(12);
-    private final JComboBox<String> genreCombo = new JComboBox<>(GENRES);
-    private final JSpinner minSpinner = new JSpinner(new SpinnerNumberModel(2, 1, 20, 1));
-    private final JSpinner maxSpinner = new JSpinner(new SpinnerNumberModel(4, 1, 20, 1));
-    private final JSlider difficultySlider = new JSlider(1, 5, 2);
-    private final JLabel starLabel = new JLabel();
-    private final JTextField minutesField = new JTextField(5);
-    private final JTextField locationField = new JTextField(5);
-    private final JLabel stockLabel = new JLabel("-");
+    final JTextField nameField = new JTextField(12);
+    final JComboBox<String> genreCombo = new JComboBox<>(GENRES);
+    final JSpinner minSpinner = new JSpinner(new SpinnerNumberModel(2, 1, 20, 1));
+    final JSpinner maxSpinner = new JSpinner(new SpinnerNumberModel(4, 1, 20, 1));
+    final JSlider difficultySlider = new JSlider(1, 5, 2);
+    final JLabel starLabel = new JLabel();
+    final JTextField minutesField = new JTextField(5);
+    final JTextField locationField = new JTextField(5);
+    final JLabel stockLabel = new JLabel("-");
 
-    private final GameDAO dao = new GameDAO();
-    private List<GameDTO> list = new ArrayList<>();
-    private Map<Integer, Integer> busy;
+    final GameDAO dao = new GameDAO();
+    List<GameDTO> list = new ArrayList<>();
+    Map<Integer, Integer> busy;
 
     public GamePanel() {
         super(new BorderLayout(8, 8));
@@ -157,12 +157,12 @@ public class GamePanel extends JPanel implements Refreshable {
         }
     }
 
-    private GameDTO selected() {
+    GameDTO selected() {
         int row = table.getSelectedRow();
         return row < 0 ? null : list.get(row);
     }
 
-    private void fillForm() {
+    void fillForm() {
         GameDTO g = selected();
         if (g == null) return;
         addButton.setEnabled(false);
@@ -176,7 +176,7 @@ public class GamePanel extends JPanel implements Refreshable {
         stockLabel.setText(g.getStock() + "개 (대여중 " + busy.getOrDefault(g.getGameId(), 0) + "개)");
     }
 
-    private void clearForm() {
+    void clearForm() {
         table.clearSelection();
         nameField.setText("");
         genreCombo.setSelectedIndex(0);
@@ -190,7 +190,7 @@ public class GamePanel extends JPanel implements Refreshable {
     }
 
     /** 폼 값 검사 후 DTO로 */
-    private GameDTO readForm(int gameId, int stock) {
+    GameDTO readForm(int gameId, int stock) {
         String name = nameField.getText().trim();
         Integer minutes = UIUtil.toInt(minutesField.getText());
         int min = (Integer) minSpinner.getValue();
@@ -212,7 +212,7 @@ public class GamePanel extends JPanel implements Refreshable {
                 difficultySlider.getValue(), minutes, stock, location);
     }
 
-    private void add() {
+    void add() {
         GameDTO g = readForm(0, 0);
         if (g == null) return;
         try {
@@ -228,7 +228,7 @@ public class GamePanel extends JPanel implements Refreshable {
         }
     }
 
-    private void edit() {
+    void edit() {
         GameDTO old = selected();
         if (old == null) {
             UIUtil.warn(this, "표에서 게임을 먼저 고르세요.");
@@ -248,7 +248,7 @@ public class GamePanel extends JPanel implements Refreshable {
         }
     }
 
-    private void delete() {
+    void delete() {
         GameDTO g = selected();
         if (g == null) {
             UIUtil.warn(this, "표에서 게임을 먼저 고르세요.");
@@ -269,7 +269,7 @@ public class GamePanel extends JPanel implements Refreshable {
     }
 
     /** 폐기 수량을 받아 보유 수량을 줄인다 */
-    private void discard() {
+    void discard() {
         GameDTO g = selected();
         if (g == null) {
             UIUtil.warn(this, "표에서 게임을 먼저 고르세요.");

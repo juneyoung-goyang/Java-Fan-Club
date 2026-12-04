@@ -26,26 +26,26 @@ import javax.swing.SwingConstants;
 
 /** [키오스크] 게임 추천 · 대여 신청 · 예약 (③ 김은별) */
 public class KioskRecommendPanel extends JPanel implements KioskScreen {
-    private final KioskFrame kiosk;
-    private final JSpinner peopleSpinner = new JSpinner(new SpinnerNumberModel(2, 1, 6, 1));
-    private final JSlider difficultySlider = new JSlider(1, 5, 3);
-    private final JLabel starLabel = new JLabel();
-    private final ButtonGroup timeGroup = new ButtonGroup();
-    private final ButtonGroup genreGroup = new ButtonGroup();
-    private static final int PAGE_SIZE = 6;
-    private final JPanel resultGrid = new JPanel(new GridLayout(0, 3, 14, 14));
-    private final JButton prevButton = new JButton("< 이전");
-    private final JButton nextButton = new JButton("다음 >");
-    private final JLabel pageLabel = new JLabel(" ");
-    private List<GameDTO> results = new java.util.ArrayList<>();
-    private int page = 0;
-    private final JLabel pastLabel = new JLabel(" ");
-    private final GameDAO gameDAO = new GameDAO();
-    private final GameRentalDAO rentalDAO = new GameRentalDAO();
-    private final RecommendDAO recommendDAO = new RecommendDAO();
-    private TableUsageDTO usage;
-    private int maxMinutes = 0;
-    private String genre = "전체";
+    final KioskFrame kiosk;
+    final JSpinner peopleSpinner = new JSpinner(new SpinnerNumberModel(2, 1, 6, 1));
+    final JSlider difficultySlider = new JSlider(1, 5, 3);
+    final JLabel starLabel = new JLabel();
+    final ButtonGroup timeGroup = new ButtonGroup();
+    final ButtonGroup genreGroup = new ButtonGroup();
+    static final int PAGE_SIZE = 6;
+    final JPanel resultGrid = new JPanel(new GridLayout(0, 3, 14, 14));
+    final JButton prevButton = new JButton("< 이전");
+    final JButton nextButton = new JButton("다음 >");
+    final JLabel pageLabel = new JLabel(" ");
+    List<GameDTO> results = new java.util.ArrayList<>();
+    int page = 0;
+    final JLabel pastLabel = new JLabel(" ");
+    final GameDAO gameDAO = new GameDAO();
+    final GameRentalDAO rentalDAO = new GameRentalDAO();
+    final RecommendDAO recommendDAO = new RecommendDAO();
+    TableUsageDTO usage;
+    int maxMinutes = 0;
+    String genre = "전체";
 
     public KioskRecommendPanel(KioskFrame kiosk) {
         super(new BorderLayout(12, 12));
@@ -153,7 +153,7 @@ public class KioskRecommendPanel extends JPanel implements KioskScreen {
         showPager();
     }
 
-    private void addToggle(JPanel row, ButtonGroup group, String text, boolean selected, Runnable onSelect) {
+    void addToggle(JPanel row, ButtonGroup group, String text, boolean selected, Runnable onSelect) {
         JToggleButton b = new JToggleButton(text, selected);
         b.setFont(Theme.font(Font.BOLD, 18f));
         b.setPreferredSize(new Dimension(Math.max(86, text.length() * 20 + 40), 48));
@@ -184,7 +184,7 @@ public class KioskRecommendPanel extends JPanel implements KioskScreen {
     public void stop() {
     }
 
-    private void recommend() {
+    void recommend() {
         try {
             int people = (Integer) peopleSpinner.getValue();
             results = gameDAO.recommend(people, difficultySlider.getValue(), maxMinutes, genre);
@@ -202,7 +202,7 @@ public class KioskRecommendPanel extends JPanel implements KioskScreen {
     }
 
     /** 결과 대신 안내 문구 한 줄 */
-    private void showMessage(String text) {
+    void showMessage(String text) {
         resultGrid.removeAll();
         resultGrid.setLayout(new GridLayout(1, 1));
         JLabel l = new JLabel(text);
@@ -216,7 +216,7 @@ public class KioskRecommendPanel extends JPanel implements KioskScreen {
     }
 
     /** newPage번째 페이지의 결과 카드(최대 6개)를 보여 준다 */
-    private void showPage(int newPage) {
+    void showPage(int newPage) {
         int pages = (results.size() + PAGE_SIZE - 1) / PAGE_SIZE;
         if (newPage < 0 || newPage >= pages) return;
         page = newPage;
@@ -235,7 +235,7 @@ public class KioskRecommendPanel extends JPanel implements KioskScreen {
         showPager();
     }
 
-    private void showPager() {
+    void showPager() {
         int pages = (results.size() + PAGE_SIZE - 1) / PAGE_SIZE;
         pageLabel.setText(pages == 0 ? " " : (page + 1) + " / " + pages);
         prevButton.setEnabled(page > 0);
@@ -243,7 +243,7 @@ public class KioskRecommendPanel extends JPanel implements KioskScreen {
     }
 
     /** 추천 결과 카드 */
-    private JPanel makeCard(GameDTO g, int available) {
+    JPanel makeCard(GameDTO g, int available) {
         JLabel name = new JLabel(g.getName());
         name.setFont(Theme.font(Font.BOLD, 22f));
         JPanel info = new JPanel(new GridLayout(0, 1, 0, 2));
@@ -272,7 +272,7 @@ public class KioskRecommendPanel extends JPanel implements KioskScreen {
     }
 
     /** 대여 가능하면 '대여중', 모두 나가 있으면 '예약'으로 신청한다 */
-    private void choose(GameDTO g) {
+    void choose(GameDTO g) {
         try {
             if (rentalDAO.isDuplicate(usage.getUsageId(), g.getGameId())) {
                 UIUtil.warn(this, "이미 대여했거나 예약한 게임입니다.");

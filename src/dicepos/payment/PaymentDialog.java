@@ -35,26 +35,26 @@ import javax.swing.table.DefaultTableModel;
 
 /** 결제 화면 (② 송하안) */
 public class PaymentDialog {
-    private final int usageId;
-    private final Consumer<Boolean> done;
-    private final List<PaymentDetailDTO> items = new ArrayList<>();
-    private int total;
-    private MemberDTO member;
-    private final Map<Integer, String> menuNames = new LinkedHashMap<>();
+    final int usageId;
+    final Consumer<Boolean> done;
+    final List<PaymentDetailDTO> items = new ArrayList<>();
+    int total;
+    MemberDTO member;
+    final Map<Integer, String> menuNames = new LinkedHashMap<>();
 
-    private int pointValue = 0;
-    private int cardValue = 0;
-    private int maxPoint = 0;
-    private boolean editingCard = true;
-    private boolean freshInput = true;
-    private final JLabel cardValueLabel = new JLabel();
-    private final JLabel pointValueLabel = new JLabel();
-    private final JLabel cashValueLabel = new JLabel();
-    private final JLabel earnValueLabel = new JLabel();
-    private final JLabel pointTitle = new JLabel();
-    private final JLabel checkLabel = new JLabel(" ");
-    private final JButton payButton = Theme.primary(Theme.big("결제하기", 24f));
-    private final JPanel root = new JPanel(new BorderLayout(14, 14));
+    int pointValue = 0;
+    int cardValue = 0;
+    int maxPoint = 0;
+    boolean editingCard = true;
+    boolean freshInput = true;
+    final JLabel cardValueLabel = new JLabel();
+    final JLabel pointValueLabel = new JLabel();
+    final JLabel cashValueLabel = new JLabel();
+    final JLabel earnValueLabel = new JLabel();
+    final JLabel pointTitle = new JLabel();
+    final JLabel checkLabel = new JLabel(" ");
+    final JButton payButton = Theme.primary(Theme.big("결제하기", 24f));
+    final JPanel root = new JPanel(new BorderLayout(14, 14));
 
     /** 팝업으로 결제하고, 결제가 끝나면 true */
     public static boolean open(Component parent, int usageId) {
@@ -86,7 +86,7 @@ public class PaymentDialog {
         }
     }
 
-    private PaymentDialog(int usageId, Consumer<Boolean> done) throws SQLException {
+    PaymentDialog(int usageId, Consumer<Boolean> done) throws SQLException {
         this.usageId = usageId;
         this.done = done;
 
@@ -214,11 +214,11 @@ public class PaymentDialog {
     }
 
     /** 이용 정보 한 줄: 회색 제목 칸 | 흰색 값 칸 */
-    private JPanel infoRow(String title, String value) {
+    JPanel infoRow(String title, String value) {
         return amountRow(new JLabel(title), new JLabel(value));
     }
 
-    private JPanel amountRow(JLabel t, JLabel v) {
+    JPanel amountRow(JLabel t, JLabel v) {
         t.setOpaque(true);
         t.setBackground(new Color(0xE2E8EC));
         t.setFont(Theme.font(Font.PLAIN, 16f));
@@ -237,7 +237,7 @@ public class PaymentDialog {
     }
 
     /** 키패드 한 번 누름: 지금 고른 칸(카드 또는 포인트)의 금액을 바꾼다 */
-    private void press(String key) {
+    void press(String key) {
         int value = editingCard ? cardValue : pointValue;
         int max = editingCard ? total : maxPoint;
         if (freshInput && !key.equals("지움")) value = 0;
@@ -258,7 +258,7 @@ public class PaymentDialog {
     }
 
     /** 결제 항목 만들기: 이용료 1줄 + 같은 메뉴(같은 단가)끼리 합친 메뉴 줄 */
-    private void makeItems(TableUsageDTO usage, int minutes) throws SQLException {
+    void makeItems(TableUsageDTO usage, int minutes) throws SQLException {
         int perPerson = FeeCalculator.perPerson(minutes);
         items.add(new PaymentDetailDTO(0, 0, "이용료", null, usage.getPeople(), perPerson, perPerson * usage.getPeople()));
 
@@ -277,16 +277,16 @@ public class PaymentDialog {
         for (PaymentDetailDTO d : items) total += d.getSubtotal();
     }
 
-    private int point() { return pointValue; }
-    private int card() { return cardValue; }
-    private int cash() { return total - point() - card(); }
+    int point() { return pointValue; }
+    int card() { return cardValue; }
+    int cash() { return total - point() - card(); }
 
-    private int earnPoint() {
+    int earnPoint() {
         if (member == null) return 0;
         return (card() + cash()) * PaymentDAO.earnRate(member.getGrade()) / 100;
     }
 
-    private void recalc() {
+    void recalc() {
         cardValueLabel.setText(String.format("%,d", cardValue));
         pointValueLabel.setText(member == null ? "-" : String.format("%,d", pointValue));
         // 지금 키패드로 바꾸는 칸은 하늘색
@@ -307,7 +307,7 @@ public class PaymentDialog {
                 : String.format("%,dP (%s %d%%)", earnPoint(), member.getGrade(), PaymentDAO.earnRate(member.getGrade())));
     }
 
-    private void pay() {
+    void pay() {
         if (point() + card() + cash() != total || cash() < 0) {
             UIUtil.warn(root, "결제 금액 합계가 총액과 다릅니다.");
             return;

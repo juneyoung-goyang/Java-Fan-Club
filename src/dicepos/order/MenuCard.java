@@ -14,7 +14,7 @@ import javax.swing.SwingConstants;
 
 /** 키오스크 메뉴 카드 (직접 만든 JPanel) (⑥ 김하진) */
 public class MenuCard extends JPanel {
-    private final MenuDTO menu;
+    final MenuDTO menu;
 
     public MenuCard(MenuDTO menu) {
         super(new BorderLayout(0, 6));

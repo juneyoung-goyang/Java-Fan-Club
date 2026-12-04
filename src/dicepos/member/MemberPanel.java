@@ -29,18 +29,18 @@ import javax.swing.table.DefaultTableModel;
 
 /** [직원] 회원 관리 (② 송하안) */
 public class MemberPanel extends JPanel implements Refreshable {
-    private final DefaultTableModel model = UIUtil.tableModel("번호", "이름", "전화번호", "성별", "등급", "포인트", "누적 결제", "가입일");
-    private final JTable table = UIUtil.table(model);
-    private final JTextField searchField = new JTextField(15);
-    private final JTextField nameField = new JTextField(10);
-    private final JTextField phone1 = new JTextField("010", 3);
-    private final JTextField phone2 = new JTextField(4);
-    private final JTextField phone3 = new JTextField(4);
-    private final JRadioButton maleRadio = new JRadioButton("남", true);
-    private final JRadioButton femaleRadio = new JRadioButton("여");
-    private final JLabel gradeLabel = new JLabel("-");
-    private final MemberDAO dao = new MemberDAO();
-    private List<MemberDTO> list = new ArrayList<>();
+    final DefaultTableModel model = UIUtil.tableModel("번호", "이름", "전화번호", "성별", "등급", "포인트", "누적 결제", "가입일");
+    final JTable table = UIUtil.table(model);
+    final JTextField searchField = new JTextField(15);
+    final JTextField nameField = new JTextField(10);
+    final JTextField phone1 = new JTextField("010", 3);
+    final JTextField phone2 = new JTextField(4);
+    final JTextField phone3 = new JTextField(4);
+    final JRadioButton maleRadio = new JRadioButton("남", true);
+    final JRadioButton femaleRadio = new JRadioButton("여");
+    final JLabel gradeLabel = new JLabel("-");
+    final MemberDAO dao = new MemberDAO();
+    List<MemberDTO> list = new ArrayList<>();
 
     public MemberPanel() {
         super(new BorderLayout(12, 12));
@@ -167,12 +167,12 @@ public class MemberPanel extends JPanel implements Refreshable {
         }
     }
 
-    private MemberDTO selected() {
+    MemberDTO selected() {
         int row = table.getSelectedRow();
         return row < 0 ? null : list.get(row);
     }
 
-    private void fillForm() {
+    void fillForm() {
         MemberDTO m = selected();
         if (m == null) return;
         nameField.setText(m.getName());
@@ -184,7 +184,7 @@ public class MemberPanel extends JPanel implements Refreshable {
         gradeLabel.setText(m.getGrade() + " / " + String.format("%,dP", m.getPoint()));
     }
 
-    private void clearForm() {
+    void clearForm() {
         table.clearSelection();
         nameField.setText("");
         phone1.setText("010");
@@ -195,7 +195,7 @@ public class MemberPanel extends JPanel implements Refreshable {
     }
 
     /** 입력값이 맞으면 true */
-    private boolean checkForm() {
+    boolean checkForm() {
         if (nameField.getText().trim().isEmpty()) {
             UIUtil.warn(this, "이름을 입력하세요.");
             return false;
@@ -208,11 +208,11 @@ public class MemberPanel extends JPanel implements Refreshable {
         return true;
     }
 
-    private String gender() {
+    String gender() {
         return maleRadio.isSelected() ? "M" : "F";
     }
 
-    private void add() {
+    void add() {
         if (!checkForm()) return;
         try {
             // 먼저 확인하고 중복이면 INSERT를 하지 않는다
@@ -230,7 +230,7 @@ public class MemberPanel extends JPanel implements Refreshable {
         }
     }
 
-    private void edit() {
+    void edit() {
         MemberDTO m = selected();
         if (m == null) {
             UIUtil.warn(this, "표에서 회원을 먼저 고르세요.");
@@ -248,7 +248,7 @@ public class MemberPanel extends JPanel implements Refreshable {
         }
     }
 
-    private void delete() {
+    void delete() {
         MemberDTO m = selected();
         if (m == null) {
             UIUtil.warn(this, "표에서 회원을 먼저 고르세요.");

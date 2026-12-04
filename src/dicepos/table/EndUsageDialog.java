@@ -35,7 +35,7 @@ public class EndUsageDialog extends JDialog {
         d.setVisible(true);
     }
 
-    private EndUsageDialog(Component parent, CafeTableDTO table, int usageId) throws SQLException {
+    EndUsageDialog(Component parent, CafeTableDTO table, int usageId) throws SQLException {
         super(SwingUtilities.getWindowAncestor(parent), "이용 종료 — " + table.getTableName(), ModalityType.APPLICATION_MODAL);
         JButton close = new JButton("닫기");
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT));
@@ -106,7 +106,7 @@ public class EndUsageDialog extends JDialog {
         return root;
     }
 
-    private static void addRow(JPanel p, String title, String value) {
+    static void addRow(JPanel p, String title, String value) {
         JLabel t = new JLabel(title);
         t.setFont(Theme.font(Font.PLAIN, 17f));
         t.setForeground(Theme.MUTED);

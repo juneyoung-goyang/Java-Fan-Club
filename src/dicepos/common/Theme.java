@@ -38,7 +38,7 @@ public class Theme {
 
     public static final int FONT_SIZE = 16;
     public static final int ROW_HEIGHT = 28;
-    private static final String family = Font.DIALOG;
+    static final String family = Font.DIALOG;
 
     /** 프로그램을 켤 때 화면을 만들기 전에 한 번 부른다 */
     public static void apply() {
@@ -86,13 +86,13 @@ public class Theme {
     }
 
     /** "theme.kind" 값에 맞춰 버튼 색을 바꾼다 */
-    private static void watch(AbstractButton b) {
+    static void watch(AbstractButton b) {
         if (b.getClientProperty("theme.watch") != null) return;
         b.putClientProperty("theme.watch", Boolean.TRUE);
         b.addPropertyChangeListener("theme.kind", e -> paintKind(b));
     }
 
-    private static void paintKind(AbstractButton b) {
+    static void paintKind(AbstractButton b) {
         Object kind = b.getClientProperty("theme.kind");
         if ("danger".equals(kind)) {
             b.setBackground(DANGER);
@@ -164,7 +164,7 @@ public class Theme {
     }
 
     /** 제목 줄 안의 흰 글자를 검은 글자로 바꾼다 */
-    private static void darkText(Container c) {
+    static void darkText(Container c) {
         for (Component x : c.getComponents()) {
             if (x instanceof JLabel && Color.WHITE.equals(x.getForeground())) x.setForeground(TEXT);
             if (x instanceof JPanel) ((JPanel) x).setOpaque(false);

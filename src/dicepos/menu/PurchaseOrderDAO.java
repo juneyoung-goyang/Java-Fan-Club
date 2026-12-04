@@ -14,8 +14,8 @@ import java.util.List;
 
 /** purchase_order·purchase_order_detail 테이블 (④ 박준영) */
 public class PurchaseOrderDAO {
-    private final MenuDAO menuDAO = new MenuDAO();
-    private final GameDAO gameDAO = new GameDAO();
+    final MenuDAO menuDAO = new MenuDAO();
+    final GameDAO gameDAO = new GameDAO();
 
     /** 같은 품목의 직전 발주 단가 (없으면 0) */
     public int lastUnitCost(String itemType, int itemId) throws SQLException {

@@ -4,13 +4,13 @@ import java.time.LocalDateTime;
 
 /** orders (주문) 한 줄을 담는 그릇 */
 public class OrderDTO {
-    private int orderId;
-    private int usageId;
-    private Integer staffId;
-    private String channel;
-    private LocalDateTime orderTime;
-    private int totalAmount;
-    private String status;
+    int orderId;
+    int usageId;
+    Integer staffId;
+    String channel;
+    LocalDateTime orderTime;
+    int totalAmount;
+    String status;
 
     public OrderDTO(int orderId, int usageId, Integer staffId, String channel, LocalDateTime orderTime, int totalAmount, String status) {
         this.orderId = orderId;

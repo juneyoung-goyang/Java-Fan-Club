@@ -4,24 +4,24 @@ import java.time.LocalDate;
 
 /** staff (직원) 한 줄을 담는 그릇 */
 public class StaffDTO {
-    private int staffId;
-    private String loginId;
-    private String password;
-    private String salt;
-    private String name;
-    private String phone1;
-    private String phone2;
-    private String phone3;
-    private String role;
-    private String empType;
-    private Integer hourlyWage;
-    private Integer monthlyPay;
-    private LocalDate hireDate;
-    private String workDays;
-    private String status;
-    private String address;
-    private String workTime;
-    private String memo;
+    int staffId;
+    String loginId;
+    String password;
+    String salt;
+    String name;
+    String phone1;
+    String phone2;
+    String phone3;
+    String role;
+    String empType;
+    Integer hourlyWage;
+    Integer monthlyPay;
+    LocalDate hireDate;
+    String workDays;
+    String status;
+    String address;
+    String workTime;
+    String memo;
 
     public StaffDTO(int staffId, String loginId, String password, String salt, String name, String phone1, String phone2, String phone3, String role, String empType, Integer hourlyWage, Integer monthlyPay, LocalDate hireDate, String workDays, String status, String address, String workTime, String memo) {
         this.staffId = staffId;

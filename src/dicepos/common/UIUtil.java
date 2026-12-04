@@ -13,9 +13,9 @@ import javax.swing.table.DefaultTableModel;
 
 /** 안내창과 금액 표시처럼 모든 화면에서 같이 쓰는 기능 */
 public class UIUtil {
-    private static final DecimalFormat WON = new DecimalFormat("#,###");
-    private static final DateTimeFormatter DT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
-    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm");
+    static final DecimalFormat WON = new DecimalFormat("#,###");
+    static final DateTimeFormatter DT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+    static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm");
 
     /** 3000 → "3,000원" */
     public static String won(int amount) {

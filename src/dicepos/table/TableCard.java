@@ -18,8 +18,8 @@ public class TableCard extends JPanel {
     static final Color USING = new Color(0xFFEBCC);
     static final Color OFF = new Color(0xD8DCDA);
 
-    private final CafeTableDTO table;
-    private final TableUsageDTO usage;
+    final CafeTableDTO table;
+    final TableUsageDTO usage;
 
     /** memberName은 비회원이면 null */
     public TableCard(CafeTableDTO table, TableUsageDTO usage, String memberName, int minutes, int fee) {
@@ -58,7 +58,7 @@ public class TableCard extends JPanel {
         setSelected(false);
     }
 
-    private JLabel line(String text, boolean bold) {
+    JLabel line(String text, boolean bold) {
         JLabel l = new JLabel(text);
         l.setFont(Theme.font(bold ? Font.BOLD : Font.PLAIN, 15f));
         return l;

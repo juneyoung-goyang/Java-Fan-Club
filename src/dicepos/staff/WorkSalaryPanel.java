@@ -29,34 +29,34 @@ import javax.swing.table.DefaultTableModel;
 
 /** [관리자] 근무·급여 관리 (① 김재민) */
 public class WorkSalaryPanel extends JPanel implements Refreshable {
-    private static final DateTimeFormatter INPUT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+    static final DateTimeFormatter INPUT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
-    private final JComboBox<StaffDTO> staffCombo = new JComboBox<>();
-    private final JTextField monthField = new JTextField(YearMonth.now().toString(), 7);
-    private final DefaultTableModel model = UIUtil.tableModel("날짜", "출근", "퇴근", "근무시간", "비고");
-    private final JTable table = UIUtil.table(model);
+    final JComboBox<StaffDTO> staffCombo = new JComboBox<>();
+    final JTextField monthField = new JTextField(YearMonth.now().toString(), 7);
+    final DefaultTableModel model = UIUtil.tableModel("날짜", "출근", "퇴근", "근무시간", "비고");
+    final JTable table = UIUtil.table(model);
 
-    private final JLabel minutesLabel = new JLabel("-");
-    private final JLabel rateLabel = new JLabel("-");
-    private final JLabel baseLabel = new JLabel("-");
-    private final JSpinner extraSpinner = new JSpinner(new SpinnerNumberModel(0, 0, 10_000_000, 10_000));
-    private final JLabel totalLabel = new JLabel("-");
-    private final JLabel statusLabel = new JLabel("-");
-    private final JLabel warnLabel = new JLabel(" ");
-    private final JButton confirmButton = new JButton("급여 확정");
-    private final JButton paidButton = new JButton("지급 완료 처리");
-    private final JButton editButton = new JButton("시간 수정");
-    private final JButton deleteButton = new JButton("기록 삭제");
+    final JLabel minutesLabel = new JLabel("-");
+    final JLabel rateLabel = new JLabel("-");
+    final JLabel baseLabel = new JLabel("-");
+    final JSpinner extraSpinner = new JSpinner(new SpinnerNumberModel(0, 0, 10_000_000, 10_000));
+    final JLabel totalLabel = new JLabel("-");
+    final JLabel statusLabel = new JLabel("-");
+    final JLabel warnLabel = new JLabel(" ");
+    final JButton confirmButton = new JButton("급여 확정");
+    final JButton paidButton = new JButton("지급 완료 처리");
+    final JButton editButton = new JButton("시간 수정");
+    final JButton deleteButton = new JButton("기록 삭제");
 
-    private final StaffDAO staffDAO = new StaffDAO();
-    private final WorkLogDAO logDAO = new WorkLogDAO();
-    private final SalaryDAO salaryDAO = new SalaryDAO();
-    private List<WorkLogDTO> logs = new ArrayList<>();
-    private StaffDTO staff;
-    private String month;
-    private SalaryDTO salary;
-    private int workMinutes;
-    private int baseAmount;
+    final StaffDAO staffDAO = new StaffDAO();
+    final WorkLogDAO logDAO = new WorkLogDAO();
+    final SalaryDAO salaryDAO = new SalaryDAO();
+    List<WorkLogDTO> logs = new ArrayList<>();
+    StaffDTO staff;
+    String month;
+    SalaryDTO salary;
+    int workMinutes;
+    int baseAmount;
 
     public WorkSalaryPanel() {
         super(new BorderLayout(0, 8));
@@ -147,7 +147,7 @@ public class WorkSalaryPanel extends JPanel implements Refreshable {
         }
     }
 
-    private void search() {
+    void search() {
         StaffDTO s = (StaffDTO) staffCombo.getSelectedItem();
         if (s == null) return;
         YearMonth ym;
@@ -163,7 +163,7 @@ public class WorkSalaryPanel extends JPanel implements Refreshable {
     }
 
     /** 고른 직원·달의 근무 기록과 급여를 다시 읽는다 */
-    private void load() {
+    void load() {
         try {
             logs = logDAO.findByMonth(staff.getStaffId(), month);
             salary = salaryDAO.find(staff.getStaffId(), month);
@@ -207,11 +207,11 @@ public class WorkSalaryPanel extends JPanel implements Refreshable {
         setButtons();
     }
 
-    private void showTotal() {
+    void showTotal() {
         totalLabel.setText(UIUtil.won(baseAmount + (Integer) extraSpinner.getValue()));
     }
 
-    private void setButtons() {
+    void setButtons() {
         boolean loaded = staff != null;
         boolean confirmed = salary != null;
         editButton.setEnabled(loaded && !confirmed);
@@ -221,7 +221,7 @@ public class WorkSalaryPanel extends JPanel implements Refreshable {
         paidButton.setEnabled(confirmed && "미지급".equals(salary.getStatus()));
     }
 
-    private WorkLogDTO selectedLog() {
+    WorkLogDTO selectedLog() {
         int row = table.getSelectedRow();
         if (row < 0) {
             UIUtil.warn(this, "근무 기록 표에서 날짜를 먼저 고르세요.");
@@ -230,7 +230,7 @@ public class WorkSalaryPanel extends JPanel implements Refreshable {
         return logs.get(row);
     }
 
-    private void editTime() {
+    void editTime() {
         WorkLogDTO log = selectedLog();
         if (log == null) return;
         JTextField inField = new JTextField(UIUtil.dateTime(log.getClockIn()));
@@ -271,7 +271,7 @@ public class WorkSalaryPanel extends JPanel implements Refreshable {
         }
     }
 
-    private void deleteLog() {
+    void deleteLog() {
         WorkLogDTO log = selectedLog();
         if (log == null) return;
         if (!UIUtil.confirm(this, log.getWorkDate() + " 근무 기록을 삭제할까요?")) return;
@@ -283,7 +283,7 @@ public class WorkSalaryPanel extends JPanel implements Refreshable {
         }
     }
 
-    private void confirmSalary() {
+    void confirmSalary() {
         if (!YearMonth.parse(month).isBefore(YearMonth.now())) {
             UIUtil.warn(this, "급여는 달이 끝난 뒤에 확정할 수 있습니다.");
             return;
@@ -301,7 +301,7 @@ public class WorkSalaryPanel extends JPanel implements Refreshable {
         }
     }
 
-    private void markPaid() {
+    void markPaid() {
         if (!UIUtil.confirm(this, "오늘 날짜로 지급 완료 처리할까요?")) return;
         try {
             salaryDAO.markPaid(salary.getSalaryId());

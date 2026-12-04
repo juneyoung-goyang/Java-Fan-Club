@@ -14,7 +14,7 @@ import java.util.List;
 
 /** orders(주문)·order_detail(주문 상세) 테이블 (⑥ 김하진) */
 public class OrderDAO {
-    private final MenuDAO menuDAO = new MenuDAO();
+    final MenuDAO menuDAO = new MenuDAO();
 
     /** 한 이용 건에서 주문한 메뉴들 */
     public List<OrderDetailDTO> findDetailsByUsage(int usageId) throws SQLException {
@@ -112,7 +112,7 @@ public class OrderDAO {
     }
 
     /** 이용 중이 아닌 테이블(이미 결제됨)에는 주문을 넣지 않는다 */
-    private void checkUsing(Connection con, int usageId) throws SQLException {
+    void checkUsing(Connection con, int usageId) throws SQLException {
         try (PreparedStatement ps = con.prepareStatement("SELECT status FROM table_usage WHERE usage_id = ?")) {
             ps.setInt(1, usageId);
             try (ResultSet rs = ps.executeQuery()) {
@@ -197,7 +197,7 @@ public class OrderDAO {
     }
 
     /** {order_id, menu_id, qty, usage_id} */
-    private int[] findDetail(Connection con, int orderDetailId) throws SQLException {
+    int[] findDetail(Connection con, int orderDetailId) throws SQLException {
         try (PreparedStatement ps = con.prepareStatement(
                 "SELECT d.order_id, d.menu_id, d.qty, o.usage_id FROM order_detail d JOIN orders o ON o.order_id = d.order_id"
                 + " WHERE d.order_detail_id = ?")) {
@@ -209,7 +209,7 @@ public class OrderDAO {
         }
     }
 
-    private void deleteDetail(Connection con, int orderDetailId, int[] d) throws SQLException {
+    void deleteDetail(Connection con, int orderDetailId, int[] d) throws SQLException {
         menuDAO.increaseStock(con, d[1], d[2]);
         try (PreparedStatement ps = con.prepareStatement("DELETE FROM order_detail WHERE order_detail_id = ?")) {
             ps.setInt(1, orderDetailId);
@@ -226,7 +226,7 @@ public class OrderDAO {
     }
 
     /** orders.total_amount = 주문 상세 소계의 합 */
-    private void updateOrderTotal(Connection con, int orderId) throws SQLException {
+    void updateOrderTotal(Connection con, int orderId) throws SQLException {
         try (PreparedStatement ps = con.prepareStatement(
                 "UPDATE orders SET total_amount = (SELECT COALESCE(SUM(subtotal), 0) FROM order_detail WHERE order_id = ?)"
                 + " WHERE order_id = ?")) {

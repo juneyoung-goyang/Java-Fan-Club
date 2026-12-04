@@ -89,7 +89,7 @@ public class GameDAO {
         }
     }
 
-    private void fill(PreparedStatement ps, GameDTO g) throws SQLException {
+    void fill(PreparedStatement ps, GameDTO g) throws SQLException {
         ps.setString(1, g.getName());
         ps.setString(2, g.getGenre());
         ps.setInt(3, g.getMinPlayer());
@@ -190,7 +190,7 @@ public class GameDAO {
         return list;
     }
 
-    private GameDTO toDTO(ResultSet rs) throws SQLException {
+    GameDTO toDTO(ResultSet rs) throws SQLException {
         return new GameDTO(rs.getInt("game_id"), rs.getString("name"), rs.getString("genre"),
                 rs.getInt("min_player"), rs.getInt("max_player"), rs.getInt("difficulty"),
                 rs.getInt("play_min"), rs.getInt("stock"), rs.getString("location"));

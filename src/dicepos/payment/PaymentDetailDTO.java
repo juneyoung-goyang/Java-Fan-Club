@@ -2,13 +2,13 @@ package dicepos.payment;
 
 /** payment_detail (결제 상세) 한 줄을 담는 그릇 */
 public class PaymentDetailDTO {
-    private int payDetailId;
-    private int payId;
-    private String itemType;
-    private Integer menuId;
-    private int qty;
-    private int unitPrice;
-    private int subtotal;
+    int payDetailId;
+    int payId;
+    String itemType;
+    Integer menuId;
+    int qty;
+    int unitPrice;
+    int subtotal;
 
     public PaymentDetailDTO(int payDetailId, int payId, String itemType, Integer menuId, int qty, int unitPrice, int subtotal) {
         this.payDetailId = payDetailId;

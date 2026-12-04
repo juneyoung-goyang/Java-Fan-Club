@@ -16,14 +16,14 @@ import javax.swing.SwingUtilities;
 
 /** 직원 메모 팝업 (① 김재민) */
 public class MemoDialog extends JDialog {
-    private final JTextArea area = new JTextArea(10, 36);
-    private final JLabel countLabel = new JLabel();
+    final JTextArea area = new JTextArea(10, 36);
+    final JLabel countLabel = new JLabel();
 
     public static void open(Component parent, StaffDTO staff) {
         new MemoDialog(parent, staff).setVisible(true);
     }
 
-    private MemoDialog(Component parent, StaffDTO staff) {
+    MemoDialog(Component parent, StaffDTO staff) {
         super(SwingUtilities.getWindowAncestor(parent), "직원 메모 — " + staff.getName(), ModalityType.APPLICATION_MODAL);
         area.setLineWrap(true);
         area.setText(staff.getMemo() == null ? "" : staff.getMemo());
@@ -67,7 +67,7 @@ public class MemoDialog extends JDialog {
         setLocationRelativeTo(parent);
     }
 
-    private void updateCount() {
+    void updateCount() {
         countLabel.setText(area.getText().length() + " / 500자");
     }
 }

@@ -4,15 +4,15 @@ import java.time.LocalDate;
 
 /** salary (급여) 한 줄을 담는 그릇 */
 public class SalaryDTO {
-    private int salaryId;
-    private int staffId;
-    private String payMonth;
-    private int workMinutes;
-    private int baseAmount;
-    private int extraAmount;
-    private int totalPay;
-    private String status;
-    private LocalDate payDate;
+    int salaryId;
+    int staffId;
+    String payMonth;
+    int workMinutes;
+    int baseAmount;
+    int extraAmount;
+    int totalPay;
+    String status;
+    LocalDate payDate;
 
     public SalaryDTO(int salaryId, int staffId, String payMonth, int workMinutes, int baseAmount, int extraAmount, int totalPay, String status, LocalDate payDate) {
         this.salaryId = salaryId;

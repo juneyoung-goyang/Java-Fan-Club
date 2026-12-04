@@ -44,7 +44,7 @@ public class FeeSettingDAO {
         }
     }
 
-    private void fill(PreparedStatement ps, FeeSettingDTO f) throws SQLException {
+    void fill(PreparedStatement ps, FeeSettingDTO f) throws SQLException {
         ps.setInt(1, f.getBaseMinutes());
         ps.setInt(2, f.getBasePrice());
         ps.setInt(3, f.getExtraUnit());
