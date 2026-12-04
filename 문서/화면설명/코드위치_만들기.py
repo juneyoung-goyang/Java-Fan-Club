@@ -1155,7 +1155,192 @@ def doc6():
     return "\n".join(L)
 
 
-DOCS = [("④박준영.md", doc4), ("⑤서윤채.md", doc5), ("③김은별.md", doc3), ("⑥김하진.md", doc6)]
+# =============================================================== ② 송하안
+PY, PAD, PH = "payment/PaymentDialog.java", "payment/PaymentDAO.java", "payment/PaymentHistoryPanel.java"
+MBP, MBD = "member/MemberPanel.java", "member/MemberDAO.java"
+
+
+def doc2():
+    t1 = "1. 결제 화면 — PaymentDialog"
+    t2 = "2. 회원 관리 — MemberPanel"
+    t3 = "3. 결제 내역 — PaymentHistoryPanel"
+    t4 = "4. 다른 사람 화면이 쓰는 내 코드"
+    L = header("② 송하안", toc([(n, t[3:]) for n, t in enumerate([t1, t2, t3, t4], 1)]))
+
+    # ------------------------------------------------------------ 1
+    L += p("---", "", f"## {t1}")
+    L += p(img("②송하안_2_결제화면"))
+    L += p("**한 줄 요약:** 왼쪽에 받을 금액(이용료 + 음식)을, 오른쪽에 카드·포인트·현금 나누기와 키패드를 둔다.",
+           "[결제하기] 한 번에 결제·결제 상세·회원 포인트·이용 상태·남은 게임 예약이 **한 트랜잭션**으로 바뀐다.")
+
+    L += p("### 1-1. 결제 화면은 JPanel을 만들어 주는 클래스")
+    L += code(PY, r"public static JPanel createPanel\(")
+    L += code(PY, r"public static boolean open\(Component parent")
+    L += p("- 이름은 Dialog지만 `JDialog`를 상속하지 않는다. 화면 패널(`root`)을 만들어 주기만 한다.",
+           "- ⑤ 테이블 현황은 `createPanel()`로 패널을 받아 **CardLayout 카드로 덮어** 쓰고 (⑤ 문서 3-3), `open()`은 같은 패널을 팝업에 넣어 쓴다. 화면 하나를 두 가지로 쓴다.",
+           "- 결제가 끝나거나 취소되면 `done.accept(true/false)`. `Consumer<Boolean>`은 \"값 하나를 받아서 무언가 하는\" 함수를 넘기는 자리다. 무엇을 할지는 부르는 쪽이 정한다.",
+           "- 이미 결제된 이용이면 화면을 만들지 않고 `null`을 돌려준다 (두 직원이 동시에 결제하지 못하게).")
+
+    L += p("### 1-2. 뼈대: 왼쪽·오른쪽 반반")
+    L += code(PY, r'JLabel title = new JLabel\("결제"\)', r"root.add\(buttons, BorderLayout.SOUTH\)")
+    L += p("생성자가 120줄이 넘어서 마지막 조립 부분만 잘라 왔다. 각 패널을 만드는 코드는 " + link(PY, find(PY, r"PaymentDialog\(int usageId, Consumer"), find(PY, r"recalc\(\);\s*$", find(PY, r"cancel.addActionListener"))) + "에 있다.", "",
+           "| 패널 | Layout | 그림 번호 |", "|---|---|---|",
+           "| `root` | BorderLayout: NORTH 제목, CENTER 본문, SOUTH 버튼 | — |",
+           "| `body` | GridLayout(1, 2): 왼쪽 `left`, 오른쪽 `right` **반반** | — |",
+           "| `left` → `info` | GridLayout(0, 1): 이용 시간·이용료·음식·회원 줄 | ① |",
+           "| `left` → 항목 표 | JScrollPane(JTable) | ② |",
+           "| `left` → `totalLabel` | 받을 금액 (30pt) | ③ |",
+           "| `right` → `amounts` | GridLayout(0, 1): 카드·포인트·현금·적립 줄 | ④ |",
+           "| `right` → `modes` | GridLayout(1, 4): 입력 칸 고르기·전액 버튼 | ⑤ |",
+           "| `right` → `keypad` | GridLayout(4, 3): 숫자 키패드 | ⑥ |",
+           "| `buttons` | FlowLayout(RIGHT): 경고 글, [취소], [결제하기] | ⑦ |")
+    L += code(PY, r"JPanel amountRow\(JLabel t, JLabel v\)")
+    L += p("- 한 줄 = GridLayout(1, 2)에 회색 제목 칸 + 흰 값 칸. 칸 사이 간격 1px에 바탕색이 비쳐서 선처럼 보인다 (⑥ 이용 현황과 같은 방법).")
+
+    L += p("### 1-3. 결제 항목 만들기: 이용료 1줄 + 메뉴 줄")
+    L += code(PY, r"void makeItems\(TableUsageDTO usage")
+    L += p("- 첫 줄은 이용료: ⑤ `FeeCalculator.perPerson(분)` × 인원.",
+           "- 메뉴는 ⑥ `OrderDAO.findDetailsByUsage()`로 받은 주문 상세를 **메뉴 번호 + 단가**가 같은 것끼리 합친다 (`LinkedHashMap` 키 `\"3/4500\"`). 여러 번 주문한 아메리카노가 영수증에 한 줄로 나온다.",
+           "- 단가까지 키에 넣은 이유: 그사이 가격이 바뀌었으면 다른 줄로 남겨야 금액이 맞다.")
+
+    L += p("### 1-4. 키패드로 카드·포인트 금액 넣기")
+    L += code(PY, r"void press\(String key\)")
+    L += p("- 지금 고른 칸(`editingCard`)에 숫자를 붙인다: `value * 10 + 숫자`. \"00\"은 `× 100`.",
+           "- `freshInput`: 칸을 바꾸고 처음 누르는 숫자는 **새로 시작**한다 (원래 값 뒤에 붙지 않게).",
+           "- 최대값을 넘으면 최대값으로 자른다: 카드는 받을 금액, 포인트는 `min(보유 포인트, 받을 금액)`.",
+           "- [카드 금액 입력]·[포인트 입력]은 `JToggleButton` + `ButtonGroup`이라 하나만 눌린다. 비회원이면 [포인트 입력]이 꺼져 있다.")
+
+    L += p("### 1-5. 현금은 자동, 넘치면 [결제하기]를 끈다")
+    L += code(PY, r"int point\(\) \{", r"^\s+\}$")
+    L += code(PY, r"void recalc\(\)")
+    L += code(PAD, r"public static int earnRate\(")
+    L += p("- **현금 = 받을 금액 − 포인트 − 카드.** 따로 입력하지 않는다.",
+           "- 현금이 음수면(= 포인트 + 카드가 넘침) 빨간 경고를 쓰고 [결제하기]를 끈다 (② 시연 3단계).",
+           "- 적립 포인트 = (카드 + 현금) × 등급 적립률. 포인트로 낸 금액에는 적립하지 않는다. 일반 1%, 실버 3%, 골드 5%.",
+           "- 키패드·버튼이 무엇을 바꾸든 마지막에 `recalc()` 하나만 부르면 화면 전체가 맞춰진다.")
+
+    L += p("### 1-6. [결제하기]: 트랜잭션 하나에 4개 테이블")
+    L += code(PY, r"void pay\(\)")
+    L += code(PAD, r"public int pay\(PaymentDTO p")
+    L += p("| 순서 | 하는 일 | 테이블 | 누구 코드 |", "|---|---|---|---|",
+           "| ① | 결제 1줄 INSERT, 새 결제 번호 받기 | `payment` | ② |",
+           "| ② | 항목마다 INSERT | `payment_detail` | ② |",
+           "| ③ | 포인트 = 전 − 사용 + 적립, 누적 결제로 등급 다시 계산 | `member` | ② `MemberDAO` |",
+           "| ④ | '결제완료' + 끝난 시각 | `table_usage` | ⑤ `TableUsageDAO.finish(con, …)` |",
+           "| ⑤ | 남은 게임 예약·호출 취소 | `game_rental` | ③ `GameDAO.cancelReservations(con, …)` |")
+    L += p("- 다른 팀원 DAO에도 **같은 `con`을 넘긴다**. 그래서 ③·⑤의 변경까지 한 트랜잭션이고, 어디서든 실패하면 전부 rollback → \"아무것도 저장되지 않았습니다\".",
+           "- 등급은 ①에서 결제를 넣은 **뒤** 누적 합계를 다시 센다. 같은 `con` 안이라 아직 commit 전인 이번 결제도 합계에 들어간다.")
+    L += code(PAD, r"public static String gradeOf\(")
+    L += p("- 누적 30만 원 이상 골드, 10만 원 이상 실버, 그 밖은 일반.")
+
+    L += p("### 1-7. 정리", "",
+           "| 쓴 것 | 어디에 | 왜 |", "|---|---|---|",
+           "| 패널을 만들어 주는 클래스 | `createPanel()` / `open()` | 덮는 화면·팝업 둘 다 |",
+           "| `Consumer<Boolean>` | 결제 끝 알림 | 끝난 뒤 할 일을 부르는 쪽이 정함 |",
+           "| GridLayout(1, 2) / (4, 3) | 반반 / 키패드 | 같은 크기 칸 |",
+           "| JToggleButton + ButtonGroup | 입력 칸 고르기 | 하나만 |",
+           "| `LinkedHashMap` 합치기 | 결제 항목 | 같은 메뉴·단가는 한 줄 |",
+           "| 계산 메서드 `cash()`·`earnPoint()` | 금액 | 값은 저장하지 않고 그때 계산 |",
+           "| 트랜잭션 + `Connection` 넘기기 | 결제 | 4개 테이블을 한 덩어리로 |")
+    L += p("**스스로 확인:**", "",
+           "1. 받을 금액 35,500원, 포인트 1,000, 카드 20,000이면 현금과 (골드 회원) 적립 포인트는?",
+           "2. 결제 트랜잭션 ④에서 이미 '결제완료'인 이용이라 실패하면, ①에서 넣은 결제 줄은 어떻게 될까?",
+           "3. 결제 화면이 `JDialog`를 상속하지 않고 패널만 만드는 이유는?")
+
+    # ------------------------------------------------------------ 2
+    L += p("---", "", f"## {t2}")
+    L += p(img("②송하안_1_회원관리"))
+    L += p("**한 줄 요약:** 위 검색칸에 이름이나 전화번호 뒤 4자리를 칠 때마다 표가 걸러지고, 오른쪽 폼으로 등록·수정·삭제한다. 등급과 포인트는 결제가 바꾸므로 폼에서는 보기만 한다.")
+
+    L += p("### 2-1. 뼈대")
+    L += code(MBP, r"JPanel rightHolder = new JPanel", r"add\(rightHolder, BorderLayout.EAST\)")
+    L += p("생성자가 길어서 마지막 조립 부분만 잘라 왔다. 각 패널을 만드는 코드는 " + link(MBP, find(MBP, r"public MemberPanel\(\)"), find(MBP, r"add\(rightHolder, BorderLayout.EAST\)")) + "에 있다.", "",
+           "| 위치 | 패널 | Layout | 그림 번호 |", "|---|---|---|---|",
+           "| NORTH | `top` 큰 검색칸 | FlowLayout(LEFT) | ① |",
+           "| CENTER | `JScrollPane(table)` | — | ② |",
+           "| EAST | `rightHolder` → NORTH `right` \"회원 정보\" | BorderLayout | ③ |",
+           "| └ | `form` | GridBagLayout: 왼쪽 제목, 오른쪽 입력 | ④ |",
+           "| └ | `buttons` | GridLayout(1, 3): [등록] [수정] [삭제] | ⑤ |")
+    L += code(MBP, r'String\[\] titles = \{"이름 \*"', r"^\s+\}$")
+    L += p("- 제목과 입력칸을 **배열 두 개**에 나란히 두고 `for`문으로 GridBagLayout에 붙인다. 줄이 늘어도 배열에 하나씩만 더하면 된다.",
+           "- 전화번호는 칸 3개 + \"-\" 글자를 `phonePanel`(FlowLayout)로 묶어 한 칸에 넣었다. 성별은 `JRadioButton` 2개 + `ButtonGroup`.",
+           "- `rightHolder`의 NORTH에 넣은 이유: 폼이 오른쪽 칸 높이만큼 늘어나지 않게 (④ 메뉴 관리의 `formHolder`와 같은 방법).")
+
+    L += p("### 2-2. 칠 때마다 검색 + 누적 결제")
+    L += code(MBP, r"public void refresh\(\)")
+    L += code(MBD, r"public List<MemberDTO> search\(")
+    L += p("- `name LIKE '%김%' OR phone3 = '5678'`: 한 칸으로 이름 일부와 전화번호 뒤 4자리를 같이 찾는다.",
+           "- 검색칸 `KeyListener`의 `keyReleased`에서 `refresh()` (③ 게임 관리와 같은 방법).",
+           f"- 누적 결제는 회원 테이블에 저장하지 않고 `payment`에서 `GROUP BY member_id`로 센다 ({at(MBD, r'public Map<Integer, Integer> totalPaidMap')}).")
+
+    L += p("### 2-3. [등록]: 정규식 검사 → 중복 검사 → INSERT")
+    L += code(MBP, r"boolean checkForm\(\)")
+    L += code(MBP, r"void add\(\)")
+    L += p("- `matches(\"[0-9]{4}\")`: **정규식**으로 \"숫자 정확히 4개\"인지 본다. `{2,3}`은 2~3개.",
+           "- 같은 전화번호는 먼저 `isPhoneTaken()`으로 막는다. 그래도 동시에 두 명이 등록하면 DB의 `UNIQUE (phone1, phone2, phone3)`가 막고, 그때 오는 `SQLIntegrityConstraintViolationException`을 따로 `catch`해서 같은 안내를 띄운다.",
+           "- 가입일은 `CURDATE()`, 등급·포인트는 DB 기본값(일반, 0).")
+
+    L += p("### 2-4. [삭제]: 결제 기록은 비회원 결제로 남는다")
+    L += code(MBP, r"void delete\(\)")
+    L += p("- 메뉴·게임·룸은 기록이 있으면 못 지우게 했지만, 회원은 본인이 원하면 지운다 (1차 회의 결정).",
+           "- 스키마에서 `payment.member_id`가 `FOREIGN KEY … ON DELETE SET NULL`이다. 회원을 지우면 DB가 그 회원의 결제를 자동으로 `member_id = NULL`(비회원)로 바꾼다. 결제 금액은 그대로라 매출에는 영향이 없다.")
+
+    L += p("**스스로 확인:**", "",
+           "1. 전화번호 뒤칸에 `12a4`를 넣으면 어느 줄에서 막힐까?",
+           "2. `isPhoneTaken()`으로 이미 막는데 `SQLIntegrityConstraintViolationException`도 잡는 이유는?",
+           "3. 회원을 지운 뒤 결제 내역 화면의 \"회원\" 칸에는 무엇이 보일까?")
+
+    # ------------------------------------------------------------ 3
+    L += p("---", "", f"## {t3}")
+    L += p(img("②송하안_3_결제내역"))
+    L += p("**한 줄 요약:** 기간과 결제 수단으로 결제를 찾고, 한 줄을 고르면 아래에 영수증을 글자로 그려 보여 준다.")
+
+    L += p("### 3-1. 뼈대: JSplitPane")
+    L += code(PH, r"public PaymentHistoryPanel\(\)")
+    L += p("| 위치 | 패널 | Layout | 그림 번호 |", "|---|---|---|---|",
+           "| NORTH | `top` 기간·결제 수단·[조회] | FlowLayout(LEFT) | ① |",
+           "| CENTER | `split` 위 표, 아래 영수증 | **JSplitPane**(VERTICAL_SPLIT) | ② ③ |")
+    L += p("- `JSplitPane`은 두 영역 사이에 **끌어서 크기를 바꾸는 막대**가 있다. `setResizeWeight(0.55)`: 창이 커질 때 위쪽이 55%를 가져간다.",
+           "- 날짜 칸에는 처음부터 오늘 날짜(`LocalDate.now().toString()`)를 넣어 둔다.")
+
+    L += p("### 3-2. 조회: 결제 수단에 따라 WHERE를 붙인다")
+    L += code(PH, r"public void refresh\(\)")
+    L += code(PAD, r"public List<Object\[\]> findList\(")
+    L += p("- 날짜는 `UIUtil.toDate()`로 바꾸고, 잘못됐거나 시작이 끝보다 뒤면 막는다.",
+           "- 결제 수단 \"카드\"면 `AND p.card_amount > 0`처럼 조건 **문자열을 골라 붙인다**. 사용자가 고른 값을 그대로 SQL에 넣지 않고, 정해진 4개 중 하나만 붙이므로 안전하다.",
+           "- `LEFT JOIN member` + `COALESCE(m.name, '비회원')`: 회원이 없는(지워진) 결제도 빠지지 않고 \"비회원\"으로 나온다.")
+
+    L += p("### 3-3. 영수증: String.format으로 줄 맞추기")
+    L += code(PH, r"void showReceipt\(\)")
+    L += p("- `StringBuilder`에 한 줄씩 붙여 `JTextArea`에 넣는다.",
+           "- `%-12s` 왼쪽 정렬 12칸, `%3d` 오른쪽 정렬 3칸, `%,7d` 쉼표 넣고 7칸. 글꼴을 `MONOSPACED`(모든 글자 폭이 같음)로 해야 칸이 맞는다.",
+           f"- 항목은 결제 상세를 메뉴와 JOIN 해서 읽는다 ({at(PAD, r'public List<Object\[\]> findDetails')}).")
+
+    L += p("### 3-4. 정리 (2·3번)", "",
+           "| 쓴 것 | 어디에 | 왜 |", "|---|---|---|",
+           "| GridBagLayout + 배열 `for` | 회원 폼 | 제목·입력을 줄 맞춰 |",
+           "| JRadioButton + ButtonGroup | 성별 | 둘 중 하나 |",
+           "| KeyListener | 회원 검색 | 칠 때마다 조회 |",
+           "| 정규식 `matches()` | 전화번호 | 숫자 개수 검사 |",
+           "| UNIQUE + 예외 `catch` | 전화번호 중복 | DB에서도 한 번 더 |",
+           "| `ON DELETE SET NULL` | 회원 삭제 | 결제는 비회원으로 남김 |",
+           "| JSplitPane | 결제 내역 | 표와 영수증 크기 조절 |",
+           "| `String.format` + MONOSPACED | 영수증 | 칸 맞추기 |")
+    L += p("**스스로 확인:**", "",
+           "1. 결제 수단을 \"포인트\"로 고르면 어떤 결제만 나올까?",
+           "2. 영수증 글꼴을 보통 글꼴로 바꾸면 무엇이 달라질까?")
+
+    # ------------------------------------------------------------ 4
+    L += p("---", "", f"## {t4}", "",
+           "| 내 코드 | 하는 일 | 쓰는 화면 |", "|---|---|---|",
+           f"| {at(PY, r'public static JPanel createPanel')} `PaymentDialog.createPanel()` | 결제 화면 | {uses(r'PaymentDialog\.createPanel\(', (PY,))} |",
+           f"| {at(PY, r'public static boolean open')} `PaymentDialog.open()` | 결제 팝업 | {uses(r'PaymentDialog\.open\(', (PY,))} |",
+           f"| {at(MBD, r'public List<MemberDTO> search')} `MemberDAO.search()` | 회원 찾기 | {uses(r'memberDAO\.search\(|MemberDAO\(\)\.search\(', (MBD, MBP))} |",
+           f"| {at(MBD, r'public MemberDTO findById')} `MemberDAO.findById()` | 회원 한 명 | {uses(r'(memberDAO|MemberDAO\(\))\.findById\(', (MBD, PY))} |")
+    return "\n".join(L)
+
+
+DOCS = [("④박준영.md", doc4), ("⑤서윤채.md", doc5), ("③김은별.md", doc3), ("⑥김하진.md", doc6), ("②송하안.md", doc2)]
 
 if __name__ == "__main__":
     texts = [(name, build()) for name, build in DOCS]
