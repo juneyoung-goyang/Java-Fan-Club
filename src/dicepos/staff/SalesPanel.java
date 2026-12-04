@@ -164,8 +164,10 @@ public class SalesPanel extends JPanel implements Refreshable {
         if (sum == 0) {
             ratioLabel.setText("이용료 / 메뉴 비율: -");
         } else {
+            // fee * 100 이 int 범위(약 21억)를 넘을 수 있어 long으로 계산한다
+            int feePercent = (int) (fee * 100L / sum);
             ratioLabel.setText(String.format("이용료 %s (%d%%)  /  메뉴 %s (%d%%)",
-                    UIUtil.won(fee), fee * 100 / sum, UIUtil.won(menu), 100 - fee * 100 / sum));
+                    UIUtil.won(fee), feePercent, UIUtil.won(menu), 100 - feePercent));
         }
     }
 
