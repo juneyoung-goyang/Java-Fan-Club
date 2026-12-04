@@ -837,10 +837,10 @@ def doc3():
     L += code(KF, r"void alert\(String title")
     L += p("- 직접 만든 모달 JDialog. `DO_NOTHING_ON_CLOSE`로 X를 막아서 손님이 [확인]을 눌러야만 닫힌다.")
 
-    L += p("### 3-5. 창 닫기와 룸 변경은 관리자만")
-    L += code(KF, r"setDefaultCloseOperation\(JFrame.DO_NOTHING_ON_CLOSE\)", r"^\s+\}\);")
-    L += p("- 기본 닫기 동작을 끄고 `windowClosing`에서 관리자 비밀번호를 확인한 뒤 `System.exit(0)`. 손님이 키오스크를 끄지 못한다.",
-           f"- [룸 변경]도 같은 `AuthDialog.confirmAdmin()`({at('common/AuthDialog.java', r'confirmAdmin')}) 뒤에 룸을 다시 고른다.")
+    L += p("### 3-5. 룸 변경은 관리자만")
+    L += code(KF, r"void changeRoom\(\)")
+    L += p(f"- [룸 변경]은 `AuthDialog.confirmAdmin()`({at('common/AuthDialog.java', r'confirmAdmin')})으로 관리자 비밀번호를 확인한 뒤 룸을 다시 고른다.",
+           f"- 창 닫기(X)는 `EXIT_ON_CLOSE`라 비밀번호 없이 바로 프로그램이 끝난다 ({at(KF, r'setDefaultCloseOperation\(JFrame.EXIT_ON_CLOSE\)')}).")
 
     L += p("**스스로 확인:**", "",
            "1. 이용 현황 화면에서 [처음으로]를 눌렀을 때 30초 스레드는 누가, 어떻게 멈출까?",
@@ -1584,7 +1584,7 @@ def doc1():
     L += p("### 5-5. 관리자 확인은 다른 화면에서도")
     L += code(AU, r"public static boolean confirmAdmin\(")
     L += p("- 관리자 확인이 맞으면 `Session.unlockAdmin()`으로 \"지금 관리자 모드\"를 기록한다.",
-           "- 키오스크 시작·끄기·룸 바꾸기(③)는 `AuthDialog.confirmAdmin()`을, POS 메인 화면의 관리자 모드 전환은 `CheckDialog.show(…, ADMIN)`을 바로 부른다 (6번 표).",
+           "- 키오스크 시작·룸 바꾸기(③)는 `AuthDialog.confirmAdmin()`을, POS 메인 화면의 관리자 모드 전환은 `CheckDialog.show(…, ADMIN)`을 바로 부른다 (6번 표).",
            "- `false`를 돌려주는 경우(출근 기록 없음, 권한 없음)는 창을 닫지 않고 빨간 글로 이유만 보여 준다. `true`면 `result`에 직원을 넣고 닫는다.")
 
     L += p("### 5-6. 정리 (1·2·5번)", "",

@@ -22,8 +22,6 @@ import java.awt.Font;
 import java.awt.GridLayout;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
 import java.sql.SQLException;
 import java.util.HashSet;
 import java.util.Set;
@@ -84,14 +82,8 @@ public class KioskFrame extends JFrame {
         // 5초마다 조리완료 음식과 호출된 게임이 있는지 확인해 알림을 띄운다
         new Timer(5000, e -> checkAlerts()).start();
 
-        // 키오스크를 끌 때도 관리자 비밀번호가 필요하다
-        setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
-        addWindowListener(new WindowAdapter() {
-            @Override
-            public void windowClosing(WindowEvent e) {
-                if (AuthDialog.confirmAdmin(KioskFrame.this)) System.exit(0);
-            }
-        });
+        // 창을 닫으면 키오스크 프로그램이 끝난다
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
     }
 
     void showRoom() {
