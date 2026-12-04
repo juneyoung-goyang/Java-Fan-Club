@@ -341,13 +341,595 @@ def doc4():
     return "\n".join(L)
 
 
+def header(title, toc):
+    commit = subprocess.run(["git", "-C", ROOT, "rev-parse", "--short", "HEAD"],
+                            capture_output=True, text=True).stdout.strip()
+    L = []
+    L += p(f"# {title} — 화면은 이렇게 만들었다")
+    L += p("이 문서는 \"이 화면이 어떻게 구현되어 있지?\"를 공부하기 위한 문서다.",
+           "화면마다 **완성 화면 → 뼈대(레이아웃) → 데이터 채우기 → 버튼 동작** 순서로, 실제 코드를 잘라 와서 한 단계씩 설명한다.",
+           "코드 위의 `파일 n~m줄`을 누르면 GitHub에서 그 부분이 열린다.")
+    L += p(f"> 코드 조각은 `DICE-POS` 커밋 `{commit}` 기준이다. 코드를 고쳤으면 `python3 문서/화면설명/코드위치_만들기.py`로 다시 만든다.",
+           ">",
+           "> 바깥 틀(제목 줄·왼쪽 메뉴·가운데 CardLayout)과 `Refreshable`은 [④ 박준영 문서](④박준영.md)의 0번에 있다.")
+    L += p("## 목차", "", *toc)
+    return L
+
+
+def anchor(title):
+    a = title.strip().lower()
+    a = re.sub(r"[^\w\- ]", "", a)
+    return "#" + a.replace(" ", "-")
+
+
+def toc(items):
+    return [f"{i}. [{t}]({anchor(f'{i}. {t}')})" for i, t in items]
+
+
+# =============================================================== ⑤ 서윤채
+TS, TC = "table/TableStatusPanel.java", "table/TableCard.java"
+EU, SU = "table/EndUsageDialog.java", "table/StartUsageDialog.java"
+TSP, FSP = "table/TableSettingPanel.java", "table/FeeSettingPanel.java"
+UD, CD, FD = "table/TableUsageDAO.java", "table/CafeTableDAO.java", "table/FeeSettingDAO.java"
+FC = "common/FeeCalculator.java"
+
+
+def doc5():
+    t1 = "1. 테이블 현황 — TableStatusPanel"
+    t2 = "2. 이용 시작 팝업 — StartUsageDialog"
+    t3 = "3. 이용 종료 — EndUsageDialog"
+    t4 = "4. 테이블 설정 — TableSettingPanel"
+    t5 = "5. 이용 요금 설정 — FeeSettingPanel"
+    t6 = "6. 다른 사람 화면이 쓰는 내 코드"
+    L = header("⑤ 서윤채", toc([(n, t[3:]) for n, t in enumerate([t1, t2, t3, t4, t5, t6], 1)]))
+
+    # ------------------------------------------------------------ 1
+    L += p("---", "", f"## {t1}")
+    L += p(img("⑤서윤채_1_테이블현황"))
+    L += p("**한 줄 요약:** 룸마다 `TableCard`(직접 만든 JPanel)를 격자에 깔고, 카드를 고르면 오른쪽 칸 내용과 버튼 4개가 바뀐다.",
+           "이용 중인 룸은 `table_usage`에서 `status = '이용중'`인 줄로 알아낸다.")
+
+    L += p("### 1-1. 뼈대: CardLayout 안에 BorderLayout")
+    L += code(TS, r"public TableStatusPanel\(\)", r'add\(main, "현황"\)')
+    L += p("| 패널 | Layout | 그림 번호 |", "|---|---|---|",
+           "| `TableStatusPanel` 자신 | **CardLayout**: \"현황\" ↔ \"결제\" 두 장 | — |",
+           "| `main` \"현황\" | BorderLayout(12, 10) | — |",
+           "| `top` → `legend` | BorderLayout → FlowLayout(LEFT) | ① ② |",
+           "| `halves` | GridLayout(1, 2): 왼쪽 카드 격자, 오른쪽 내용 칸 **반반** | — |",
+           "| `grid` | GridLayout(줄 수, 3): `refresh()`에서 룸 수에 맞춰 다시 정함 | ③ ④ |",
+           "| `right` | BorderLayout: CENTER 내용 칸(`detailCard`), SOUTH 버튼 | ⑤ ⑥ ⑦ |",
+           "| `buttons` | GridLayout(2, 2): 큰 버튼 4개 | ⑦ |")
+    L += p("짚어 볼 점:", "",
+           "- 화면 자신이 `super(new CardLayout())`이다. [결제하기]를 누르면 ② 송하안의 결제 화면을 \"결제\" 카드로 붙이고 `show`해서 **테이블 현황 전체를 덮는다** (3-3 참고).",
+           "- `grid`를 `gridHolder`의 NORTH에 한 번 더 넣었다. GridLayout은 칸을 늘려 꽉 채우기 때문에, 룸이 적을 때 카드가 세로로 길쭉해지지 않게 하려는 것.",
+           "- 범례 `chip()`: JLabel은 기본이 투명이라 `setOpaque(true)`를 해야 `setBackground` 색이 보인다.")
+
+    L += p("### 1-2. 카드 한 장: TableCard extends JPanel")
+    L += code(TC, r"public TableCard\(CafeTableDTO")
+    L += p("- JPanel을 **상속해서** 카드 한 장을 클래스로 만들었다. 카드가 룸(`table`)과 이용 정보(`usage`)를 들고 있어서, 클릭됐을 때 어떤 룸인지 바로 안다.",
+           "- 안쪽도 BorderLayout: NORTH 이름·정원(`head`), CENTER 정보 3줄(`info`, GridLayout(3, 1)).",
+           "- 상태에 따라 배경색 3가지: 사용불가 `OFF` 회색 / 빈자리 `EMPTY` 초록 / 이용 중 `USING` 주황. 색은 `static final` 상수라 범례 `chip()`도 같은 색을 쓴다.")
+    L += code(TC, r"public void setSelected\(boolean")
+    L += p("- 고른 카드는 `LineBorder` 4px 테두리. `CompoundBorder`는 테두리 두 개(바깥 선 + 안쪽 여백)를 겹친다.")
+
+    L += p("### 1-3. 데이터 채우기: refresh()")
+    L += code(TS, r"public void refresh\(\)")
+    L += code(UD, r"public List<TableUsageDTO> findActive\(\)")
+    L += p("1. 룸 전체(`CafeTableDAO.findAll`)와 이용 중인 기록(`findActive`)을 읽는다.",
+           "2. 이용 기록을 `HashMap<룸 번호, 이용>`에 넣는다 → 룸마다 `usingMap.get(번호)`로 바로 찾는다. 없으면 `null` = 빈자리.",
+           "3. `grid.removeAll()` 후 카드를 **새로 만들어** 다시 붙인다. 카드마다 `MouseListener`를 달아 클릭하면 `select(card)`.",
+           "4. 붙이고 뗀 뒤에는 `revalidate()`(배치 다시 계산) + `repaint()`(다시 그리기)를 꼭 부른다.",
+           "5. 고르던 룸 번호(`selectedNo`)를 기억해 두었다가 새 카드에서 다시 선택 표시한다.")
+    L += code(TS, r"TableCard makeCard\(")
+    L += code(UD, r"public static int minutesUsed\(")
+    L += p("- 이용 시간은 DB에 저장하지 않고 `Duration.between(입장, 지금)`으로 그때그때 계산한다. 이용료도 `FeeCalculator`로 매번 계산한다 (5-4 참고).")
+
+    L += p("### 1-4. 1분마다 저절로 새로 고침: Thread")
+    L += code(TS, r"void startRefreshThread\(\)")
+    L += p("- 별도 스레드가 `sleep(60_000)`으로 1분씩 쉬었다가 `refresh()`를 부른다. 그래서 카드의 이용 시간·이용료가 계속 올라간다.",
+           "- 화면은 **Swing 스레드(EDT)에서만** 바꿔야 한다. 그래서 바로 `refresh()`를 부르지 않고 `SwingUtilities.invokeLater(this::refresh)`로 EDT에 맡긴다.",
+           "- `setDaemon(true)`: 창을 닫으면 이 스레드도 같이 끝난다.")
+
+    L += p("### 1-5. 카드 고르기와 버튼 켜고 끄기")
+    L += code(TS, r"void select\(TableCard card\)")
+    L += code(TS, r"void updateButtons\(\)")
+    L += p("- 빈자리면 [이용 시작]만, 이용 중이면 [이용 종료]·[요금 계산]만 켠다. 잘못된 버튼은 **처음부터 못 누르게** 한다.")
+
+    L += p("### 1-6. 오른쪽 칸 바꾸기: showDetail() + rows()")
+    L += code(TS, r"void showDetail\(String title")
+    L += code(TS, r"JPanel rows\(String\.\.\. pairs\)")
+    L += p("- 오른쪽 칸은 하나인데 내용은 요약·요금 계산·이용 종료 세 가지다. `detail.removeAll()` 후 새 패널을 붙이는 방식으로 바꿔 끼운다.",
+           "- `rows(\"인원\", \"4명\", \"회원\", \"김민수\")`처럼 **가변 인자(`String...`)**로 제목·값을 번갈아 받아 GridLayout(0, 2) 두 칸 표로 만든다. `0`은 \"줄 수는 알아서\".")
+
+    L += p("### 1-7. [요금 계산]: 같은 메뉴는 한 줄로")
+    L += code(TS, r"void showFee\(\)")
+    L += p("- 1인 요금 × 인원 = 이용료. 음식은 ⑥ `OrderDAO.findDetailsByUsage()`로 이 이용의 주문 상세를 받는다.",
+           "- 같은 메뉴를 여러 번 주문했으면 `LinkedHashMap<메뉴 이름, [수량, 금액]>`에 더해서 한 줄로 합친다. `LinkedHashMap`이라 **넣은 순서대로** 나온다.",
+           "- 이 버튼은 보여 주기만 하고 DB는 바꾸지 않는다.")
+
+    L += p("### 1-8. 정리", "",
+           "| 쓴 것 | 어디에 | 왜 |", "|---|---|---|",
+           "| CardLayout (화면 자신) | 현황 ↔ 결제 | 결제 화면으로 전체를 덮기 |",
+           "| GridLayout(1, 2) / (n, 3) / (2, 2) | 반반 / 카드 격자 / 버튼 | 같은 크기로 나누기 |",
+           "| JPanel 상속 (`TableCard`) | 룸 카드 | 카드가 자기 룸 정보를 들고 있게 |",
+           "| `removeAll` → `add` → `revalidate` / `repaint` | 카드 격자, 오른쪽 칸 | 내용을 통째로 바꾸기 |",
+           "| `HashMap` | 룸 번호 → 이용 중 기록 | 룸마다 빨리 찾기 |",
+           "| Thread + `invokeLater` | 1분 새로 고침 | 화면 변경은 EDT에서 |",
+           "| 가변 인자 `String...` | `rows()` | 제목·값 쌍을 몇 개든 |",
+           "| `LinkedHashMap` | 요금 계산 | 같은 메뉴 합치기, 순서 유지 |")
+    L += p("**스스로 확인:**", "",
+           "1. `refresh()`에서 `revalidate()`를 빼면 어떻게 보일까?",
+           "2. 스레드 안에서 `refresh()`를 바로 부르지 않고 `invokeLater`를 쓰는 이유는?",
+           "3. 카드를 클릭했을 때 어떤 룸인지 어떻게 알까?")
+
+    # ------------------------------------------------------------ 2
+    L += p("---", "", f"## {t2}")
+    L += p(img("⑤서윤채_3_이용시작팝업"))
+    L += p("**한 줄 요약:** 빈 룸에서 [이용 시작]을 누르면 뜨는 모달 팝업. 인원과 회원을 정하면 `table_usage`에 '이용중' 한 줄을 INSERT 한다.")
+
+    L += p("### 2-1. 열고, 닫힐 때까지 기다리기")
+    L += code(SU, r"public static boolean open\(")
+    L += code(TS, r"void startUsage\(\)")
+    L += p("- `APPLICATION_MODAL` 팝업은 `setVisible(true)`에서 **닫힐 때까지 멈춰 있다**. 그래서 다음 줄의 `d.started`는 팝업이 끝난 뒤의 결과다.",
+           "- 입장했으면(`true`) 테이블 현황이 `refresh()` 한다.")
+
+    L += p("### 2-2. 뼈대: GridLayout(0, 2) 폼")
+    L += code(SU, r"StartUsageDialog\(Component parent", r"setContentPane\(root\)")
+    L += p("| 패널 | Layout | 그림 번호 |", "|---|---|---|",
+           "| `root` | BorderLayout: CENTER 폼, SOUTH 버튼 | — |",
+           "| `form` | GridLayout(0, 2): 왼쪽 이름표, 오른쪽 입력 | ① |",
+           "| `peopleRow` | FlowLayout(LEFT): [-] 2명 [+] | ② |",
+           "| `searchRow` | FlowLayout(LEFT): 검색칸 + [회원 검색] | ③ |",
+           "| `memberCombo` | JComboBox | ④ |",
+           "| `buttons` | FlowLayout(RIGHT) | ⑤ |")
+
+    L += p("### 2-3. 인원 [-] [+]: 1명 ~ 정원")
+    L += code(SU, r"void setPeople\(int n\)")
+    L += p("- `Math.max(1, Math.min(정원, n))`: n을 1과 정원 사이로 자른다.",
+           "- 끝에 닿으면 그쪽 버튼을 끈다 → 정원을 넘는 입력을 **화면에서 먼저** 막는다.")
+
+    L += p("### 2-4. 회원 검색과 콤보박스")
+    L += code(SU, r"void searchMember\(\)")
+    L += code(SU, r"static class MemberItem")
+    L += p("- ② 송하안의 `MemberDAO.search()`로 이름 또는 전화번호 뒤 4자리를 찾는다.",
+           "- 콤보에는 문자열 \"비회원\"과 `MemberItem`이 섞여 들어간다. 그래서 타입을 `JComboBox<Object>`로 했다.",
+           "- 콤보는 `toString()`을 화면에 쓴다 → 전화번호 가운데를 `****`로 가려서 보여 준다.",
+           "- 검색칸에서 Enter를 쳐도 검색된다: `JTextField.addActionListener`는 Enter에 불린다.")
+
+    L += p("### 2-5. [이용 시작]: 검사 후 INSERT")
+    L += code(SU, r"void start\(\)")
+    L += code(UD, r"public void start\(int tableNo")
+    L += p("- 고른 것이 `MemberItem`이면 회원 번호, \"비회원\"이면 `null` (`instanceof`로 구분).",
+           "- 팝업이 떠 있는 사이 관리자가 사용불가로 바꿨거나 다른 직원이 먼저 입장시켰을 수 있다. 그래서 저장 직전에 DB에서 **한 번 더** 확인한다.",
+           "- 입장 시각은 `NOW()`로 DB가 넣는다.")
+
+    L += p("**스스로 확인:**", "",
+           "1. 팝업이 모달이 아니면 `open()`은 무엇을 돌려줄까?",
+           "2. `memberId`를 `int`가 아니라 `Integer`로 둔 이유는?")
+
+    # ------------------------------------------------------------ 3
+    L += p("---", "", f"## {t3}")
+    L += p(img("⑤서윤채_2_이용종료"))
+    L += p("**한 줄 요약:** [이용 종료]는 이용료·음식 금액·결제할 금액을 오른쪽 칸에 보여 주고, [결제하기]로 ② 송하안의 결제 화면을 연다. 이 단계에서는 DB를 바꾸지 않는다.")
+
+    L += p("### 3-1. 팝업 클래스지만 내용만 떼어 쓴다")
+    L += code(TS, r"void endUsage\(\)")
+    L += p("- `EndUsageDialog`는 원래 JDialog다. 그런데 내용을 만드는 부분을 `static createContent()`로 따로 빼서, 테이블 현황은 **내용 패널만** 받아 오른쪽 칸에 붙인다.",
+           "- 마지막 인자 `() -> showPayment(usageId)`는 [결제하기]를 눌렀을 때 할 일이다. **할 일을 `Runnable`로 넘겨서**, 팝업에서 쓸 때와 오른쪽 칸에서 쓸 때 동작을 다르게 했다.")
+    L += code(EU, r"EndUsageDialog\(Component parent", r"setContentPane\(root\)")
+
+    L += p("### 3-2. 뼈대와 금액 계산: createContent()")
+    L += code(EU, r"public static JPanel createContent\(")
+    L += p("| 패널 | Layout | 그림 번호 |", "|---|---|---|",
+           "| `root` | BorderLayout(0, 14) | — |",
+           "| `form` NORTH | GridLayout(0, 2): 입장 시각·이용 시간·인원·이용료·음식 금액 | ② |",
+           "| `totalRow` CENTER | BorderLayout: WEST 제목, EAST 금액(28pt) | ③ |",
+           "| `south` SOUTH | BorderLayout: NORTH 경고, CENTER [결제하기] | ④ |")
+    L += p("- 이용료는 `FeeCalculator.perPerson(분) × 인원`, 음식 금액은 ⑥ `OrderDAO.totalByUsage()`.",
+           "- `MatteBorder(2, 0, 0, 0, 색)`: **위쪽에만** 2px 선을 그어 합계 줄을 구분한다.",
+           "- ③ 김은별의 `GameRentalDAO.rentingGames()`로 반납 안 한 게임이 있으면 빨간 경고를 쓰고 [결제하기]를 끈다. JLabel에 `<html>…<br>…</html>`을 쓰면 줄바꿈이 된다.")
+
+    L += p("### 3-3. [결제하기]: CardLayout으로 결제 화면 덮기")
+    L += code(TS, r"void showPayment\(int usageId\)")
+    L += p("- ② `PaymentDialog.createPanel()`이 결제 화면 패널을 만들어 준다. 그것을 \"결제\"라는 이름으로 `add`하고 `show`하면 테이블 현황 전체가 결제 화면으로 바뀐다.",
+           "- 결제가 끝나거나 취소되면 넘겨준 람다가 불린다 → \"현황\"으로 돌아가고 결제 패널을 `remove`한다. 결제했으면(`paid`) `refresh()`로 빈자리가 된 카드를 보여 준다.",
+           "- `holder[0]` 배열: 람다 안에서는 바깥 지역 변수를 바꿀 수 없어서, 아직 만들어지지 않은 패널을 가리키려고 길이 1짜리 배열에 담았다.",
+           f"- 실제로 '결제완료'로 바꾸는 것은 결제 트랜잭션 안에서 부르는 {at(UD, r'public void finish\(Connection con')} `TableUsageDAO.finish(con, …)`다.")
+
+    L += p("**스스로 확인:**", "",
+           "1. [이용 종료]를 눌렀다가 결제를 취소하면 `table_usage`는 어떤 상태일까?",
+           "2. `createContent()`에 `Runnable onPay`를 넘기는 이유는?")
+
+    # ------------------------------------------------------------ 4
+    L += p("---", "", f"## {t4}")
+    L += p(img("⑤서윤채_4_테이블설정"))
+    L += p("**한 줄 요약:** 관리자 창에서 룸을 등록·수정·삭제한다. 이용 기록이 있는 룸은 지우지 않고 '사용불가'로 숨긴다.")
+
+    L += p("### 4-1. 뼈대")
+    L += code(TSP, r"public TableSettingPanel\(\)", r"add\(preview, BorderLayout.SOUTH\)")
+    L += p("| 위치 | 패널 | Layout | 그림 번호 |", "|---|---|---|---|",
+           "| CENTER | `JScrollPane(table)` | — | ① |",
+           "| EAST | `right` \"룸 정보\" (TitledBorder) | BorderLayout, 내용은 NORTH에 | ② |",
+           "| └ | `form` | GridLayout(0, 2) | ③ |",
+           "| └ | `buttons` | GridLayout(2, 2) | ④ |",
+           "| SOUTH | `preview` \"미리보기\" | GridLayout(0, 10): 한 줄에 10개 | ⑤ |")
+    L += p("- 정원은 `JSpinner(SpinnerNumberModel(4, 1, 20, 1))`: 처음 4, 최소 1, 최대 20, 1씩. 숫자가 아닌 값은 아예 못 넣는다.")
+
+    L += p("### 4-2. 표와 미리보기 채우기")
+    L += code(TSP, r"public void refresh\(\)")
+    L += code(TSP, r"void showPreview\(\)")
+    L += code(UD, r"public int countByTable\(")
+    L += p("- 룸마다 `countByTable()`로 이용 기록 수를 센다. 이 숫자로 [삭제]와 번호 변경을 막는다.",
+           "- 미리보기는 이용 중인 룸 번호를 `HashSet`에 넣고 `contains()`로 색을 고른다. 삼항 연산자를 두 번 이어서 색 3가지를 고른다.")
+
+    L += p("### 4-3. 줄 고르기 → 폼 채우기 (`filling` 깃발)")
+    L += code(TSP, r"table.getSelectionModel\(\).addListSelectionListener", r"^\s+\}\);")
+    L += code(TSP, r"void fillForm\(\)")
+    L += p("- 체크박스를 코드로 바꿔도 ItemListener가 불린다. `filling` 깃발로 \"사람이 누른 것\"만 저장하게 했다 (④ 메뉴 관리와 같은 방법).")
+
+    L += p("### 4-4. [추가]·[수정]: readForm()에서 검사")
+    L += code(TSP, r"CafeTableDTO readForm\(int exceptNo\)")
+    L += code(CD, r"public boolean isDuplicate\(")
+    L += p("- `(table_no = ? OR table_name = ?) AND table_no <> ?`: 번호나 이름이 같은 룸을 세되, 수정할 때는 **자기 자신은 빼고** 센다. 추가할 때는 `-1`을 넘겨서 빼는 룸이 없다.")
+    L += code(TSP, r"void edit\(\)")
+    L += p("- 이용 기록이 있는 룸의 **번호**를 바꾸면 지난 기록이 가리키는 룸이 사라진다. 그래서 번호 변경만 막는다.")
+
+    L += p("### 4-5. 사용가능 체크 · [삭제]")
+    L += code(TSP, r"void changeActive\(boolean")
+    L += code(TSP, r"void delete\(\)")
+    L += p("- 지금 손님이 있는 룸은 사용불가로 못 바꾼다. 막을 때는 체크를 다시 켠다 (`filling`으로 감싸서).",
+           "- 이용 기록이 있으면 DELETE 하지 않고 \"사용불가로 바꾸세요\"라고 안내한다. 사용불가 룸은 테이블 현황에서 회색 카드가 되고 고를 수 없다.")
+
+    L += p("**스스로 확인:**", "",
+           "1. `isDuplicate()`에서 `table_no <> ?`가 없으면 [수정] 때 무슨 일이 생길까?",
+           "2. 이용 기록이 있는 룸을 지우는 대신 사용불가로 바꾸는 이유는?")
+
+    # ------------------------------------------------------------ 5
+    L += p("---", "", f"## {t5}")
+    L += p(img("⑤서윤채_5_이용요금설정"))
+    L += p("**한 줄 요약:** 요금은 고치지 않고 **새 줄을 추가**하는 방식이다. 적용 시작일이 지난 줄 중 가장 최근 것이 지금 요금이다.")
+
+    L += p("### 5-1. 뼈대")
+    L += code(FSP, r"public FeeSettingPanel\(\)", r"add\(left, BorderLayout.EAST\)")
+    L += p("| 위치 | 패널 | Layout | 그림 번호 |", "|---|---|---|---|",
+           "| CENTER | `JScrollPane(table)` | — | ① |",
+           "| EAST | `left` \"요금 입력\" (TitledBorder) | BorderLayout | ② |",
+           "| └ NORTH | `form` | GridLayout(0, 2) | ③ |",
+           "| └ CENTER | `buttons` | GridLayout(1, 3) | ④ |",
+           "| └ SOUTH | `exampleLabel` | JLabel | ⑤ |")
+    L += p("- 적용 시작일 칸에는 처음부터 **내일 날짜**(`LocalDate.now().plusDays(1)`)를 넣어 둔다.")
+
+    L += p("### 5-2. 상태 붙이기: 예정 / 적용 중 / 지난 요금")
+    L += code(FSP, r"public void refresh\(\)")
+    L += code(FD, r"public List<FeeSettingDTO> findAll\(\)")
+    L += p("- DAO가 적용일 **최신순**으로 준다. 그래서 위에서부터 보면서",
+           "  - 적용일이 오늘 뒤면 \"예정\"",
+           "  - 오늘 이전 중 처음 만난 것이 \"적용 중\" (`currentFound` 깃발)",
+           "  - 그 뒤는 모두 \"지난 요금\"")
+
+    L += p("### 5-3. 지난 요금은 못 고치게")
+    L += code(FSP, r"void updateButtons\(\)")
+    L += code(FSP, r"void add\(\)")
+    L += p("- 이미 적용된 요금을 고치면 지난 결제 금액과 요금표가 안 맞게 된다. 그래서 [수정]·[삭제]는 \"예정\" 줄에서만 켠다.",
+           "- 버튼을 꺼도 `edit()`·`delete()` 안에서 한 번 더 검사한다 (화면 + 코드 두 겹).",
+           "- 등록도 오늘보다 앞 날짜는 막는다.")
+    L += code(FSP, r"FeeSettingDTO readForm\(int feeId\)")
+    L += p("- `UIUtil.toInt()`·`toDate()`는 잘못된 값이면 예외 대신 `null`을 돌려준다. 그래서 `null`인지만 보면 된다.")
+
+    L += p("### 5-4. 요금 계산 공식: FeeCalculator")
+    L += code(FC, r"public static int perPerson\(int minutes\)")
+    L += p("- `WHERE apply_date <= CURDATE() ORDER BY apply_date DESC LIMIT 1`: 오늘까지 시작된 요금 중 최신 한 줄 = 지금 요금.",
+           "- 넘은 시간 `over`를 추가 단위로 **올림** 나눗셈: `(over + unit - 1) / unit`. 정수 나눗셈은 버림이라, `unit - 1`을 더해서 올림으로 만든다.",
+           "  - 예: 기본 60분, 10분마다 500원, 75분 이용 → over 15 → (15 + 9) / 10 = 2단위 → 3,500 + 1,000 = 4,500원",
+           f"- 오른쪽 아래 예시({at(FSP, r'void showExample\(')})도 같은 공식으로 \"130분이면 얼마\"를 보여 준다.")
+
+    L += p("### 5-5. 정리 (4·5번 관리자 화면)", "",
+           "| 쓴 것 | 어디에 | 왜 |", "|---|---|---|",
+           "| BorderLayout + TitledBorder | 두 화면 | 표는 넓게, 입력은 오른쪽 |",
+           "| GridLayout(0, 2) | 입력 폼 | 이름표·입력칸 두 칸 |",
+           "| JSpinner | 정원 | 숫자만, 범위 안에서 |",
+           "| `filling` 깃발 | 체크박스 | 코드가 바꿀 때 저장 안 되게 |",
+           "| `<> ?` 로 자기 빼기 | 중복 검사 | 수정할 때 자기와 비교 안 하게 |",
+           "| 지우지 않고 상태 바꾸기 | 룸 사용불가, 지난 요금 | 지난 기록 보존 |",
+           "| 올림 나눗셈 | 요금 계산 | 10분 단위 올림 |")
+    L += p("**스스로 확인:**", "",
+           "1. 요금표에 \"예정\" 줄이 있고, 그 날짜가 되면 화면 코드를 하나도 안 바꿔도 새 요금이 적용된다. 왜일까?",
+           "2. `(over + unit - 1) / unit`에서 `- 1`이 없으면 어떤 값이 틀릴까?")
+
+    # ------------------------------------------------------------ 6
+    L += p("---", "", f"## {t6}", "",
+           "| 내 코드 | 하는 일 | 쓰는 화면 |", "|---|---|---|",
+           f"| {at(FC, r'public static int perPerson')} `FeeCalculator.perPerson()` | 1인 이용료 | {uses(r'FeeCalculator\.(perPerson|total)\(', (FC, TS, EU))} |",
+           f"| {at(UD, r'public static int minutesUsed')} `TableUsageDAO.minutesUsed()` | 이용 시간(분) | {uses(r'minutesUsed\(', (UD, TS, EU))} |",
+           f"| {at(UD, r'public TableUsageDTO findActiveByTable')} `TableUsageDAO.findActiveByTable()` | 룸의 지금 이용 | {uses(r'findActiveByTable\(', (UD, TSP, SU))} |",
+           f"| {at(UD, r'public void finish\(Connection')} `TableUsageDAO.finish()` | 결제 때 '결제완료' (결제 트랜잭션 안) | {uses(r'\.finish\(con', (UD,))} |",
+           f"| {at(CD, r'public List<CafeTableDTO> findActive')} `CafeTableDAO.findActive()` | 사용가능 룸 | {uses(r'CafeTableDAO\(\)\.findActive|tableDAO\.findActive', (CD,))} |",
+           f"| {at(EU, r'public static JPanel createContent')} `EndUsageDialog.createContent()` | 이용 종료 내용 | {uses(r'EndUsageDialog\.createContent', (EU,))} |")
+    return "\n".join(L)
+
+
+# =============================================================== ③ 김은별
+GP, GD = "game/GamePanel.java", "game/GameDAO.java"
+GRP, GRD = "game/GameRentalPanel.java", "game/GameRentalDAO.java"
+KR, RD = "game/KioskRecommendPanel.java", "game/RecommendDAO.java"
+KF, KS = "main/KioskFrame.java", "main/KioskScreen.java"
+
+
+def doc3():
+    t1 = "1. 게임 관리 — GamePanel"
+    t2 = "2. 게임 대여·예약 — GameRentalPanel"
+    t3 = "3. 키오스크 첫 화면 — KioskFrame"
+    t4 = "4. 키오스크 게임 추천 — KioskRecommendPanel"
+    t5 = "5. 다른 사람 화면이 쓰는 내 코드"
+    L = header("③ 김은별", toc([(n, t[3:]) for n, t in enumerate([t1, t2, t3, t4, t5], 1)]))
+
+    # ------------------------------------------------------------ 1
+    L += p("---", "", f"## {t1}")
+    L += p(img("③김은별_1_게임관리"))
+    L += p("**한 줄 요약:** 검색칸에 글자를 칠 때마다 표를 다시 읽고, 오른쪽 폼으로 게임을 등록·수정·삭제·폐기한다.",
+           "보유 수량은 폼에서 고칠 수 없다. ④ 발주 입고로만 늘고, [폐기 처리]로만 준다.")
+
+    L += p("### 1-1. 뼈대")
+    L += code(GP, r"public GamePanel\(\)", r"add\(right, BorderLayout.EAST\)")
+    L += p("| 위치 | 패널 | Layout | 그림 번호 |", "|---|---|---|---|",
+           "| NORTH | `top` 검색 줄 | FlowLayout(LEFT) | ① |",
+           "| CENTER | `JScrollPane(table)` | — | ② |",
+           "| EAST | `right` \"게임 정보\" (TitledBorder) | BorderLayout | ③ |",
+           "| └ NORTH | `form` | GridLayout(0, 2) | ④ |",
+           "| └ CENTER | `buttons` | GridLayout(2, 3): 버튼 5개 | ⑤ |",
+           "| └ SOUTH | `stockNote` 안내 | JLabel | — |")
+    L += p("짚어 볼 점:", "",
+           "- 폼 한 칸에 컴포넌트를 여러 개 넣고 싶으면 **작은 패널로 묶어** 한 칸에 넣는다: 인원은 `playerPanel`(FlowLayout: 스피너 ~ 스피너 명), 난이도는 `diffPanel`(BorderLayout: 슬라이더 + ★).",
+           "- 인원은 `JSpinner`, 난이도는 `JSlider(1, 5, 2)`(최소, 최대, 처음 값). 숫자를 직접 치지 않아서 잘못된 값이 들어올 일이 적다.",
+           "- 표 칸 너비는 `getColumnModel().getColumn(i).setPreferredWidth()`로 배열 값대로 정했다.")
+
+    L += p("### 1-2. 칠 때마다 검색: KeyListener")
+    L += code(GP, r"searchField.addKeyListener", r"^\s+\}\);")
+    L += code(GD, r"public List<GameDTO> search\(")
+    L += p("- `keyReleased`: 키를 **뗄 때** 불린다. 그때는 글자가 이미 칸에 들어가 있어서 `getText()`가 방금 친 글자까지 포함한다.",
+           "- `LIKE ?`에 `\"%\" + 검색어 + \"%\"`를 넣어 이름 **어딘가에** 검색어가 있으면 찾는다. 빈칸이면 `%%`라서 전부 나온다.")
+
+    L += p("### 1-3. 표 채우기: 대여 중 수는 따로 센다")
+    L += code(GP, r"public void refresh\(\)")
+    L += code(GD, r"public Map<Integer, Integer> busyMap\(\)")
+    L += p("- 게임 테이블에는 보유 수량(`stock`)만 있다. 지금 나가 있는 수는 `game_rental`에서 '대여중'·'호출'을 `GROUP BY game_id`로 센다.",
+           "- 결과를 `Map<게임 번호, 대여 중 수>`로 받는다. 대여 기록이 없는 게임은 맵에 없으니 `getOrDefault(번호, 0)`.")
+
+    L += p("### 1-4. 난이도 슬라이더 → ★ 글자")
+    L += code(GP, r"public static String stars\(int n\)")
+    L += p("- `\"★★★★★\".substring(0, n) + \"☆☆☆☆☆\".substring(n)`: 3이면 ★ 3개 + ☆ 2개.",
+           "- 슬라이더의 `ChangeListener`가 움직일 때마다 ★ 글자를 바꾼다. `public static`이라 키오스크 추천 화면도 같이 쓴다.")
+
+    L += p("### 1-5. [등록]·[수정]: readForm() 검사")
+    L += code(GP, r"GameDTO readForm\(int gameId, int stock\)")
+    L += code(GP, r"void add\(\)")
+    L += p("- 새 게임은 보유 0개로 등록한다 (`readForm(0, 0)`). [수정]은 원래 보유 수량을 그대로 넘긴다 → 폼에서 수량이 바뀔 일이 없다.",
+           "- [등록]은 처음엔 꺼져 있다. [새로 입력]을 눌러야 켜진다 → 표에서 고른 게임을 실수로 또 등록하지 않게.",
+           "- 같은 이름은 `isNameTaken(이름, 제외할 번호)`로 막는다. 수정할 때는 자기 번호를 빼고 센다.")
+
+    L += p("### 1-6. [삭제]·[폐기 처리]")
+    L += code(GD, r"public boolean hasRecords\(int gameId\)")
+    L += code(GP, r"void discard\(\)")
+    L += code(GD, r"public void discard\(int gameId")
+    L += p("- 대여·추천·발주 기록이 하나라도 있으면 삭제 대신 폐기 처리를 안내한다 (서브쿼리 3개를 더해서 센다).",
+           "- 폐기 수량은 `JOptionPane.showInputDialog`로 받는다. [취소]를 누르면 `null`이 온다.",
+           "- 폐기할 수 있는 수 = 보유 − 대여 중. 손님이 쓰고 있는 게임은 버릴 수 없다.",
+           "- SQL의 `AND stock >= ?`: 수량이 모자라면 0줄이 바뀐다 → DB에서도 음수 재고를 한 번 더 막는다.")
+
+    L += p("### 1-7. 정리", "",
+           "| 쓴 것 | 어디에 | 왜 |", "|---|---|---|",
+           "| KeyListener (`keyReleased`) | 검색칸 | 칠 때마다 다시 조회 |",
+           "| `LIKE '%…%'` | 이름 검색 | 이름 일부로 찾기 |",
+           "| JSpinner / JSlider + ChangeListener | 인원 / 난이도 | 숫자를 고르게 |",
+           "| 작은 패널로 묶기 | 인원·난이도 칸 | 한 칸에 여러 컴포넌트 |",
+           "| `GROUP BY` + `Map` | 대여 중 수 | 게임별 개수 한 번에 |",
+           "| `JOptionPane.showInputDialog` | 폐기 수량 | 간단한 입력 |",
+           "| 삭제 대신 폐기 | 기록 있는 게임 | 지난 기록 보존 |")
+    L += p("**스스로 확인:**", "",
+           "1. `keyPressed`로 바꾸면 검색 결과가 어떻게 달라질까?",
+           "2. `busy.get(번호)` 대신 `getOrDefault(번호, 0)`을 쓴 이유는?",
+           "3. 폼에 보유 수량 입력칸을 두지 않은 이유는?")
+
+    # ------------------------------------------------------------ 2
+    L += p("---", "", f"## {t2}")
+    L += p(img("③김은별_2_게임대여예약"))
+    L += p("**한 줄 요약:** 위에서 게임과 룸을 골라 [대여]하면, 남은 게 있으면 '대여중', 다 나가 있으면 '예약'으로 저장된다.",
+           "반납하면 대기 1번 예약이 자동으로 '호출'이 되고, 직원이 갖다 주면 [전달 완료]로 '대여중'이 된다.")
+    L += p("게임 대여 상태는 이렇게 바뀐다:", "",
+           "```",
+           "예약 ──(앞 사람 반납)──▶ 호출 ──[전달 완료]──▶ 대여중 ──[반납]──▶ 반납",
+           "  └──────[예약 취소]──────┘",
+           "```")
+
+    L += p("### 2-1. 뼈대: 위아래 반반")
+    L += code(GRP, r"public GameRentalPanel\(\)", r"add\(center, BorderLayout.CENTER\)")
+    L += p("| 패널 | Layout | 그림 번호 |", "|---|---|---|",
+           "| `top` | FlowLayout(LEFT): 게임 콤보, 테이블 콤보, [대여] | ① |",
+           "| `center` | GridLayout(2, 1): 위·아래 같은 높이 | — |",
+           "| `rentBox` \"대여 중 · 호출\" | BorderLayout: CENTER 표, SOUTH 버튼 | ③ ④ |",
+           "| `waitBox` \"예약 대기\" | BorderLayout: CENTER 표, SOUTH 버튼 | ⑤ ⑥ |")
+
+    L += p("### 2-2. 콤보박스: Item 클래스")
+    L += code(GRP, r"static class Item")
+    L += code(GRP, r"public void refresh\(\)")
+    L += p("- 콤보에 보이는 글자는 \"스플렌더 (A-2)\"지만, 저장할 때 필요한 건 번호다. `Item`이 둘 다 들고 있고 `toString()`으로 글자만 보여 준다.",
+           "- 게임 콤보에는 보유 1개 이상인 게임만, 테이블 콤보에는 지금 이용 중인 룸만 넣는다. 룸 이름은 ⑤ `CafeTableDAO`에서 `HashMap<번호, 이름>`으로 받아 붙인다.")
+
+    L += p("### 2-3. [대여]: 대여인지 예약인지 DAO가 정한다")
+    L += code(GRP, r"void rent\(\)")
+    L += code(GRD, r"public int available\(Connection con")
+    L += code(GRD, r"public int request\(int gameId")
+    L += p("- 대여 가능 수 = 보유 − ('대여중' + '호출'). '호출'도 빼는 이유: 반납된 게임이 예약자에게 가기로 정해졌기 때문.",
+           "- 1개 이상 남았으면 '대여중'(받은 시각 `NOW()`), 아니면 '예약'으로 INSERT. **SQL 문자열을 삼항 연산자로 고른다.**",
+           "- `RETURN_GENERATED_KEYS`로 새 번호를 받아, 화면이 상태와 대기 순서를 다시 물어본다.")
+    L += code(GRD, r"public int queuePosition\(int rentalId\)")
+    L += p("- 대기 순서 = 같은 게임의 '예약' 중 **나보다 먼저(같거나 이른) 신청한** 줄 수. 같은 테이블을 두 번(a, b) 붙이는 **셀프 조인**이다.")
+
+    L += p("### 2-4. [반납]: 반납 + 다음 예약 호출을 한 트랜잭션으로")
+    L += code(GRD, r"public String returnGame\(int rentalId\)")
+    L += p("1. 이 대여를 '반납'으로. `AND status = '대여중'` + `!= 1`이면 예외 → 이미 반납된 걸 또 반납하지 못한다.",
+           "2. 무슨 게임이었는지 `game_id`를 읽는다.",
+           "3. 같은 게임의 '예약' 중 **가장 먼저 신청한 한 줄**(`ORDER BY request_time LIMIT 1`)을 '호출'로 바꾼다.",
+           "4. 둘 다 되면 `commit`, 하나라도 실패하면 `rollback`. 반납은 됐는데 호출이 안 되는 일이 없다.",
+           "5. 호출한 룸 이름을 돌려주면 화면이 \"Room 4를 호출하세요!\"라고 띄운다. 그 룸의 키오스크는 3-4의 알림으로 안다.")
+    L += code(GRP, r"void handOver\(\)")
+
+    L += p("### 2-5. 5초마다 다시 읽기와 새 예약 알림: Swing Timer")
+    L += code(GRP, r"// 5초마다 다시 읽는다", r"\}\)\.start\(\);")
+    L += code(GRP, r"void checkNewReservations\(\)")
+    L += p("- `javax.swing.Timer`는 정해진 간격마다 리스너를 **EDT에서** 불러 준다. 그래서 스레드와 달리 화면을 바로 바꿔도 된다.",
+           "- `isShowing()`: 이 화면이 지금 보일 때만 표를 다시 읽는다.",
+           "- 마지막으로 본 대여 번호(`lastSeenRentalId`)보다 큰 '예약'이 생기면 새 예약이다 → 키오스크에서 예약하면 카운터 POS에 알림이 뜬다.",
+           "- `alerting` 깃발: 알림창이 떠 있는 동안 5초가 또 지나도 알림을 겹쳐 띄우지 않는다.")
+    L += code(GRP, r"void loadTables\(\)")
+    L += p("- 예약 표의 \"n번째\"는 `order.merge(게임, 1, Integer::sum)`으로 게임마다 1, 2, 3…을 센다 (신청 시각 순으로 받았기 때문).",
+           "- 표를 다시 채우면 선택이 풀리므로, 고르던 줄 번호를 기억했다가 다시 선택한다.")
+
+    L += p("### 2-6. 정리", "",
+           "| 쓴 것 | 어디에 | 왜 |", "|---|---|---|",
+           "| GridLayout(2, 1) + TitledBorder | 두 표 | 위아래 반반, 제목 |",
+           "| `toString()`을 바꾼 `Item` | 콤보박스 | 글자는 보여 주고 번호는 기억 |",
+           "| 상태 값('예약'·'호출'·'대여중'·'반납') | `game_rental.status` | 한 줄이 상태만 바뀌며 이동 |",
+           "| 셀프 조인 | 대기 순서 | 같은 게임의 앞 사람 수 |",
+           "| 트랜잭션 | 반납 | 반납 + 다음 호출을 한 덩어리로 |",
+           "| `javax.swing.Timer` | 5초 갱신 | EDT에서 안전하게 반복 |")
+    L += p("**스스로 확인:**", "",
+           "1. 대여 가능 수를 셀 때 '호출'까지 빼지 않으면 어떤 일이 생길까?",
+           "2. 반납 트랜잭션에서 3번(호출)이 실패하면 1번(반납)은 어떻게 될까?",
+           "3. 여기서는 `Thread` 대신 `javax.swing.Timer`를 썼다. 어떤 점이 편할까?")
+
+    # ------------------------------------------------------------ 3
+    L += p("---", "", f"## {t3}")
+    L += p(img("③김은별_3_키오스크첫화면"))
+    L += p("**한 줄 요약:** 키오스크도 POS처럼 **JFrame + CardLayout** 틀이다. 첫 화면의 카드 3개를 누르면 추천·주문·현황 화면으로 바뀐다.",
+           "세 화면은 `KioskScreen` interface를 구현해서, 틀은 화면 종류를 몰라도 `start()`·`stop()`만 부르면 된다.")
+
+    L += p("### 3-1. 뼈대: 틀과 카드 4장")
+    L += code(KF, r"public KioskFrame\(CafeTableDTO table\)", r"add\(center, BorderLayout.CENTER\)")
+    L += p("| 위치 | 무엇 | 그림 번호 |", "|---|---|---|",
+           "| NORTH | ④ `Theme.logoBar()` 제목 줄 + 오른쪽 `right`(FlowLayout(RIGHT): 룸 이름, [룸 변경], [처음으로]) | ① |",
+           "| CENTER | `center` — CardLayout: \"메인\", \"추천\", \"주문\", \"현황\" | ② |")
+    L += p("- 세 화면 객체는 창을 만들 때 **한 번만** 만들고, 카드로 바꿔 끼운다.",
+           "- 각 화면 생성자에 `this`(키오스크 창)를 넘긴다 → 화면이 끝나면 `kiosk.showHome()`으로 첫 화면에 돌아올 수 있다.")
+
+    L += p("### 3-2. 첫 화면과 서비스 카드")
+    L += code(KF, r"JPanel makeHome\(\)")
+    L += code(KF, r"JPanel serviceCard\(String image")
+    L += p("- `cardRow`는 GridLayout(1, 3): 카드 3개를 같은 너비로.",
+           "- 카드 하나는 BorderLayout: CENTER 그림, SOUTH 제목·설명(GridLayout(2, 1)).",
+           "- 그림은 `getResource(\"/dicepos/images/game.png\")`로 **클래스 경로에서** 찾는다. 그래서 어느 폴더에서 실행해도 그림이 보인다. 못 찾으면(`null`) 빈 JLabel.",
+           "- 그림을 `GridBagLayout` 패널에 넣은 이유: GridBagLayout은 하나만 넣으면 **가운데**에 둔다.",
+           "- 버튼이 아니라 JPanel이라 `MouseListener`로 클릭을 받는다. 카드마다 열 화면 이름(`screen`)을 기억한다.")
+
+    L += p("### 3-3. 화면 열고 닫기: KioskScreen interface")
+    L += code(KS, r"public interface KioskScreen")
+    L += code(KF, r"void open\(String screen\)")
+    L += code(KF, r"public void showHome\(\)")
+    L += p("- 입장 등록이 없는 룸이면 화면을 열지 않고 \"직원에게 요청\"을 안내한다. 이용 중인지는 ⑤ `findActiveByTable()`로 확인.",
+           "- 열 때 `current.start(usage)`: 각 화면이 이 이용 정보(인원·회원)로 자기를 준비한다. 추천 화면은 인원을 입장 인원으로 맞추고, 이용 현황은 30초 스레드를 시작한다.",
+           "- 닫을 때 `current.stop()`: 이용 현황의 스레드를 멈추는 등 정리. ④의 `Refreshable`과 같은 **다형성** 방식이다.")
+
+    L += p("### 3-4. 5초마다 알림 확인")
+    L += code(KF, r"void checkAlerts\(\)")
+    L += p("- ⑥ `OrderDAO.findReady()`(조리완료 주문)와 `GameRentalDAO.findCalled()`(호출된 게임)를 5초마다 본다.",
+           "- 이미 띄운 번호는 `HashSet`에 넣어 둔다. `Set.add()`는 **새로 들어갔을 때만 true** → 같은 알림을 두 번 띄우지 않는다.",
+           "- 처음 보는 이용(`firstLook`)이면 이미 나와 있던 주문은 알림 없이 기억만 한다. 키오스크를 켜자마자 옛 알림이 쏟아지지 않게.")
+    L += code(KF, r"void alert\(String title")
+    L += p("- 직접 만든 모달 JDialog. `DO_NOTHING_ON_CLOSE`로 X를 막아서 손님이 [확인]을 눌러야만 닫힌다.")
+
+    L += p("### 3-5. 창 닫기와 룸 변경은 관리자만")
+    L += code(KF, r"setDefaultCloseOperation\(JFrame.DO_NOTHING_ON_CLOSE\)", r"^\s+\}\);")
+    L += p("- 기본 닫기 동작을 끄고 `windowClosing`에서 관리자 비밀번호를 확인한 뒤 `System.exit(0)`. 손님이 키오스크를 끄지 못한다.",
+           f"- [룸 변경]도 같은 `AuthDialog.confirmAdmin()`({at('common/AuthDialog.java', r'confirmAdmin')}) 뒤에 룸을 다시 고른다.")
+
+    L += p("**스스로 확인:**", "",
+           "1. 이용 현황 화면에서 [처음으로]를 눌렀을 때 30초 스레드는 누가, 어떻게 멈출까?",
+           "2. `shownOrders`를 `List`로 바꾸면 무엇을 더 써야 할까?")
+
+    # ------------------------------------------------------------ 4
+    L += p("---", "", f"## {t4}")
+    L += p(img("③김은별_4_키오스크게임추천"))
+    L += p("**한 줄 요약:** 인원·난이도·시간·장르를 고르면 **SQL 조건 하나로** 맞는 게임을 찾아 카드로 보여 준다. 고르면 대여(재고 있음) 또는 예약(재고 없음)으로 신청된다.")
+
+    L += p("### 4-1. 뼈대")
+    L += code(KR, r"// 왼쪽 칸은 제목, 오른쪽 칸은 고르는 버튼", r"add\(south, BorderLayout.SOUTH\)")
+    L += p("| 위치 | 패널 | Layout | 그림 번호 |", "|---|---|---|---|",
+           "| NORTH | `north` 조건 묶음 | BorderLayout: NORTH 질문, CENTER 조건, EAST [추천받기] | ① |",
+           "| └ CENTER | `conditions` | **GridBagLayout**: 왼쪽 제목, 오른쪽 고르는 줄 | ② |",
+           "| └ EAST | `searchHolder` | GridBagLayout (버튼을 가운데에) | ③ |",
+           "| CENTER | `resultHolder` → NORTH `resultGrid` | GridLayout(0, 3): 3개씩 | ④ ⑤ |",
+           "| SOUTH | `south` | BorderLayout: 지난 추천 + [이전] 1/n [다음] | ⑥ |")
+    L += p("- 조건 4줄을 `for`문으로 붙인다. 제목은 `gridx = 0`, 고르는 줄은 `gridx = 1` + `weightx = 1` + `fill = HORIZONTAL`(가로로 늘리기).",
+           "- 키오스크는 손가락으로 누르니 버튼을 크게(`setPreferredSize`) 만들었다.")
+
+    L += p("### 4-2. 조건 고르기: 토글 버튼과 Runnable")
+    L += code(KR, r"void addToggle\(JPanel row")
+    L += code(KR, r"JPanel timeRow = new JPanel", r"for \(String g : GamePanel.GENRES\)")
+    L += p("- 같은 줄 버튼은 하나의 `ButtonGroup`에 넣어 **하나만** 눌리게 한다.",
+           "- 버튼마다 \"눌렸을 때 할 일\"을 `Runnable` 람다로 넘긴다: `() -> maxMinutes = 30`. 그래서 버튼마다 리스너 클래스를 따로 만들 필요가 없다.",
+           "- 인원 [-] [+]는 숨긴 `JSpinner`의 모델에 `getPreviousValue()`/`getNextValue()`를 물어본다. 범위(1~6) 끝이면 `null`이 와서 더 안 움직인다.")
+
+    L += p("### 4-3. [추천받기]: SQL 한 줄로 거르기")
+    L += code(KR, r"void recommend\(\)")
+    L += code(GD, r"public List<GameDTO> recommend\(int people")
+    L += p("| 조건 | SQL | 뜻 |", "|---|---|---|",
+           "| 재고 | `stock >= 1` | 가게에 있는 게임 |",
+           "| 인원 | `min_player <= ? AND max_player >= ?` | 우리 인원이 최소~최대 사이 |",
+           "| 난이도 | `difficulty <= ?` | 고른 난이도 **이하** |",
+           "| 시간 | `(? = 0 OR play_min <= ?)` | \"상관없음\"(0)이면 조건 없음 |",
+           "| 장르 | `(? = '전체' OR genre = ?)` | \"전체\"면 조건 없음 |")
+    L += p("- `(? = 0 OR …)` 모양은 ④ 메뉴 관리의 `(? = '전체' OR …)`와 같은 방법: 값 하나를 두 번 넣어서 **조건을 켜고 끈다**.",
+           "- 추천한 게임은 `recommend` 테이블에 전부 기록한다 (`chosen = 0`). 나중에 고르면 1로 바꾼다 → 많이 추천된 게임·실제로 고른 비율을 셀 수 있다.")
+
+    L += p("### 4-4. 결과 카드와 페이지")
+    L += code(KR, r"void showPage\(int newPage\)")
+    L += code(KR, r"JPanel makeCard\(GameDTO g, int available\)")
+    L += p("- 한 페이지 6개: `i`가 `page * 6`부터 `(page + 1) * 6` 전까지. 전체 페이지 수는 올림 나눗셈 `(개수 + 5) / 6`.",
+           "- 카드 색과 글자가 재고에 따라 다르다: 있으면 초록 \"현재 재고 n개\", 없으면 주황 \"(예약 가능)\".",
+           "- 재고가 없으면 [이 게임 할래요]를 누를 때 먼저 \"예약하시겠습니까?\"를 묻는다.")
+
+    L += p("### 4-5. [이 게임 할래요]: 직원 화면과 같은 DAO")
+    L += code(KR, r"void choose\(GameDTO g\)")
+    L += p("- 2번 직원 화면과 **같은 `GameRentalDAO.request()`**를 쓴다. 손님이 키오스크에서 하든 직원이 POS에서 하든 같은 규칙으로 저장된다.",
+           "- 끝나면 `kiosk.showHome()`으로 첫 화면에 돌아간다. 예약이면 직원 POS의 5초 Timer가 알아채고 알림을 띄운다 (2-5).")
+
+    L += p("### 4-6. 정리", "",
+           "| 쓴 것 | 어디에 | 왜 |", "|---|---|---|",
+           "| GridBagLayout | 조건 4줄 | 제목은 좁게, 버튼 줄은 넓게 |",
+           "| JToggleButton + ButtonGroup | 시간·장르 | 하나만 고르기 |",
+           "| `Runnable` 람다 넘기기 | `addToggle()` | 버튼마다 할 일을 다르게 |",
+           "| `(? = 값 OR 조건)` | 추천 SQL | 조건 켜고 끄기 |",
+           "| 페이지 나누기 | 결과 | 6개씩, 이전·다음 |",
+           "| 같은 DAO 재사용 | 키오스크·POS 대여 | 같은 규칙 |",
+           "| `KioskScreen` 구현 | `start()` | 입장 인원·회원으로 준비 |")
+    L += p("**스스로 확인:**", "",
+           "1. 장르 SQL을 `genre = ?` 하나로만 쓰면 \"전체\"를 고를 때 어떻게 될까?",
+           "2. 결과가 8개면 페이지는 몇 개이고, 2페이지에는 몇 개가 보일까?",
+           "3. 키오스크에서 예약하면 직원 POS는 어떻게 알게 될까?")
+
+    # ------------------------------------------------------------ 5
+    L += p("---", "", f"## {t5}", "",
+           "| 내 코드 | 하는 일 | 쓰는 화면 |", "|---|---|---|",
+           f"| {at(GD, r'public List<GameDTO> findAll')} `GameDAO.findAll()` | 게임 목록 | {uses(r'GameDAO\(\)\.findAll', (GD, GRP))} |",
+           f"| {at(GD, r'public void increaseStock')} `GameDAO.increaseStock()` | 입고 때 보유 수량 더하기 (④ 입고 트랜잭션 안) | {uses(r'gameDAO\.increaseStock\(|GameDAO\(\)\.increaseStock\(', (GD,))} |",
+           f"| {at(GD, r'public void cancelReservations')} `GameDAO.cancelReservations()` | 결제 때 남은 예약 취소 (② 결제 트랜잭션 안) | {uses(r'cancelReservations\(', (GD,))} |",
+           f"| {at(GRD, r'public List<String> rentingGames')} `GameRentalDAO.rentingGames()` | 반납 안 한 게임 | {uses(r'rentingGames\(', (GRD,))} |",
+           f"| {at(GRD, r'public List<Object\[\]> findCalled')} `GameRentalDAO.findCalled()` | 호출된 게임 (키오스크 알림) | {uses(r'findCalled\(', (GRD,))} |",
+           f"| {at(GP, r'public static String stars')} `GamePanel.stars()` | 난이도 ★ 글자 | {uses(r'GamePanel\.stars\(', (GP,))} |",
+           f"| {at(KS, r'public interface KioskScreen')} `KioskScreen` | 키오스크 화면 약속 | {uses(r'implements .*KioskScreen', (KS,))} |")
+    return "\n".join(L)
+
+
+DOCS = [("④박준영.md", doc4), ("⑤서윤채.md", doc5), ("③김은별.md", doc3)]
+
 if __name__ == "__main__":
-    text = doc4()
+    texts = [(name, build()) for name, build in DOCS]
     if missing:
         print("소스에서 찾지 못한 코드가 있어 문서를 만들지 않았습니다:")
         for m in missing:
             print("  -", m)
         sys.exit(1)
-    with open(os.path.join(OUT_DIR, "④박준영.md"), "w", encoding="utf-8") as f:
-        f.write(text)
-    print("④박준영.md 를 만들었습니다.")
+    for name, text in texts:
+        with open(os.path.join(OUT_DIR, name), "w", encoding="utf-8") as f:
+            f.write(text)
+        print(name, "를 만들었습니다.")
