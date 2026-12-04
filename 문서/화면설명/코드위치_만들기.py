@@ -1340,7 +1340,277 @@ def doc2():
     return "\n".join(L)
 
 
-DOCS = [("④박준영.md", doc4), ("⑤서윤채.md", doc5), ("③김은별.md", doc3), ("⑥김하진.md", doc6), ("②송하안.md", doc2)]
+# =============================================================== ① 김재민
+SP, SDL, SD = "staff/StaffPanel.java", "staff/StaffDialog.java", "staff/StaffDAO.java"
+PWU, WS, WL, SLD = "staff/PasswordUtil.java", "staff/WorkSalaryPanel.java", "staff/WorkLogDAO.java", "staff/SalaryDAO.java"
+SLP, SLDAO, BC = "staff/SalesPanel.java", "staff/SalesDAO.java", "staff/BarChart.java"
+CK, AU = "staff/CheckDialog.java", "common/AuthDialog.java"
+
+
+def doc1():
+    t1 = "1. 직원 관리 — StaffPanel"
+    t2 = "2. 직원 정보 팝업 — StaffDialog"
+    t3 = "3. 근무·급여 관리 — WorkSalaryPanel"
+    t4 = "4. 매출 관리 — SalesPanel"
+    t5 = "5. 출근·퇴근·관리자 확인 창 — CheckDialog"
+    t6 = "6. 다른 사람 화면이 쓰는 내 코드"
+    L = header("① 김재민", toc([(n, t[3:]) for n, t in enumerate([t1, t2, t3, t4, t5, t6], 1)]))
+
+    # ------------------------------------------------------------ 1
+    L += p("---", "", f"## {t1}")
+    L += p(img("①김재민_1_직원관리"))
+    L += p("**한 줄 요약:** 위 토글 버튼(전체/정규직/시간제)과 검색칸으로 직원을 걸러 표에 보여 주고, 아래 버튼으로 추가·변경·퇴사 처리·메모를 한다. 직원은 지우지 않고 '퇴사'로만 바꾼다.")
+
+    L += p("### 1-1. 뼈대")
+    L += code(SP, r"JPanel top = new JPanel\(new FlowLayout", r"add\(bottom, BorderLayout.SOUTH\)")
+    L += p("| 위치 | 패널 | Layout | 그림 번호 |", "|---|---|---|---|",
+           "| (전체) | `StaffPanel` | BorderLayout(0, 8) | — |",
+           "| NORTH | `top` 토글 3개 + 검색칸 | FlowLayout(LEFT) | ① |",
+           "| CENTER | `JScrollPane(table)` | — | ② |",
+           "| SOUTH | `bottom` [추가] [변경] [퇴사 처리] [메모 보기] | FlowLayout(LEFT) | ③ |")
+    L += p("- 토글 버튼 3개는 `for`문으로 만든다. `JToggleButton` + `ButtonGroup`이라 하나만 눌리고, 누르면 `typeFilter`를 바꾸고 `refresh()`.",
+           "- 람다 안에서 `type`을 쓸 수 있는 것은 `for (String type : …)`의 `type`이 반복마다 새 변수이기 때문이다.",
+           "- 상태 칸(10번 열)에는 **셀 렌더러**를 붙였다. 표가 칸을 그릴 때마다 `getTableCellRendererComponent()`를 부르는데, 값이 \"퇴사\"면 빨간 굵은 글씨로 바꿔 돌려준다.")
+
+    L += p("### 1-2. 조회: '전체'면 조건을 끄는 SQL")
+    L += code(SP, r"public void refresh\(\)")
+    L += code(SD, r"public List<StaffDTO> find\(")
+    L += p("- `(? = '전체' OR emp_type = ?)`: 첫 물음표에 \"전체\"가 들어가면 앞이 참이라 고용 형태를 보지 않는다. SQL을 두 개 만들지 않고 하나로 쓴다.",
+           "- `ORDER BY (status = '퇴사')`: 퇴사면 1, 아니면 0이라 **재직자가 먼저** 나온다.")
+
+    L += p("### 1-3. [퇴사 처리]: DELETE 대신 UPDATE")
+    L += code(SP, r"void retire\(\)")
+    L += p(f"- 직원은 근무 기록·급여·결제와 연결돼 있어서 지우지 않는다. `status = '퇴사'`로만 바꾼다 ({at(SD, r'public void retire')}).",
+           "- 퇴사자는 표에 남지만 로그인·출근이 막힌다 (5-3).",
+           f"- [메모 보기]는 `MemoDialog`: 500자까지 쓰고 `updateMemo()`로 저장 ({at('staff/MemoDialog.java', r'memo.length\(\) > 500')}).")
+
+    L += p("**스스로 확인:**", "",
+           "1. \"정규직\" 토글을 누르고 검색칸에 `kim`을 치면 SQL의 물음표 4개에는 각각 무엇이 들어갈까?",
+           "2. 퇴사 처리를 DELETE로 했다면 어떤 화면에서 문제가 생길까?")
+
+    # ------------------------------------------------------------ 2
+    L += p("---", "", f"## {t2}")
+    L += p(img("①김재민_2_직원정보팝업"))
+    L += p("**한 줄 요약:** [추가]·[변경]이 같은 팝업을 쓴다. 입력을 차례로 검사하고, 비밀번호는 솔트를 붙여 SHA-256으로 바꿔서 저장한다.")
+
+    L += p("### 2-1. 하나의 팝업으로 추가·변경")
+    L += code(SDL, r"public static boolean open\(Component parent")
+    L += p("- `old == null`이면 추가, 아니면 변경. 제목·비밀번호 칸 이름·재직 상태 줄이 `old`에 따라 달라진다.",
+           "- `APPLICATION_MODAL`이라 `setVisible(true)`에서 창이 닫힐 때까지 멈춘다. 닫힌 뒤 `saved`를 돌려주면, 부른 쪽(`StaffPanel`)은 `true`일 때만 표를 새로 읽는다.")
+
+    L += p("### 2-2. 뼈대: GridLayout(0, 2) + addRow")
+    L += code(SDL, r"JPanel form = new JPanel\(new GridLayout\(0, 2", r'addRow\(form, "주소", addressField\)')
+    L += code(SDL, r"void addRow\(JPanel form")
+    L += p("| 패널 | Layout | 그림 번호 |", "|---|---|---|",
+           "| `form` | GridLayout(0, 2): 왼쪽 제목, 오른쪽 입력. 행 수 0 = 넣는 만큼 | ① |",
+           "| `phonePanel` | FlowLayout: 칸 3개 + \" - \" | ② |",
+           "| `rolePanel` | JRadioButton 2개 + ButtonGroup | ③ |",
+           "| `typeCombo` | JComboBox 정규직/시간제 | ④ |",
+           "| `wageField` / `monthlyField` | 시급 / 월 기본급 | ⑤ |",
+           "| `dayPanel` | FlowLayout: 요일 JCheckBox 7개 | ⑥ |",
+           "| `buttons` | FlowLayout(RIGHT): [저장] [취소] | ⑦ |")
+    L += p("- `addRow()`는 제목 `JLabel`과 입력 칸을 한 번에 넣는다. GridLayout은 넣는 순서대로 왼→오른쪽, 위→아래로 채우므로 두 개씩 넣으면 한 줄이 된다.")
+
+    L += p("### 2-3. 고용 형태에 따라 칸 켜고 끄기")
+    L += code(SDL, r"void updateTypeFields\(\)")
+    L += p("- `typeCombo`의 `ItemListener`에서 `SELECTED`일 때만 부른다 (바뀔 때 해제·선택 두 번 오기 때문).",
+           "- 시간제면 시급만, 정규직이면 월 기본급만 쓸 수 있다. 못 쓰는 칸은 `setEnabled(false)`로 회색.")
+
+    L += p("### 2-4. [저장]: 검사 순서")
+    L += code(SDL, r"boolean isDigits\(String text")
+    L += code(SDL, r"void save\(\)")
+    L += p("| 순서 | 검사 | 막히면 |", "|---|---|---|",
+           "| 1 | 이름·아이디가 비었나 | 입력하세요 |",
+           "| 2 | 전화번호가 숫자 2~3 / 3~4 / 4자리인가 (`isDigits`, 정규식) | 숫자만 |",
+           "| 3 | 추가인데 비밀번호가 비었나 | 입력하세요 |",
+           "| 4 | 비밀번호 = 확인 | 다릅니다 |",
+           "| 5 | 4자 이상 | 짧습니다 |",
+           f"| 6 | 시급 ≥ 최저시급 `MIN_WAGE` ({at(SDL, r'public static final int MIN_WAGE')}) | 최저시급 이상 |",
+           "| 7 | 입사일이 날짜인가 | 형식 |",
+           "| 8 | 아이디 중복 (`isLoginIdTaken(아이디, 내 번호)`) | 이미 쓰는 아이디 |")
+    L += p("- 근무 요일은 체크된 것만 `\"월,수,금\"`처럼 쉼표로 이어 한 칸에 저장한다.",
+           "- 중복 검사에 **내 번호**를 넘기는 이유: 변경할 때 아이디를 그대로 두면 나 자신과 겹치므로, 나는 빼고 센다.")
+
+    L += p("### 2-5. 비밀번호는 솔트 + SHA-256")
+    L += code(PWU, r"public static String newSalt\(\)")
+    L += code(PWU, r"public static String hash\(String password")
+    L += code(SD, r"public void update\(StaffDTO s\)")
+    L += p("- 비밀번호 그대로가 아니라 `SHA-256(솔트 + 비밀번호)` 64자리를 저장한다. 해시는 되돌릴 수 없어서 DB가 새어도 비밀번호를 바로 알 수 없다.",
+           "- **솔트**: 직원마다 다른 무작위 16자리. 같은 비밀번호 `1234`라도 직원마다 해시가 달라진다.",
+           "- 변경 때 새 비밀번호 칸을 비우면 `update()`가 `password = ?, salt = ?`를 SQL에 **붙이지 않는다**. 그래서 원래 비밀번호가 그대로 남는다.",
+           "- 로그인 때는 저장된 솔트로 다시 해시해서 비교한다 (5-2).")
+
+    L += p("**스스로 확인:**", "",
+           "1. 두 직원이 비밀번호를 똑같이 `1234`로 정하면 DB의 `password` 칸은 같을까?",
+           "2. 시간제를 고르고 시급에 9,000을 넣으면 몇 번째 검사에서 막힐까?",
+           "3. 변경 팝업에서 아이디를 그대로 두고 저장해도 \"이미 쓰는 아이디\"가 뜨지 않는 이유는?")
+
+    # ------------------------------------------------------------ 3
+    L += p("---", "", f"## {t3}")
+    L += p(img("①김재민_3_근무급여관리"))
+    L += p("**한 줄 요약:** 직원과 월을 고르면 왼쪽에 그달 출퇴근 기록, 오른쪽에 급여 계산이 나온다. 급여를 확정하면 그달 기록은 더 고칠 수 없다.")
+
+    L += p("### 3-1. 뼈대: JSplitPane 좌우")
+    L += code(WS, r"JPanel logButtons = new JPanel", r"add\(split, BorderLayout.CENTER\)")
+    L += p("생성자 앞부분(위 조회 줄)과 버튼 연결은 " + link(WS, find(WS, r"public WorkSalaryPanel\(\)"), block_end(WS, find(WS, r"public WorkSalaryPanel\(\)"))) + "에 있다.", "",
+           "| 위치 | 패널 | Layout | 그림 번호 |", "|---|---|---|---|",
+           "| NORTH | `top` 직원 콤보 + 월 + [조회] | FlowLayout(LEFT) | ① |",
+           "| CENTER | `split` | **JSplitPane**(HORIZONTAL_SPLIT), 왼쪽 60% | ② |",
+           "| └ 왼쪽 | `left` \"근무 기록 (work_log)\" 표 | BorderLayout + TitledBorder | ③ |",
+           "| └ 왼쪽 아래 | `logButtons` [시간 수정] [기록 삭제] | FlowLayout | ④ |",
+           "| └ 오른쪽 | `right` \"급여 계산\" → `form` + `warnLabel` | GridLayout(0, 2) | ⑤ |",
+           "| └ 오른쪽 아래 | `salaryButtons` [급여 확정] [지급 완료 처리] | FlowLayout | ⑥ |")
+    L += p("- `setResizeWeight(0.6)`: 창이 커질 때 늘어난 폭의 60%를 왼쪽 표가 가져간다.",
+           "- 추가 수당은 `JSpinner`. `ChangeListener`로 값이 바뀔 때마다 `showTotal()`이 지급액을 다시 쓴다.")
+
+    L += p("### 3-2. 실근무 시간: 휴게 시간 빼기")
+    L += code(WL, r"public static int workMinutes\(")
+    L += p("- 근로기준법대로 8시간 이상이면 1시간, 4시간 이상이면 30분을 뺀다.",
+           f"- 퇴근을 찍을 때 계산해서 `work_minutes` 칸에 저장한다 ({at(WL, r'public int clockOut\(')}).")
+
+    L += p("### 3-3. 그달 기록 읽고 급여 계산")
+    L += code(WS, r"void load\(\)")
+    L += p("- 퇴근을 안 찍은 날은 `missing`으로 세고 합계에서 뺀다. 빨간 `warnLabel`로 알려 준다.",
+           "- **이미 확정된 달**이면 `salary` 테이블에 저장된 값을 그대로 보여 준다 (나중에 시급이 바뀌어도 그달 급여는 그대로).",
+           "- 확정 전이면 그때 계산: 시간제는 `분 × 시급 / 60`, 정규직은 월 기본급.")
+    L += code(WS, r"void setButtons\(\)")
+    L += p("- 확정된 달이면 시간 수정·삭제·추가 수당·확정이 모두 꺼진다. [지급 완료 처리]는 확정됐고 '미지급'일 때만 켜진다.",
+           "- 버튼을 켜고 끄는 규칙을 **한 메서드**에 모아서, 무엇을 하든 마지막에 `setButtons()`만 부른다.")
+
+    L += p("### 3-4. [시간 수정]: 팝업 안에 패널 넣기")
+    L += code(WS, r"void editTime\(\)")
+    L += p("- `JOptionPane.showConfirmDialog()`의 메시지 자리에 문자열 대신 **패널**(GridLayout)을 넣으면 입력 칸 여러 개짜리 팝업이 된다.",
+           "- `LocalDateTime.parse()`가 실패하면 형식 오류. 퇴근이 출근보다 앞이거나 사유가 비었으면 막는다.",
+           "- 사유는 `note` 칸에 남는다. 누가 왜 고쳤는지 기록하기 위해서다.")
+
+    L += p("### 3-5. [급여 확정]: UNIQUE로 두 번 확정 막기")
+    L += code(WS, r"void confirmSalary\(\)")
+    L += p("- 달이 끝나기 전에는 확정할 수 없다.",
+           "- `salary` 테이블은 `UNIQUE (staff_id, pay_month)`. 같은 달을 또 넣으면 DB가 `SQLIntegrityConstraintViolationException`을 던지고, 그것을 잡아 \"이미 확정된 달입니다.\"를 띄운다.",
+           f"- 지급 완료는 `status = '지급완료', pay_date = CURDATE()` ({at(SLD, r'public void markPaid')}).")
+
+    L += p("**스스로 확인:**", "",
+           "1. 09:00 출근 18:00 퇴근이면 `work_minutes`는?",
+           "2. 시급 11,000원 시간제 직원이 한 달 6,000분 일했으면 기본 급여는?",
+           "3. 급여를 확정한 뒤 직원 시급을 올리면 그달 급여 화면은 바뀔까?")
+
+    # ------------------------------------------------------------ 4
+    L += p("---", "", f"## {t4}")
+    L += p(img("①김재민_4_매출관리"))
+    L += p("**한 줄 요약:** 기간을 정하면 위 숫자 카드 4개, 가운데 기간별 표와 막대그래프, 아래 메뉴 판매 순위가 한 번에 바뀐다. 그래프는 라이브러리 없이 직접 그린다.")
+
+    L += p("### 4-1. 뼈대")
+    L += code(SLP, r"JPanel cards = new JPanel\(new GridLayout\(1, 4", r"add\(rankBox, BorderLayout.SOUTH\)")
+    L += code(SLP, r"JPanel card\(String title, JLabel value\)")
+    L += p("| 위치 | 패널 | Layout | 그림 번호 |", "|---|---|---|---|",
+           "| NORTH → NORTH | `condition` 일별/월별 + 기간 + [조회] | FlowLayout(LEFT) | ① |",
+           "| NORTH → CENTER | `cards` 숫자 카드 4개 | GridLayout(1, 4) | ② |",
+           "| CENTER 왼쪽 | `periodBox` 기간별 매출 표 | GridLayout(1, 2) | ③ |",
+           "| CENTER 오른쪽 | `chartBox` → `BarChart` | 〃 | ④ |",
+           "| SOUTH | `rankBox` 비율 글 + 순위 표 | BorderLayout | ⑤ |")
+    L += p("- 카드는 `card(제목, 값 글자)` 하나로 4개를 만든다. 테두리 제목은 `TitledBorder`.",
+           "- 일별/월별 라디오는 `ItemListener`에서 `SELECTED`일 때 바로 `refresh()`.")
+
+    L += p("### 4-2. 조회: 쿼리 3개")
+    L += code(SLP, r"public void refresh\(\)")
+    L += code(SLDAO, r"public List<Object\[\]> byPeriod\(")
+    L += p("- `DATE_FORMAT(pay_time, '%Y-%m-%d')`로 날짜만 남기고 `GROUP BY period` → 하루에 한 줄. 월별이면 `'%Y-%m'` → 한 달에 한 줄.",
+           "- 포맷 문자열은 `monthly`에 따라 **정해진 두 개 중 하나**만 SQL에 붙이므로 안전하다. 날짜 값은 `?`로 넣는다.",
+           f"- 이용료/메뉴 비율은 `byItemType()` ({at(SLDAO, r'public List<Object\[\]> byItemType')}), 순위는 `menuRanking()` ({at(SLDAO, r'public List<Object\[\]> menuRanking')}).")
+    L += code(SLP, r"void showPeriod\(List<Object\[\]> rows\)")
+    L += p("- 표에 한 줄씩 넣으면서 합계를 더해 위 카드를 채우고, 마지막에 `chart.setData(날짜들, 금액들)`.")
+
+    L += p("### 4-3. 막대그래프: paintComponent 직접 그리기")
+    L += code(BC, r"public void setData\(")
+    L += code(BC, r"public void paintComponent\(Graphics g\)")
+    L += p("- `JPanel`을 상속하고 `paintComponent()`를 덮어쓴다. Swing이 화면을 그릴 때 이 메서드를 부르고, `setData()`의 `repaint()`가 \"다시 그려 줘\"를 요청한다.",
+           "- 좌표는 **왼쪽 위가 (0, 0)**, 아래로 갈수록 y가 크다. 그래서 막대 위쪽 y = `bottom − 막대 높이`.",
+           f"- 눈금 간격은 `niceStep()`이 1·2·5 × 10ⁿ 중 하나로 맞춘다 ({at(BC, r'static int niceStep')}). 그래서 축이 25,000·50,000처럼 깔끔하다.",
+           "- 막대가 많아 칸이 좁으면 `every`개마다 한 번만 날짜를 쓴다. 칸이 60px보다 넓을 때만 막대 위에 금액을 쓴다.",
+           "- `(long) v * 높이 / axisMax`: 금액 × 픽셀이 int 범위를 넘지 않게 long으로 계산한다.")
+
+    L += p("### 4-4. 정리 (3·4번)", "",
+           "| 쓴 것 | 어디에 | 왜 |", "|---|---|---|",
+           "| JSplitPane | 근무·급여 | 표와 계산 크기 조절 |",
+           "| JSpinner + ChangeListener | 추가 수당 | 바꿀 때마다 지급액 |",
+           "| 버튼 상태 메서드 하나 | `setButtons()` | 확정 후 잠그기 |",
+           "| JOptionPane + 패널 | 시간 수정 | 칸 여러 개짜리 팝업 |",
+           "| UNIQUE + 예외 `catch` | 급여 확정 | 두 번 확정 막기 |",
+           "| `DATE_FORMAT` + `GROUP BY` | 매출 | 일별·월별 합계 |",
+           "| `paintComponent` | 막대그래프 | 직접 그리기 |")
+    L += p("**스스로 확인:**", "",
+           "1. 월별로 바꾸면 `byPeriod()`의 SQL에서 무엇이 달라질까?",
+           "2. `setData()`에서 `repaint()`를 빼면 어떻게 될까?")
+
+    # ------------------------------------------------------------ 5
+    L += p("---", "", f"## {t5}")
+    L += p(img("①김재민_5_출근확인창"))
+    L += p("**한 줄 요약:** 출근·퇴근·화면 잠금 해제·관리자 확인이 모두 이 창 하나를 쓴다. 아이디·비밀번호를 확인한 뒤 `mode`에 따라 하는 일만 다르고, 3번 틀리면 30초 잠긴다.")
+
+    L += p("### 5-1. 뼈대와 모드")
+    L += code(CK, r"public static StaffDTO show\(Component parent")
+    L += code(CK, r"JLabel guide = new JLabel", r"getRootPane\(\).setDefaultButton\(okButton\)")
+    L += p("| 위치 | 패널 | Layout | 그림 번호 |", "|---|---|---|---|",
+           "| NORTH | `guide` 안내 글 | — | ① |",
+           "| CENTER → CENTER | `form` 아이디·비밀번호 | GridLayout(2, 2) | ② |",
+           "| CENTER → SOUTH | `message` 빨간 글 | — | ③ |",
+           "| SOUTH | `buttons` [확인] [취소] | FlowLayout(RIGHT) | ④ |")
+    L += p(f"- 모드는 상수 4개: `CLOCK_IN`, `CLOCK_OUT`, `UNLOCK`, `ADMIN` ({at(CK, r'CLOCK_IN = 1')}). 제목·안내 글도 모드로 고른다.",
+           "- 아이디 칸에서 Enter → 비밀번호 칸으로, 비밀번호 칸에서 Enter → 확인. `setDefaultButton(okButton)`이라 어디서 Enter를 쳐도 [확인]이다.",
+           "- `show()`는 맞으면 그 직원(`StaffDTO`)을, 취소하면 `null`을 돌려준다.")
+
+    L += p("### 5-2. [확인]: 같은 솔트로 다시 해시해서 비교")
+    L += code(CK, r"void check\(\)")
+    L += p("- 아이디로 직원을 찾고, 입력한 비밀번호를 **저장된 솔트**로 해시해서 저장된 해시와 같은지 본다 (2-5).",
+           "- 아이디가 없을 때와 비밀번호가 틀릴 때 같은 안내를 띄운다. 어느 쪽이 틀렸는지 알려 주지 않기 위해서다.",
+           "- 퇴사자는 비밀번호가 맞아도 막는다.")
+
+    L += p("### 5-3. 비밀번호가 맞은 뒤: mode별 switch")
+    L += code(CK, r"boolean afterPasswordOk\(StaffDTO staff\)")
+    L += p("| 모드 | 하는 일 |", "|---|---|",
+           "| `CLOCK_IN` | 이미 출근 중이면 안내만 하고, 아니면 `work_log` INSERT |",
+           "| `CLOCK_OUT` | 퇴근 안 한 기록(`findOpen`)이 없으면 막고, 있으면 퇴근 시각·실근무 분 UPDATE |",
+           "| `UNLOCK` | 지금 출근 중인 직원만 화면 잠금을 풀 수 있다 |",
+           "| `ADMIN` | 권한이 '관리자'여야 한다 |")
+
+    L += p("### 5-4. 3번 틀리면 30초 잠금: static + Timer")
+    L += code(CK, r"void fail\(\)")
+    L += code(CK, r"void showLockState\(\)")
+    L += p("- `failCount`, `lockedUntil`이 `static`이다. 창을 닫고 다시 열어도 (새 객체여도) 잠금이 이어진다.",
+           "- `lockedUntil` = 지금 시각(ms) + 30,000. 잠겼는지는 `System.currentTimeMillis() < lockedUntil`로 본다.",
+           "- `javax.swing.Timer(1000, …)`가 1초마다 `showLockState()`를 불러 남은 초를 보여 주고, 풀리면 [확인]을 다시 켠다.",
+           f"- 창을 닫을 때 `dispose()`를 덮어써서 타이머를 멈춘다 ({at(CK, r'public void dispose\(\)')}).")
+
+    L += p("### 5-5. 관리자 확인은 다른 화면에서도")
+    L += code(AU, r"public static boolean confirmAdmin\(")
+    L += p("- 관리자 확인이 맞으면 `Session.unlockAdmin()`으로 \"지금 관리자 모드\"를 기록한다.",
+           "- 키오스크 시작·끄기·룸 바꾸기(③)는 `AuthDialog.confirmAdmin()`을, POS 메인 화면의 관리자 모드 전환은 `CheckDialog.show(…, ADMIN)`을 바로 부른다 (6번 표).",
+           "- `false`를 돌려주는 경우(출근 기록 없음, 권한 없음)는 창을 닫지 않고 빨간 글로 이유만 보여 준다. `true`면 `result`에 직원을 넣고 닫는다.")
+
+    L += p("### 5-6. 정리 (1·2·5번)", "",
+           "| 쓴 것 | 어디에 | 왜 |", "|---|---|---|",
+           "| JToggleButton + ButtonGroup | 직원 고용 형태 | 하나만 눌림 |",
+           "| 셀 렌더러 | 퇴사자 빨간 글씨 | 칸마다 모양 다르게 |",
+           "| `(? = '전체' OR …)` | 직원 조회 | SQL 하나로 |",
+           "| GridLayout(0, 2) + `addRow()` | 직원 팝업 | 제목·입력 줄 맞추기 |",
+           "| 솔트 + SHA-256 | 비밀번호 | 원래 값을 저장하지 않음 |",
+           "| 모드 상수 + switch | 확인 창 | 창 하나로 4가지 |",
+           "| static 필드 + Timer | 잠금 | 창을 다시 열어도 30초 |")
+    L += p("**스스로 확인:**", "",
+           "1. 비밀번호를 3번 틀리고 창을 닫았다가 바로 다시 열면 어떻게 될까? 왜?",
+           "2. 출근하지 않은 직원이 [퇴근]을 누르고 맞는 비밀번호를 넣으면 어느 `case`에서 막힐까?",
+           "3. 아이디가 없을 때와 비밀번호가 틀릴 때 안내를 같게 한 이유는?")
+
+    # ------------------------------------------------------------ 6
+    L += p("---", "", f"## {t6}", "",
+           "| 내 코드 | 하는 일 | 쓰는 화면 |", "|---|---|---|",
+           f"| {at(CK, r'public static StaffDTO show')} `CheckDialog.show()` | 출근·퇴근·관리자 확인 | {uses(r'CheckDialog\.show\(', (CK,))} |",
+           f"| {at(AU, r'public static boolean confirmAdmin')} `AuthDialog.confirmAdmin()` | 관리자 확인 후 관리자 모드 | {uses(r'AuthDialog\.confirmAdmin\(', (AU,))} |",
+           f"| {at(WL, r'public List<Object\[\]> findOnDuty')} `WorkLogDAO.findOnDuty()` | 지금 근무 중인 직원 | {uses(r'\.findOnDuty\(', (WL,))} |")
+    return "\n".join(L)
+
+
+DOCS = [("①김재민.md", doc1), ("④박준영.md", doc4), ("⑤서윤채.md", doc5), ("③김은별.md", doc3), ("⑥김하진.md", doc6), ("②송하안.md", doc2)]
 
 if __name__ == "__main__":
     texts = [(name, build()) for name, build in DOCS]
