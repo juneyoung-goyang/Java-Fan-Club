@@ -920,7 +920,242 @@ def doc3():
     return "\n".join(L)
 
 
-DOCS = [("④박준영.md", doc4), ("⑤서윤채.md", doc5), ("③김은별.md", doc3)]
+# =============================================================== ⑥ 김하진
+OP, OD = "order/OrderPanel.java", "order/OrderDAO.java"
+KO, KST = "order/KioskOrderPanel.java", "order/KioskStatusPanel.java"
+MC, NP, ON = "order/MenuCard.java", "order/NumberPadDialog.java", "order/OrderNo.java"
+
+
+def doc6():
+    t1 = "1. 손님 주문받기 — OrderPanel"
+    t2 = "2. 전체 주문 내역 — OrderPanel 두 번째 카드"
+    t3 = "3. 키오스크 주문 — KioskOrderPanel"
+    t4 = "4. 키오스크 이용 현황 — KioskStatusPanel"
+    t5 = "5. 다른 사람 화면이 쓰는 내 코드"
+    L = header("⑥ 김하진", toc([(n, t[3:]) for n, t in enumerate([t1, t2, t3, t4, t5], 1)]))
+
+    # ------------------------------------------------------------ 1
+    L += p("---", "", f"## {t1}")
+    L += p(img("⑥김하진_1_손님주문받기"))
+    L += p("**한 줄 요약:** 위에서 이용 중인 룸을 고르고, 가운데 메뉴 버튼을 누르면 오른쪽 아래 \"주문할 메뉴\"에 담긴다.",
+           "[주문]을 누르면 주문 1건 + 상세 n건 + 재고 감소가 **한 트랜잭션**으로 저장되고, 오른쪽 위 \"주문 내역\"에 나타난다.")
+
+    L += p("### 1-1. 뼈대: 화면 안에 카드 두 장")
+    L += code(OP, r'// "주문" 화면 = 위 \+ 메뉴 \+ 오른쪽', r"add\(viewHolder, BorderLayout.CENTER\)")
+    L += p(f"생성자가 180줄이 넘어서 마지막에 조립하는 부분만 잘라 왔다. 각 패널을 만드는 코드는 {link(OP, find(OP, r'public OrderPanel\(\)'), find(OP, r'add\(viewHolder, BorderLayout.CENTER\)'))}에 있다.")
+    L += p("| 패널 | Layout | 그림 번호 |", "|---|---|---|",
+           "| `viewHolder` | **CardLayout**: \"주문\" ↔ \"전체\"(2번 화면) | — |",
+           "| `orderView` | BorderLayout: NORTH 룸 고르기, CENTER 메뉴, EAST 오른쪽 | — |",
+           "| `top` | FlowLayout(LEFT): \"이용 중인 테이블\" + 콤보 + [새로 고침] | ① |",
+           "| `menuArea` | BorderLayout: NORTH 분류 탭, CENTER 메뉴 버튼, SOUTH 페이지 | ② ③ |",
+           "| `menuButtons` | GridLayout(0, 3): 한 줄에 3개 | ③ |",
+           "| `right` | GridLayout(2, 1): 위 주문 내역, 아래 주문할 메뉴 | ④ ⑤ |")
+    L += p("- `right.setPreferredSize(new Dimension(560, 0))`: BorderLayout의 EAST는 **너비만** 정해 주면 높이는 알아서 꽉 찬다. 그래서 높이는 0으로 둬도 된다.")
+
+    L += p("### 1-2. 메뉴 버튼: 리스너 하나로 전부")
+    L += code(OP, r"final Map<JButton, MenuDTO> buttonMenu", r"^\s+\};")
+    L += code(OP, r"void loadMenuButtons\(\)")
+    L += p("- 메뉴 수는 분류마다 다르다. 버튼마다 리스너를 따로 만들지 않고 **`menuListener` 하나**를 모든 버튼에 단다.",
+           "- 어떤 버튼이 눌렸는지는 `e.getSource()`로 알고, `HashMap<버튼, 메뉴>`에서 그 버튼의 메뉴를 꺼낸다.",
+           "- 버튼 글자에 `<html><center>…<br>…</center></html>`을 써서 이름·가격·재고를 여러 줄로 보여 준다.",
+           "- 품절이면 `setEnabled(false)` → ④ 관리자 창에서 품절로 바꾸면 여기 버튼이 꺼진다 (④ 시연 6단계).",
+           "- 메뉴 목록은 ④ `MenuDAO.findByCategory()`를 그대로 쓴다.")
+
+    L += p("### 1-3. 페이지 크기를 화면 높이에 맞추기: ComponentListener")
+    L += code(OP, r"menuHolder.addComponentListener", r"^\s+\}\);")
+    L += p("- 창 크기가 바뀌면 `componentResized`가 불린다. 메뉴 칸 높이에 버튼(96px)이 몇 줄 들어가는지 계산해서 `pageSize = 줄 수 × 3`.",
+           "- 그래서 큰 모니터에서는 한 페이지에 더 많이, 작은 화면에서는 적게 보인다.",
+           "- 페이지 수 = `(메뉴 수 + pageSize - 1) / pageSize` (올림), 한 페이지 메뉴 = `subList(page × pageSize, …)`.")
+
+    L += p("### 1-4. 주문할 메뉴에 담기")
+    L += code(OP, r"void addPending\(MenuDTO m\)")
+    L += code(OP, r"void showPendingTotal\(\)")
+    L += p("- 담는 목록(`pendingModel`)은 아직 DB에 없다. [주문]을 눌러야 저장된다.",
+           "- 같은 메뉴가 이미 있으면 줄을 늘리지 않고 수량만 +1.",
+           "- 표는 매번 `setRowCount(0)` 후 처음부터 다시 채우고, 수량·금액 합계도 같이 센다. `String.format(\"%,d\", 금액)`은 1,000처럼 쉼표를 넣는다.",
+           "- 아래 합계줄(`sumBar`)은 GridLayout(1, 3) 패널을 표 SOUTH에 붙여서 만들었다.")
+
+    L += p("### 1-5. [주문]: 트랜잭션 하나로 저장")
+    L += code(OP, r"void order\(\)")
+    L += code(OD, r"public void saveOrder\(int usageId")
+    L += p("1. `checkUsing()`: 그사이 결제가 끝난 룸이면 예외 → 주문을 넣지 않는다.",
+           "2. `orders`에 주문 1줄 INSERT (합계는 일단 0). `RETURN_GENERATED_KEYS`로 새 주문 번호.",
+           "3. 담은 메뉴마다 `order_detail` INSERT. 단가는 화면 값이 아니라 `INSERT … SELECT price FROM menu`로 **DB의 지금 가격**을 넣는다.",
+           "4. 같은 `con`으로 ④ `MenuDAO.decreaseStock()` → 재고 감소도 같은 트랜잭션. 재고가 모자라면 예외 → 전부 rollback.",
+           "5. `updateOrderTotal()`: 합계 = 상세 소계의 `SUM`. 마지막에 `commit`.")
+    L += code("menu/MenuDAO.java", r"public void decreaseStock\(Connection con")
+    L += p("- `AND stock >= ?` + 바뀐 줄이 0이면 예외: 두 직원이 동시에 마지막 하나를 주문해도 재고가 음수가 되지 않는다.",
+           "- 재고가 0이 되면 `sold_out`을 1로 바꿔 자동 품절.")
+
+    L += p("### 1-6. 주문 내역: 같은 주문은 같은 색으로 묶기")
+    L += code(OP, r"void loadHistory\(\)")
+    L += code(OP, r"class OrderGroupRenderer")
+    L += code(ON, r"public static String of\(")
+    L += p("- 한 주문에 메뉴가 여러 줄이라, 주문 번호가 바뀔 때마다 `group`을 1 올려서 짝수·홀수 묶음 색을 번갈아 칠한다.",
+           "- 같은 주문의 두 번째 줄부터는 주문 번호 칸을 비운다 (`setText(\"\")`).",
+           "- 주문 번호는 저장하지 않고 보여 줄 때 만든다: POS 주문 `A-001`, 키오스크 주문 `B-001`.")
+
+    L += p("### 1-7. 수량 바꾸기: [+] [-], 두 번 누르면 키패드")
+    L += code(OP, r"void changeBy\(int diff\)")
+    L += code(OP, r"void changeByPad\(\)")
+    L += code(OD, r"public void changeQty\(int orderDetailId")
+    L += p("- 1개에서 [-]를 누르면 수량 0 → 그 메뉴 주문 취소(`cancelOne`).",
+           "- 줄을 두 번 누르면(`getClickCount() == 2`) 숫자 키패드 팝업으로 수량을 바로 입력한다.",
+           "- DAO는 원래 수량과의 차이(`diff`)만큼 재고를 빼거나 더하고, 상세 수량·소계와 주문 합계를 같이 고친다. 전부 한 트랜잭션.")
+    L += code(NP, r"void press\(String key\)")
+    L += p("- 키패드 버튼 12개는 GridLayout(4, 3). 버튼 리스너는 `e.getActionCommand()`(버튼 글자)로 어떤 키인지 안다.",
+           "- 세 자리까지만, 맨 앞 0은 바꿔 쓴다. [확인]이면 숫자를 `result`에 넣고 닫는다 (모달이라 `ask()`가 그 값을 돌려준다).")
+
+    L += p("### 1-8. 정리", "",
+           "| 쓴 것 | 어디에 | 왜 |", "|---|---|---|",
+           "| CardLayout | 주문 ↔ 전체 주문 내역 | 한 화면 안에서 바꿔 끼우기 |",
+           "| 리스너 하나 + `HashMap<버튼, 메뉴>` | 메뉴 버튼 | 버튼 수가 달라도 같은 코드 |",
+           "| ComponentListener | 메뉴 칸 | 화면 높이에 맞춰 페이지 크기 |",
+           "| `DefaultListModel<CartItem>` | 주문할 메뉴 | 저장 전 목록 |",
+           "| 트랜잭션 + `Connection` 넘기기 | 주문·수량 변경·취소 | 주문·상세·재고를 한 덩어리로 |",
+           "| `INSERT … SELECT` | 주문 상세 | DB의 지금 가격으로 저장 |",
+           "| 셀 렌더러 | 주문 내역 | 같은 주문끼리 같은 색 |",
+           "| 직접 만든 모달 JDialog | 숫자 키패드 | 터치로 수량 입력 |")
+    L += p("**스스로 확인:**", "",
+           "1. 메뉴 버튼이 30개일 때 리스너 객체는 몇 개일까?",
+           "2. 주문 저장 중 두 번째 메뉴의 재고가 모자라면, 첫 번째 메뉴의 상세와 재고는 어떻게 될까?",
+           "3. 상세에 화면에 보이던 가격 대신 `SELECT price FROM menu`를 쓰는 이유는?")
+
+    # ------------------------------------------------------------ 2
+    L += p("---", "", f"## {t2}")
+    L += p(img("⑥김하진_2_전체주문내역"))
+    L += p("**한 줄 요약:** 오늘 모든 룸의 주문을 한 표로 보고, 조리가 끝난 주문을 골라 [호출]하면 '조리완료'가 되어 손님 키오스크에 알림이 간다.")
+
+    L += p("### 2-1. 들어오는 길: 맨 위 [조리중 주문 n건]")
+    L += code(FR, r"void countCooking\(\)")
+    L += p(f"- ④ `PosMainFrame`이 5초마다 `OrderDAO.countCooking()`을 불러 버튼 글자를 바꾸고, 1건 이상이면 빨갛게 칠한다. 누르면 주문 화면을 열고 `showAllOrders()` ({at(FR, r'void openAllOrders')}).")
+
+    L += p("### 2-2. 뼈대")
+    L += code(OP, r"JPanel makeAllView\(\)")
+    L += p("| 패널 | Layout | 그림 번호 |", "|---|---|---|",
+           "| `p` | BorderLayout: NORTH 머리줄, CENTER 표 | — |",
+           "| `head` | BorderLayout: WEST [호출], CENTER 제목, EAST [돌아가기] | ① |",
+           "| `body` | JScrollPane(allTable) | ② |")
+    L += p("- 렌더러: '조리중' 줄은 주황 바탕 + 굵은 글씨, 상태 칸은 빨간 글씨. 렌더러 안에서 `allRows.get(row)`로 그 줄의 상태를 본다.",
+           "- [돌아가기]는 `views.show(viewHolder, \"주문\")`로 1번 화면 카드로 돌아간다.")
+
+    L += p("### 2-3. 데이터: 주문 하나를 한 줄로 — GROUP_CONCAT")
+    L += code(OD, r"public List<Object\[\]> findToday\(\)")
+    L += p("- 주문·이용·룸·상세·메뉴 5개 테이블을 JOIN 한다.",
+           "- 주문 하나에 상세가 여러 줄이라 `GROUP BY o.order_id`로 묶고, 메뉴 이름은 `GROUP_CONCAT(CONCAT(이름, ' x', 수량) SEPARATOR ', ')`로 \"김밥 x1, 돈가스 x2\"처럼 **한 칸에 이어 붙인다**.",
+           "- `ORDER BY (o.status = '조리중') DESC`: 비교식은 참이면 1이라, 조리중이 맨 위로 온다.")
+    L += code(OP, r"// 전체 주문 내역을 보고 있으면 5초마다 다시 읽는다", r"\}\)\.start\(\);")
+    L += p("- 이 화면을 보고 있을 때만(`showingAll && isShowing()`) 5초마다 다시 읽어서 키오스크 주문이 바로 보인다.")
+
+    L += p("### 2-4. [호출 (조리완료)]")
+    L += code(OP, r"void callSelected\(\)")
+    L += code(OD, r"public void markReady\(int orderId\)")
+    L += p("- 화면에서 '조리중'이 아니면 막고, SQL에서도 `AND status = '조리중'`으로 한 번 더 막는다. 두 직원이 동시에 눌러도 한 번만 바뀐다.",
+           "- 키오스크는 5초마다 `findReady()`로 '조리완료' 주문을 찾아 \"주문하신 음식이 나왔습니다\" 알림을 띄운다 (③ `KioskFrame.checkAlerts`).")
+
+    L += p("**스스로 확인:**", "",
+           "1. `GROUP_CONCAT` 없이 조회하면 표에 줄이 어떻게 나올까?",
+           "2. '조리중'인 주문이 맨 위에 오게 하는 SQL 부분은?")
+
+    # ------------------------------------------------------------ 3
+    L += p("---", "", f"## {t3}")
+    L += p(img("⑥김하진_3_키오스크주문"))
+    L += p("**한 줄 요약:** 손님용 주문 화면. 메뉴 카드를 누르면 오른쪽 장바구니에 담기고, [주문하기]를 누르면 직원 주문과 **같은 `OrderDAO.saveOrder()`**로 저장된다 (경로만 '키오스크').")
+
+    L += p("### 3-1. 뼈대")
+    L += code(KO, r"public KioskOrderPanel\(KioskFrame kiosk\)", r"add\(cartBox, BorderLayout.EAST\)")
+    L += p("| 패널 | Layout | 그림 번호 |", "|---|---|---|",
+           "| 화면 전체 | BorderLayout: CENTER 메뉴, EAST 장바구니 | — |",
+           "| `menuArea` | BorderLayout: NORTH 분류 탭, CENTER 카드, SOUTH 페이지 | ① ② |",
+           "| `cardGrid` | GridLayout(0, 3) | ② |",
+           "| `cartBox` | BorderLayout: NORTH 제목, CENTER 장바구니 줄들, SOUTH 합계·[주문하기] | ③ ④ |",
+           "| `cartRows` | GridLayout(0, 1): 한 줄에 메뉴 하나 | ③ |")
+    L += p("- 장바구니는 JTable이 아니라 **줄마다 패널**(`cartRow()`)이다. 줄 안에 [-] [+] [X] 버튼을 넣기 위해서.",
+           "- 칸 너비를 맞추려고 `setPreferredSize`로 이름·수량·금액 너비를 정하고, 머리줄도 같은 `cartRow()`로 만들어 `setColumnHeaderView()`로 스크롤 위에 고정했다.")
+
+    L += p("### 3-2. 메뉴 카드: MenuCard extends JPanel")
+    L += code(MC, r"public MenuCard\(MenuDTO menu\)")
+    L += code(KO, r"void loadCards\(\)")
+    L += p("- 카드는 버튼이 아니라 JPanel이라 `MouseListener`로 클릭을 받는다. 품절 카드에는 리스너를 **아예 달지 않아서** 눌러도 아무 일이 없다.",
+           "- 페이지 나누기·화면 높이 맞추기는 1번 직원 화면과 같은 방법이다.")
+
+    L += p("### 3-3. 장바구니: List<CartItem>")
+    L += code(KO, r"void addToCart\(MenuDTO m\)")
+    L += code(KO, r"void showCart\(\)")
+    L += p("- 같은 메뉴는 수량만 +1, 재고보다 많이 담으려 하면 막는다.",
+           "- `showCart()`는 줄 패널을 전부 지우고 다시 만든다. 줄마다 [-] [+] [X] 리스너가 그 줄의 `item`을 기억한다 (람다가 바깥 변수 `item`을 잡아 둔다).",
+           "- 장바구니가 비면 안내 문구를 보여 주고 [주문하기]·[전체 삭제]를 끈다.")
+
+    L += p("### 3-4. [주문하기]")
+    L += code(KO, r"void order\(\)")
+    L += p("- `JOptionPane.showConfirmDialog(… YES_NO_OPTION)`으로 장바구니 내용을 한 번 더 보여 주고 묻는다. 줄 글자는 `CartItem.toString()`.",
+           "- 저장은 1-5와 같은 트랜잭션. 직원 번호 없음(`null`), 경로 \"키오스크\".",
+           "- 끝나면 `kiosk.showHome()`. 직원 POS 맨 위 [조리중 주문 n건]이 5초 안에 늘어난다.")
+    L += code(KO, r"public void start\(TableUsageDTO usage\)")
+    L += p("- ③ `KioskScreen`의 `start()`: 화면을 열 때마다 장바구니를 비우고 메뉴를 다시 읽는다. `stop()`도 장바구니를 비운다.")
+
+    L += p("**스스로 확인:**", "",
+           "1. 품절 메뉴 카드를 눌러도 장바구니에 안 담기는 이유는 코드의 어디에 있을까?",
+           "2. 직원 주문과 키오스크 주문은 DB에서 무엇으로 구분될까?")
+
+    # ------------------------------------------------------------ 4
+    L += p("---", "", f"## {t4}")
+    L += p(img("⑥김하진_4_키오스크이용현황"))
+    L += p("**한 줄 요약:** 손님이 지금까지의 이용 시간·예상 요금·주문 내역을 본다. 화면이 열려 있는 동안 스레드가 30초마다 다시 계산한다.")
+
+    L += p("### 4-1. 뼈대: 탭 두 개")
+    L += code(KST, r"public KioskStatusPanel\(KioskFrame kiosk\)")
+    L += p("| 패널 | Layout | 그림 번호 |", "|---|---|---|",
+           "| `tabs` | **JTabbedPane**: \"이용 정보\" / \"주문 정보\" | ① |",
+           "| `info` | GridLayout(0, 1): 한 줄씩 | ② |",
+           "| 한 줄 `row` | GridLayout(1, 2): 회색 제목 칸 + 흰 값 칸 | ② |",
+           "| `orderScroll` | JTable | ③ |")
+    L += code(KST, r"JPanel centered\(java.awt.Component c\)")
+    L += p("- 표를 가운데 70% 너비로 두려고 GridBagLayout에 칸 3개를 만들고 `weightx`를 0.15 / 0.7 / 0.15로 줬다. GridBag은 남는 너비를 weightx **비율로** 나눈다.",
+           "- 칸 사이 회색 선은 바탕을 회색(`GRID`)으로 칠하고 칸 사이 간격을 1px 두어서 만든 것이다.")
+
+    L += p("### 4-2. 30초마다 다시 계산: start() / stop()")
+    L += code(KST, r"public void start\(TableUsageDTO usage\)")
+    L += code(KST, r"public void stop\(\)")
+    L += p("- 열 때 바로 한 번 `update()`, 그다음 스레드가 30초마다 `invokeLater(this::update)`.",
+           "- [처음으로]를 누르면 ③ `KioskFrame.showHome()`이 `stop()`을 부르고, `interrupt()`가 `sleep` 중인 스레드를 깨워 `InterruptedException` → `return`으로 끝난다.",
+           "- 다시 열 때 `start()` 안에서도 먼저 `stop()`을 불러 스레드가 두 개 돌지 않게 한다.")
+
+    L += p("### 4-3. 계산: 다른 팀원 코드를 모아 쓴다")
+    L += code(KST, r"void update\(\)")
+    L += p("| 값 | 누구 코드 |", "|---|---|",
+           "| 이용 시간 | ⑤ `TableUsageDAO.minutesUsed()` |",
+           "| 1인 요금 | ⑤ `FeeCalculator.perPerson()` |",
+           "| 음식 금액 | ⑥ `OrderDAO.totalByUsage()` |",
+           "| 주문 표 | ⑥ `OrderDAO.findLinesByUsage()` |")
+    L += p("- 그사이 결제가 끝났으면('이용중'이 아니면) 첫 화면으로 돌아간다.",
+           "- 30초마다 확인하므로 실패해도 오류창 대신 \"불러오지 못함\"만 쓴다.")
+
+    L += p("### 4-4. 정리 (3·4번 키오스크 화면)", "",
+           "| 쓴 것 | 어디에 | 왜 |", "|---|---|---|",
+           "| JPanel 상속 (`MenuCard`) | 메뉴 카드 | 카드가 자기 메뉴를 기억 |",
+           "| 줄마다 패널 + GridLayout(0, 1) | 장바구니 | 줄 안에 버튼 넣기 |",
+           "| 같은 DAO 재사용 | 키오스크·POS 주문 | 같은 트랜잭션 규칙 |",
+           "| JTabbedPane | 이용 현황 | 정보 두 묶음을 탭으로 |",
+           "| GridBagLayout weightx 비율 | 가운데 70% | 양옆 여백 |",
+           "| Thread + `interrupt()` | 30초 갱신 | 화면을 떠나면 멈추기 |",
+           "| `KioskScreen` 구현 | `start()`·`stop()` | 열 때 준비, 닫을 때 정리 |")
+    L += p("**스스로 확인:**", "",
+           "1. `stop()`에서 `interrupt()`를 하지 않으면 화면을 나간 뒤 무슨 일이 생길까?",
+           "2. 이용 현황의 \"예상 결제 금액\"과 ⑤ 이용 종료의 \"결제할 금액\"이 같은 값인 이유는?")
+
+    # ------------------------------------------------------------ 5
+    L += p("---", "", f"## {t5}", "",
+           "| 내 코드 | 하는 일 | 쓰는 화면 |", "|---|---|---|",
+           f"| {at(OD, r'public List<OrderDetailDTO> findDetailsByUsage')} `OrderDAO.findDetailsByUsage()` | 이용의 주문 상세 | {uses(r'findDetailsByUsage\(', (OD,))} |",
+           f"| {at(OD, r'public int totalByUsage')} `OrderDAO.totalByUsage()` | 이용의 음식 금액 | {uses(r'totalByUsage\(', (OD, KST))} |",
+           f"| {at(OD, r'public int countCooking')} `OrderDAO.countCooking()` | 조리중 주문 수 | {uses(r'\.countCooking\(', (OD,))} |",
+           f"| {at(OD, r'public List<Object\[\]> findReady')} `OrderDAO.findReady()` | 조리완료 주문 (키오스크 알림) | {uses(r'findReady\(', (OD,))} |",
+           f"| {at(ON, r'public static String of')} `OrderNo.of()` | A-001 / B-001 번호 | {uses(r'OrderNo\.of\(', (ON, OP))} |")
+    return "\n".join(L)
+
+
+DOCS = [("④박준영.md", doc4), ("⑤서윤채.md", doc5), ("③김은별.md", doc3), ("⑥김하진.md", doc6)]
 
 if __name__ == "__main__":
     texts = [(name, build()) for name, build in DOCS]
