@@ -11,7 +11,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-// member 테이블 (② 송하안)
 public class MemberDAO {
 
     public List<MemberDTO> search(String keyword) throws SQLException {
@@ -49,7 +48,7 @@ public class MemberDAO {
         return map;
     }
 
-    // ② 결제 트랜잭션 안에서 누적 결제 금액 계산
+    // 누적 결제 금액 계산
     public int totalPaid(Connection con, int memberId) throws SQLException {
         try (PreparedStatement ps = con.prepareStatement(
                 "SELECT COALESCE(SUM(total_amount), 0) FROM payment WHERE member_id = ?")) {
@@ -61,7 +60,7 @@ public class MemberDAO {
         }
     }
 
-    // ② 결제 트랜잭션 안에서 포인트·등급 변경
+    // 포인트, 등급 갱신
     public void updatePointAndGrade(Connection con, int memberId, int point, String grade) throws SQLException {
         try (PreparedStatement ps = con.prepareStatement("UPDATE member SET point = ?, grade = ? WHERE member_id = ?")) {
             ps.setInt(1, point);

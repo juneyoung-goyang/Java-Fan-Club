@@ -9,7 +9,6 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-// 매출 집계 (① 김재민)
 public class SalesDAO {
 
     public List<Object[]> byPeriod(LocalDate from, LocalDate to, boolean monthly) throws SQLException {

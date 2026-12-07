@@ -11,7 +11,6 @@ import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
 import javax.swing.table.DefaultTableModel;
 
-// 화면 공통 기능: 안내창, 금액 표시 등 (④ 박준영)
 public class UIUtil {
     static final DecimalFormat WON = new DecimalFormat("#,###");
     static final DateTimeFormatter DT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");

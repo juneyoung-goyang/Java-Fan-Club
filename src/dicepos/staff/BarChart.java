@@ -8,7 +8,6 @@ import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JPanel;
 
-// 매출 막대그래프 (① 김재민)
 public class BarChart extends JPanel {
     static final Color BAR = new Color(70, 110, 180);
     static final Color GRID = new Color(225, 230, 235);

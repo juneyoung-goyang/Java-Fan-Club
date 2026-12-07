@@ -11,7 +11,6 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-// staff 테이블 (① 김재민)
 public class StaffDAO {
 
     public List<StaffDTO> find(String empType, String keyword) throws SQLException {

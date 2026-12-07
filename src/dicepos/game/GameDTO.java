@@ -1,6 +1,5 @@
 package dicepos.game;
 
-// game 한 줄 (③ 김은별)
 public class GameDTO {
     int gameId;
     String name;

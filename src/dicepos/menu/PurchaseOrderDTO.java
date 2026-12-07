@@ -2,7 +2,6 @@ package dicepos.menu;
 
 import java.time.LocalDateTime;
 
-// purchase_order 한 줄 (④ 박준영)
 public class PurchaseOrderDTO {
     int poId;
     Integer staffId;

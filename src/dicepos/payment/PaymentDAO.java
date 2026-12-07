@@ -15,7 +15,6 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-// payment·payment_detail 테이블 (② 송하안)
 public class PaymentDAO {
     final MemberDAO memberDAO = new MemberDAO();
     final TableUsageDAO usageDAO = new TableUsageDAO();
@@ -27,7 +26,7 @@ public class PaymentDAO {
         return "일반";
     }
 
-    // 적립은 카드·현금 금액에만
+    // 적립은 카드, 현금 금액에만
     public static int earnRate(String grade) {
         if ("골드".equals(grade)) return 5;
         if ("실버".equals(grade)) return 3;
@@ -40,7 +39,7 @@ public class PaymentDAO {
         try {
             con.setAutoCommit(false);
 
-            // 1. 결제
+            // 결제 저장
             int payId;
             try (PreparedStatement ps = con.prepareStatement(
                     "INSERT INTO payment (usage_id, staff_id, member_id, pay_time, total_amount, card_amount, cash_amount, point_amount, earn_point)"
@@ -62,7 +61,7 @@ public class PaymentDAO {
                 }
             }
 
-            // 2. 결제 상세
+            // 결제 상세 저장
             try (PreparedStatement ps = con.prepareStatement(
                     "INSERT INTO payment_detail (pay_id, item_type, menu_id, qty, unit_price, subtotal) VALUES (?, ?, ?, ?, ?, ?)")) {
                 for (PaymentDetailDTO d : details) {
@@ -77,14 +76,14 @@ public class PaymentDAO {
                 }
             }
 
-            // 3. 회원 포인트·등급
+            // 회원 포인트, 등급 갱신
             if (p.getMemberId() != null) {
                 int point = memberPointBefore - p.getPointAmount() + p.getEarnPoint();
                 String grade = gradeOf(memberDAO.totalPaid(con, p.getMemberId()));
                 memberDAO.updatePointAndGrade(con, p.getMemberId(), point, grade);
             }
 
-            // 4. 이용 결제완료 + 남은 예약 취소
+            // 이용 완료 및 남은 예약 취소
             usageDAO.finish(con, p.getUsageId());
             gameDAO.cancelReservations(con, p.getUsageId());
 

@@ -27,7 +27,6 @@ import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 
-// [직원] 회원 관리 (② 송하안)
 public class MemberPanel extends JPanel implements Refreshable {
     final DefaultTableModel model = UIUtil.tableModel("번호", "이름", "전화번호", "성별", "등급", "포인트", "누적 결제", "가입일");
     final JTable table = UIUtil.table(model);

@@ -21,7 +21,6 @@ import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 
-// [관리자] 매출 관리 (① 김재민)
 public class SalesPanel extends JPanel implements Refreshable {
     final JRadioButton dailyRadio = new JRadioButton("일별", true);
     final JRadioButton monthlyRadio = new JRadioButton("월별");

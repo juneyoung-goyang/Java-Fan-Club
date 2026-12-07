@@ -26,7 +26,6 @@ import javax.swing.JToggleButton;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.table.DefaultTableModel;
 
-// [관리자] 발주 관리 (④ 박준영)
 public class PurchaseOrderPanel extends JPanel implements Refreshable {
     final JToggleButton menuToggle = new JToggleButton("메뉴", true);
     final JToggleButton gameToggle = new JToggleButton("보드게임");

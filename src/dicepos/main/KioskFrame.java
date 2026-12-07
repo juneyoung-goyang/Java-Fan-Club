@@ -34,7 +34,6 @@ import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import javax.swing.Timer;
 
-// 키오스크 창 (③ 김은별)
 public class KioskFrame extends JFrame {
     final CardLayout cards = new CardLayout();
     final JPanel center = new JPanel(cards);
@@ -79,7 +78,7 @@ public class KioskFrame extends JFrame {
 
         homeButton.addActionListener(e -> showHome());
         changeRoom.addActionListener(e -> changeRoom());
-        // 5초마다 조리완료·게임 호출 확인
+        // 5초마다 조리완료, 게임 호출 확인
         new Timer(5000, e -> checkAlerts()).start();
 
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);

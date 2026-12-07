@@ -11,7 +11,6 @@ import javax.swing.JTextField;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
-// 수량 키패드 (⑥ 김하진)
 public class NumberPadDialog extends JDialog {
     final JTextField display = new JTextField(6);
     Integer result;

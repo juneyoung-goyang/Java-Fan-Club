@@ -11,7 +11,6 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-// table_usage 테이블 (⑤ 서윤채)
 public class TableUsageDAO {
 
     public static int minutesUsed(TableUsageDTO usage) {
@@ -62,7 +61,7 @@ public class TableUsageDAO {
         }
     }
 
-    // ② 결제 트랜잭션 안에서 부른다
+    // 결제 트랜잭션에서 호출
     public void finish(Connection con, int usageId) throws SQLException {
         try (PreparedStatement ps = con.prepareStatement(
                 "UPDATE table_usage SET status = '결제완료', end_time = NOW() WHERE usage_id = ? AND status = '이용중'")) {

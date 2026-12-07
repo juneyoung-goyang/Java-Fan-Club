@@ -27,7 +27,6 @@ import javax.swing.JTextField;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.table.DefaultTableModel;
 
-// [관리자] 근무·급여 관리 (① 김재민)
 public class WorkSalaryPanel extends JPanel implements Refreshable {
     static final DateTimeFormatter INPUT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 

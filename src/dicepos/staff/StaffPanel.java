@@ -20,7 +20,6 @@ import javax.swing.JTextField;
 import javax.swing.JToggleButton;
 import javax.swing.table.DefaultTableModel;
 
-// [관리자] 직원 관리 (① 김재민)
 public class StaffPanel extends JPanel implements Refreshable {
     final DefaultTableModel model = UIUtil.tableModel(
             "번호", "이름", "아이디", "연락처", "권한", "고용 형태", "시급 / 월 기본급", "입사일", "근무 요일", "기본 근무", "상태");

@@ -11,7 +11,6 @@ import java.util.List;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 
-// 키오스크 시작 (③ 김은별)
 public class KioskMain {
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {

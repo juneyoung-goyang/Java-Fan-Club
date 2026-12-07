@@ -7,7 +7,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
 
-// salary 테이블 (① 김재민)
 public class SalaryDAO {
 
     public SalaryDTO find(int staffId, String month) throws SQLException {

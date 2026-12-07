@@ -28,7 +28,6 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
 
-// [직원] 테이블 현황 (⑤ 서윤채)
 public class TableStatusPanel extends JPanel implements Refreshable {
     static final int COLUMNS = 3;
 
@@ -178,7 +177,7 @@ public class TableStatusPanel extends JPanel implements Refreshable {
         try {
             fee = FeeCalculator.total(minutes, usage.getPeople());
         } catch (SQLException e) {
-            // 카드 하나 실패로 전체를 멈추지 않는다
+            // 개별 카드 오류 시 나머지 계속 표시
         }
         return new TableCard(t, usage, memberName, minutes, fee);
     }

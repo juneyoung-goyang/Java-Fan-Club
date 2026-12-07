@@ -12,7 +12,6 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-// orders·order_detail 테이블 (⑥ 김하진)
 public class OrderDAO {
     final MenuDAO menuDAO = new MenuDAO();
 

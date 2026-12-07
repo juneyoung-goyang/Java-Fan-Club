@@ -2,7 +2,6 @@ package dicepos.game;
 
 import java.time.LocalDateTime;
 
-// recommend 한 줄 (③ 김은별)
 public class RecommendDTO {
     int recId;
     int usageId;

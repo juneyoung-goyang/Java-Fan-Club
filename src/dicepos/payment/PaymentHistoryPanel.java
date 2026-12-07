@@ -24,7 +24,6 @@ import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 
-// [직원] 결제 내역 (② 송하안)
 public class PaymentHistoryPanel extends JPanel implements Refreshable {
     final JTextField fromField = new JTextField(LocalDate.now().toString(), 9);
     final JTextField toField = new JTextField(LocalDate.now().toString(), 9);

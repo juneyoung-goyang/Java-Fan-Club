@@ -10,10 +10,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-// game 테이블 (③ 김은별)
 public class GameDAO {
 
-    // ④ 발주 화면에서 쓴다
+    // 발주 화면에서 사용
     public List<GameDTO> findAll() throws SQLException {
         return search("");
     }
@@ -129,7 +128,7 @@ public class GameDAO {
         }
     }
 
-    // ④ 입고 트랜잭션 안에서 부른다
+    // 입고 트랜잭션에서 호출
     public void increaseStock(Connection con, int gameId, int qty) throws SQLException {
         try (PreparedStatement ps = con.prepareStatement(
                 "UPDATE game SET stock = stock + ? WHERE game_id = ?")) {
@@ -139,7 +138,7 @@ public class GameDAO {
         }
     }
 
-    // ② 결제 트랜잭션 안에서 부른다
+    // 결제 트랜잭션에서 호출
     public void cancelReservations(Connection con, int usageId) throws SQLException {
         try (PreparedStatement ps = con.prepareStatement(
                 "UPDATE game_rental SET status = '취소' WHERE usage_id = ? AND status IN ('예약', '호출')")) {

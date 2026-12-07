@@ -5,7 +5,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-// 이용 요금 계산 (⑤ 서윤채)
 public class FeeCalculator {
 
     public static int perPerson(int minutes) throws SQLException {

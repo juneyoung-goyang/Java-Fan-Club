@@ -1,6 +1,5 @@
 package dicepos.order;
 
-// order_detail + 메뉴 이름 한 줄 (⑥ 김하진)
 public class OrderDetailDTO {
     int orderDetailId;
     int orderId;

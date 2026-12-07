@@ -20,7 +20,6 @@ import javax.swing.border.AbstractBorder;
 import javax.swing.plaf.ColorUIResource;
 import javax.swing.plaf.FontUIResource;
 
-// 화면 공통 모양 (④ 박준영)
 public class Theme {
     public static final Color BRAND = new Color(0x333333);
     public static final Color BRAND_DARK = new Color(0x222222);
