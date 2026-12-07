@@ -24,7 +24,7 @@ import javax.swing.JToggleButton;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingConstants;
 
-/** [키오스크] 게임 추천 · 대여 신청 · 예약 (③ 김은별) */
+// [키오스크] 게임 추천·대여·예약 (③ 김은별)
 public class KioskRecommendPanel extends JPanel implements KioskScreen {
     final KioskFrame kiosk;
     final JSpinner peopleSpinner = new JSpinner(new SpinnerNumberModel(2, 1, 6, 1));
@@ -52,7 +52,6 @@ public class KioskRecommendPanel extends JPanel implements KioskScreen {
         this.kiosk = kiosk;
         setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
 
-        // 조건 고르기 (손가락으로 누르기 좋게 크게)
         JPanel timeRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         addToggle(timeRow, timeGroup, "상관없음", true, () -> maxMinutes = 0);
         addToggle(timeRow, timeGroup, "30분 이하", false, () -> maxMinutes = 30);
@@ -70,7 +69,6 @@ public class KioskRecommendPanel extends JPanel implements KioskScreen {
         difficultySlider.addChangeListener(e -> starLabel.setText(GamePanel.stars(difficultySlider.getValue()) + " 이하"));
         starLabel.setText(GamePanel.stars(difficultySlider.getValue()) + " 이하");
 
-        // 인원: [-] 숫자 [+]
         JButton minus = Theme.big("-", 24f);
         JButton plus = Theme.big("+", 24f);
         minus.setPreferredSize(new Dimension(60, 48));
@@ -92,7 +90,6 @@ public class KioskRecommendPanel extends JPanel implements KioskScreen {
         peopleRow.add(peopleLabel);
         peopleRow.add(plus);
 
-        // 왼쪽 칸은 제목, 오른쪽 칸은 고르는 버튼
         JPanel conditions = new JPanel(new java.awt.GridBagLayout());
         String[] titles = {"인원", "난이도", "플레이 시간", "장르"};
         JPanel[] rows = {peopleRow, diffRow, timeRow, genreRow};
@@ -127,7 +124,6 @@ public class KioskRecommendPanel extends JPanel implements KioskScreen {
         north.add(searchHolder, BorderLayout.EAST);
         Theme.card(north, 16);
 
-        // 결과: 한 페이지에 6개 (3 x 2), 아래 [이전] [다음]
         resultGrid.setOpaque(false);
         JPanel resultHolder = new JPanel(new BorderLayout());
         resultHolder.add(resultGrid, BorderLayout.NORTH);
@@ -168,14 +164,13 @@ public class KioskRecommendPanel extends JPanel implements KioskScreen {
         peopleSpinner.setValue(usage.getPeople());
         results = new java.util.ArrayList<>();
         showMessage("조건을 고르고 [추천받기]를 누르세요.");
-        // 회원이면 지난 방문 때 추천받은 게임도 보여 준다
         pastLabel.setText(" ");
         if (usage.getMemberId() != null) {
             try {
                 List<String> past = recommendDAO.pastGames(usage.getMemberId(), usage.getUsageId());
                 if (!past.isEmpty()) pastLabel.setText("지난 방문 때 추천받은 게임: " + String.join(", ", past));
             } catch (SQLException e) {
-                // 지난 기록은 못 불러와도 추천은 할 수 있다
+                // 지난 기록을 못 불러와도 추천은 계속한다
             }
         }
     }
@@ -201,7 +196,6 @@ public class KioskRecommendPanel extends JPanel implements KioskScreen {
         }
     }
 
-    /** 결과 대신 안내 문구 한 줄 */
     void showMessage(String text) {
         resultGrid.removeAll();
         resultGrid.setLayout(new GridLayout(1, 1));
@@ -215,7 +209,6 @@ public class KioskRecommendPanel extends JPanel implements KioskScreen {
         showPager();
     }
 
-    /** newPage번째 페이지의 결과 카드(최대 6개)를 보여 준다 */
     void showPage(int newPage) {
         int pages = (results.size() + PAGE_SIZE - 1) / PAGE_SIZE;
         if (newPage < 0 || newPage >= pages) return;
@@ -242,7 +235,6 @@ public class KioskRecommendPanel extends JPanel implements KioskScreen {
         nextButton.setEnabled(page < pages - 1);
     }
 
-    /** 추천 결과 카드 */
     JPanel makeCard(GameDTO g, int available) {
         JLabel name = new JLabel(g.getName());
         name.setFont(Theme.font(Font.BOLD, 22f));
@@ -258,7 +250,6 @@ public class KioskRecommendPanel extends JPanel implements KioskScreen {
 
         JButton choose = Theme.primary(Theme.big("이 게임 할래요", 18f));
         choose.addActionListener(e -> {
-            // 재고가 없으면 예약할지 먼저 묻는다
             if (available <= 0 && !UIUtil.confirm(this, g.getName() + "은(는) 지금 모두 대여 중입니다.\n예약하시겠습니까?")) return;
             choose(g);
         });
@@ -271,7 +262,6 @@ public class KioskRecommendPanel extends JPanel implements KioskScreen {
         return card;
     }
 
-    /** 대여 가능하면 '대여중', 모두 나가 있으면 '예약'으로 신청한다 */
     void choose(GameDTO g) {
         try {
             if (rentalDAO.isDuplicate(usage.getUsageId(), g.getGameId())) {

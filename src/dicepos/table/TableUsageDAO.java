@@ -11,16 +11,14 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-/** table_usage(테이블 이용) 테이블 (⑤ 서윤채) */
+// table_usage 테이블 (⑤ 서윤채)
 public class TableUsageDAO {
 
-    /** 지금까지 이용한 시간(분) */
     public static int minutesUsed(TableUsageDTO usage) {
         LocalDateTime end = usage.getEndTime() == null ? LocalDateTime.now() : usage.getEndTime();
         return (int) Math.max(0, Duration.between(usage.getStartTime(), end).toMinutes());
     }
 
-    /** 이용 중인 모든 테이블 */
     public List<TableUsageDTO> findActive() throws SQLException {
         List<TableUsageDTO> list = new ArrayList<>();
         try (Connection con = DBUtil.getConnection();
@@ -31,7 +29,6 @@ public class TableUsageDAO {
         return list;
     }
 
-    /** 이 테이블이 지금 이용 중이면 그 이용 건, 아니면 null */
     public TableUsageDTO findActiveByTable(int tableNo) throws SQLException {
         try (Connection con = DBUtil.getConnection();
              PreparedStatement ps = con.prepareStatement(
@@ -53,7 +50,6 @@ public class TableUsageDAO {
         }
     }
 
-    /** 이용 시작 (입장 시각 = 지금, 상태 '이용중') */
     public void start(int tableNo, Integer memberId, int people) throws SQLException {
         try (Connection con = DBUtil.getConnection();
              PreparedStatement ps = con.prepareStatement(
@@ -66,7 +62,7 @@ public class TableUsageDAO {
         }
     }
 
-    /** ② 결제 트랜잭션 안에서 부른다 */
+    // ② 결제 트랜잭션 안에서 부른다
     public void finish(Connection con, int usageId) throws SQLException {
         try (PreparedStatement ps = con.prepareStatement(
                 "UPDATE table_usage SET status = '결제완료', end_time = NOW() WHERE usage_id = ? AND status = '이용중'")) {
@@ -75,7 +71,6 @@ public class TableUsageDAO {
         }
     }
 
-    /** 이 룸의 이용 기록 수 (테이블 설정에서 삭제 가능 여부 판단) */
     public int countByTable(int tableNo) throws SQLException {
         try (Connection con = DBUtil.getConnection();
              PreparedStatement ps = con.prepareStatement("SELECT COUNT(*) FROM table_usage WHERE table_no = ?")) {

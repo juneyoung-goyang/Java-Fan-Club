@@ -1,6 +1,6 @@
 package dicepos.order;
 
-/** 주문 대기 목록·장바구니의 한 줄 (아직 DB에 저장하기 전) */
+// 주문 전 장바구니 한 줄 (⑥ 김하진)
 public class CartItem {
     final int menuId;
     final String name;
@@ -21,7 +21,6 @@ public class CartItem {
     public void setQty(int qty) { this.qty = qty; }
     public int getSubtotal() { return price * qty; }
 
-    /** JList에 보이는 글자 */
     @Override
     public String toString() {
         return String.format("%s  x %d  =  %,d원", name, qty, getSubtotal());

@@ -8,7 +8,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-/** cafe_table(카페 테이블) 테이블 (⑤ 서윤채) */
+// cafe_table 테이블 (⑤ 서윤채)
 public class CafeTableDAO {
 
     public List<CafeTableDTO> findAll() throws SQLException {
@@ -21,7 +21,6 @@ public class CafeTableDAO {
         return list;
     }
 
-    /** 사용가능한 룸만 (키오스크 설치할 때 고르는 목록) */
     public List<CafeTableDTO> findActive() throws SQLException {
         List<CafeTableDTO> list = new ArrayList<>();
         for (CafeTableDTO t : findAll()) {
@@ -40,7 +39,6 @@ public class CafeTableDAO {
         }
     }
 
-    /** 번호 또는 이름이 이미 있는지 (수정할 때는 자기 번호 제외) */
     public boolean isDuplicate(int tableNo, String tableName, int exceptNo) throws SQLException {
         try (Connection con = DBUtil.getConnection();
              PreparedStatement ps = con.prepareStatement(
@@ -67,7 +65,6 @@ public class CafeTableDAO {
         }
     }
 
-    /** oldNo 룸을 t의 내용으로 바꾼다 */
     public void update(int oldNo, CafeTableDTO t) throws SQLException {
         try (Connection con = DBUtil.getConnection();
              PreparedStatement ps = con.prepareStatement(

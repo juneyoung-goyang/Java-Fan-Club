@@ -24,7 +24,7 @@ import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableModel;
 
-/** [관리자] 테이블 설정: 룸 등록·정원, 사용가능/사용불가 (⑤ 서윤채) */
+// [관리자] 테이블 설정 (⑤ 서윤채)
 public class TableSettingPanel extends JPanel implements Refreshable {
     final DefaultTableModel model = UIUtil.tableModel("번호", "표시 이름", "정원", "사용 여부", "이용 기록 수");
     final JTable table = UIUtil.table(model);
@@ -109,7 +109,6 @@ public class TableSettingPanel extends JPanel implements Refreshable {
         showPreview();
     }
 
-    /** 아래쪽에 룸 배치를 작게 보여 준다 */
     void showPreview() {
         preview.removeAll();
         preview.setLayout(new GridLayout(0, 10, 4, 4));
@@ -157,7 +156,6 @@ public class TableSettingPanel extends JPanel implements Refreshable {
         filling = false;
     }
 
-    /** 폼 값 검사 후 DTO로 만든다 */
     CafeTableDTO readForm(int exceptNo) throws SQLException {
         Integer no = UIUtil.toInt(noField.getText());
         String name = nameField.getText().trim();
@@ -204,7 +202,6 @@ public class TableSettingPanel extends JPanel implements Refreshable {
         }
     }
 
-    /** 사용 여부 체크박스: 고른 룸에 바로 저장한다 */
     void changeActive(boolean active) {
         CafeTableDTO t = selected();
         if (t == null) return;

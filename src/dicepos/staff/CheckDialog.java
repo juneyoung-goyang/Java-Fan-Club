@@ -17,7 +17,7 @@ import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
-/** 근무자 확인(출근·퇴근·잠금 해제)과 관리자 확인 팝업 (① 김재민) */
+// 출근·퇴근·관리자 확인 팝업 (① 김재민)
 public class CheckDialog extends JDialog {
     public static final int CLOCK_IN = 1;
     public static final int CLOCK_OUT = 2;
@@ -37,7 +37,6 @@ public class CheckDialog extends JDialog {
     final WorkLogDAO workLogDAO = new WorkLogDAO();
     StaffDTO result;
 
-    /** 팝업을 띄우고, 확인에 성공하면 그 직원을, 취소하면 null을 돌려준다 */
     public static StaffDTO show(Component parent, int mode) {
         CheckDialog dialog = new CheckDialog(parent, mode);
         dialog.setVisible(true);
@@ -79,7 +78,7 @@ public class CheckDialog extends JDialog {
         idField.addActionListener(e -> pwField.requestFocus());
         cancel.addActionListener(e -> dispose());
 
-        // 잠겨 있는 동안 1초마다 남은 시간을 보여 준다
+        // 잠긴 동안 1초마다 남은 시간 표시
         lockTimer = new Timer(1000, e -> showLockState());
         showLockState();
         if (isLocked()) lockTimer.start();
@@ -155,7 +154,6 @@ public class CheckDialog extends JDialog {
         }
     }
 
-    /** 비밀번호가 맞은 다음 할 일 */
     boolean afterPasswordOk(StaffDTO staff) throws SQLException {
         WorkLogDTO open = workLogDAO.findOpen(staff.getStaffId());
         switch (mode) {

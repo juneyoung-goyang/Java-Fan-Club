@@ -15,33 +15,32 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-/** payment(결제)·payment_detail(결제 상세) 테이블 (② 송하안) */
+// payment·payment_detail 테이블 (② 송하안)
 public class PaymentDAO {
     final MemberDAO memberDAO = new MemberDAO();
     final TableUsageDAO usageDAO = new TableUsageDAO();
     final GameDAO gameDAO = new GameDAO();
 
-    /** 누적 결제 금액으로 등급을 정한다 */
     public static String gradeOf(int totalPaid) {
         if (totalPaid >= 300_000) return "골드";
         if (totalPaid >= 100_000) return "실버";
         return "일반";
     }
 
-    /** 등급별 적립률 — 카드·현금으로 낸 금액에만 적립한다 */
+    // 적립은 카드·현금 금액에만
     public static int earnRate(String grade) {
         if ("골드".equals(grade)) return 5;
         if ("실버".equals(grade)) return 3;
         return 1;
     }
 
-    /** 결제하기 (트랜잭션) */
+    // 결제하기 (트랜잭션)
     public int pay(PaymentDTO p, List<PaymentDetailDTO> details, int memberPointBefore) throws SQLException {
         Connection con = DBUtil.getConnection();
         try {
             con.setAutoCommit(false);
 
-            // ① 결제 헤더
+            // 1. 결제
             int payId;
             try (PreparedStatement ps = con.prepareStatement(
                     "INSERT INTO payment (usage_id, staff_id, member_id, pay_time, total_amount, card_amount, cash_amount, point_amount, earn_point)"
@@ -63,7 +62,7 @@ public class PaymentDAO {
                 }
             }
 
-            // ② 결제 상세
+            // 2. 결제 상세
             try (PreparedStatement ps = con.prepareStatement(
                     "INSERT INTO payment_detail (pay_id, item_type, menu_id, qty, unit_price, subtotal) VALUES (?, ?, ?, ?, ?, ?)")) {
                 for (PaymentDetailDTO d : details) {
@@ -78,14 +77,14 @@ public class PaymentDAO {
                 }
             }
 
-            // ③ 회원 포인트·등급
+            // 3. 회원 포인트·등급
             if (p.getMemberId() != null) {
                 int point = memberPointBefore - p.getPointAmount() + p.getEarnPoint();
                 String grade = gradeOf(memberDAO.totalPaid(con, p.getMemberId()));
                 memberDAO.updatePointAndGrade(con, p.getMemberId(), point, grade);
             }
 
-            // ④ 이용 상태 결제완료 + 남은 예약 취소
+            // 4. 이용 결제완료 + 남은 예약 취소
             usageDAO.finish(con, p.getUsageId());
             gameDAO.cancelReservations(con, p.getUsageId());
 
@@ -100,7 +99,6 @@ public class PaymentDAO {
         }
     }
 
-    /** 이미 결제된 이용 건인지 */
     public boolean isPaid(int usageId) throws SQLException {
         try (Connection con = DBUtil.getConnection();
              PreparedStatement ps = con.prepareStatement("SELECT COUNT(*) FROM payment WHERE usage_id = ?")) {
@@ -112,7 +110,6 @@ public class PaymentDAO {
         }
     }
 
-    /** 결제 내역 */
     public List<Object[]> findList(LocalDate from, LocalDate to, String method) throws SQLException {
         String where = "";
         if ("카드".equals(method)) where = " AND p.card_amount > 0";
@@ -138,7 +135,6 @@ public class PaymentDAO {
         return list;
     }
 
-    /** 결제 상세 (영수증) */
     public List<Object[]> findDetails(int payId) throws SQLException {
         String sql = "SELECT d.item_type, COALESCE(m.name, '이용료'), d.qty, d.unit_price, d.subtotal FROM payment_detail d"
                    + " LEFT JOIN menu m ON m.menu_id = d.menu_id WHERE d.pay_id = ? ORDER BY d.pay_detail_id";

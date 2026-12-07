@@ -20,7 +20,7 @@ import javax.swing.JTextField;
 import javax.swing.JToggleButton;
 import javax.swing.table.DefaultTableModel;
 
-/** [관리자] 직원 관리 (① 김재민) */
+// [관리자] 직원 관리 (① 김재민)
 public class StaffPanel extends JPanel implements Refreshable {
     final DefaultTableModel model = UIUtil.tableModel(
             "번호", "이름", "아이디", "연락처", "권한", "고용 형태", "시급 / 월 기본급", "입사일", "근무 요일", "기본 근무", "상태");
@@ -34,7 +34,6 @@ public class StaffPanel extends JPanel implements Refreshable {
         super(new BorderLayout(0, 8));
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        // 위: 고용 형태 버튼과 검색창
         JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT));
         ButtonGroup group = new ButtonGroup();
         for (String type : new String[] {"전체", "정규직", "시간제"}) {
@@ -55,7 +54,6 @@ public class StaffPanel extends JPanel implements Refreshable {
             }
         });
 
-        // 아래: 버튼 줄
         JButton addButton = new JButton("추가");
         JButton editButton = new JButton("변경");
         JButton retireButton = new JButton("퇴사 처리");
@@ -66,7 +64,6 @@ public class StaffPanel extends JPanel implements Refreshable {
         bottom.add(retireButton);
         bottom.add(memoButton);
 
-        // 퇴사자는 상태 칸을 빨간 글씨로
         table.getColumnModel().getColumn(10).setCellRenderer(new javax.swing.table.DefaultTableCellRenderer() {
             @Override
             public java.awt.Component getTableCellRendererComponent(JTable t, Object v, boolean sel, boolean focus, int row, int col) {

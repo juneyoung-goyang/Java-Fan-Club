@@ -26,7 +26,7 @@ import javax.swing.JToggleButton;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.table.DefaultTableModel;
 
-/** [관리자] 발주 관리 — 메뉴·보드게임 (④ 박준영) */
+// [관리자] 발주 관리 (④ 박준영)
 public class PurchaseOrderPanel extends JPanel implements Refreshable {
     final JToggleButton menuToggle = new JToggleButton("메뉴", true);
     final JToggleButton gameToggle = new JToggleButton("보드게임");
@@ -50,7 +50,6 @@ public class PurchaseOrderPanel extends JPanel implements Refreshable {
 
     final PurchaseOrderDAO dao = new PurchaseOrderDAO();
 
-    /** 품목 콤보박스 한 칸 */
     static class ItemOption {
         final int id;
         final String name;
@@ -70,7 +69,6 @@ public class PurchaseOrderPanel extends JPanel implements Refreshable {
         super(new BorderLayout(0, 8));
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        // 위: 발주 입력 줄 (FlowLayout)
         ButtonGroup typeGroup = new ButtonGroup();
         typeGroup.add(menuToggle);
         typeGroup.add(gameToggle);
@@ -101,7 +99,6 @@ public class PurchaseOrderPanel extends JPanel implements Refreshable {
         cartBox.add(new JScrollPane(cartTable), BorderLayout.CENTER);
         cartBox.add(cartButtons, BorderLayout.SOUTH);
 
-        // 아래: 발주 내역과 상세
         JPanel orderButtons = new JPanel(new FlowLayout(FlowLayout.LEFT));
         orderButtons.add(receiveButton);
         orderButtons.add(cancelButton);
@@ -118,7 +115,6 @@ public class PurchaseOrderPanel extends JPanel implements Refreshable {
         center.add(historyBox);
         add(center, BorderLayout.CENTER);
 
-        // 품목 구분을 바꾸면 품목 목록을 바꾼다
         menuToggle.addItemListener(e -> {
             if (e.getStateChange() == ItemEvent.SELECTED) loadItems();
         });
@@ -129,7 +125,6 @@ public class PurchaseOrderPanel extends JPanel implements Refreshable {
         itemCombo.addItemListener(e -> {
             if (e.getStateChange() == ItemEvent.SELECTED) loadLastCost();
         });
-        // 발주를 고르면 상세를 보여 주고 버튼을 켠다
         orderTable.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) showDetails();
         });
@@ -176,7 +171,7 @@ public class PurchaseOrderPanel extends JPanel implements Refreshable {
         }
     }
 
-    /** [담기]: 같은 품목은 수량만 합친다 */
+    // 같은 품목은 수량만 합친다
     void put() {
         ItemOption item = (ItemOption) itemCombo.getSelectedItem();
         Integer cost = UIUtil.toInt(costField.getText());
@@ -223,7 +218,6 @@ public class PurchaseOrderPanel extends JPanel implements Refreshable {
         totalLabel.setText("총 발주 금액 " + UIUtil.won(total));
     }
 
-    /** [발주 요청]: 발주 직원은 관리자 확인을 통과한 관리자 */
     void order() {
         if (cart.isEmpty()) {
             UIUtil.warn(this, "발주할 품목을 먼저 담으세요.");

@@ -2,7 +2,7 @@ package dicepos.staff;
 
 import java.time.LocalDate;
 
-/** staff (직원) 한 줄을 담는 그릇 */
+// staff 한 줄 (① 김재민)
 public class StaffDTO {
     int staffId;
     String loginId;

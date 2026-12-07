@@ -21,7 +21,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 
-/** 이용 종료: 이용 시간과 요금을 보여 주고 ② 결제 팝업을 연다 (⑤ 서윤채) */
+// 이용 종료 (⑤ 서윤채)
 public class EndUsageDialog extends JDialog {
 
     public static void open(Component parent, CafeTableDTO table, int usageId) {
@@ -52,7 +52,6 @@ public class EndUsageDialog extends JDialog {
         setLocationRelativeTo(parent);
     }
 
-    /** 이용 시간·요금표와 [결제하기] 버튼 */
     public static JPanel createContent(Component parent, CafeTableDTO table, int usageId, Runnable onPay) throws SQLException {
         TableUsageDTO u = new TableUsageDAO().findById(usageId);
         int minutes = TableUsageDAO.minutesUsed(u);

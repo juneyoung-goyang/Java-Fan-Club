@@ -26,7 +26,7 @@ import javax.swing.JTextField;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.table.DefaultTableModel;
 
-/** [관리자] 게임 관리 (③ 김은별) */
+// [관리자] 게임 관리 (③ 김은별)
 public class GamePanel extends JPanel implements Refreshable {
     public static final String[] GENRES = {"파티", "가족", "전략", "추리", "카드"};
 
@@ -63,7 +63,6 @@ public class GamePanel extends JPanel implements Refreshable {
             }
         });
 
-        // 오른쪽 입력 폼
         JPanel playerPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
         playerPanel.add(minSpinner);
         playerPanel.add(new JLabel(" ~ "));
@@ -117,7 +116,6 @@ public class GamePanel extends JPanel implements Refreshable {
         int[] widths = {40, 150, 46, 64, 72, 50, 40, 52, 46};
         for (int i = 0; i < widths.length; i++) table.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
 
-        // 슬라이더를 움직이면 ★을 바로 바꾼다
         difficultySlider.addChangeListener(e -> starLabel.setText(stars(difficultySlider.getValue())));
         starLabel.setText(stars(difficultySlider.getValue()));
         table.getSelectionModel().addListSelectionListener(e -> {
@@ -135,7 +133,6 @@ public class GamePanel extends JPanel implements Refreshable {
         refresh();
     }
 
-    /** 3 → "★★★☆☆" */
     public static String stars(int n) {
         return "★★★★★".substring(0, n) + "☆☆☆☆☆".substring(n);
     }
@@ -189,7 +186,6 @@ public class GamePanel extends JPanel implements Refreshable {
         addButton.setEnabled(false);
     }
 
-    /** 폼 값 검사 후 DTO로 */
     GameDTO readForm(int gameId, int stock) {
         String name = nameField.getText().trim();
         Integer minutes = UIUtil.toInt(minutesField.getText());
@@ -268,7 +264,6 @@ public class GamePanel extends JPanel implements Refreshable {
         }
     }
 
-    /** 폐기 수량을 받아 보유 수량을 줄인다 */
     void discard() {
         GameDTO g = selected();
         if (g == null) {

@@ -9,10 +9,9 @@ import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 
-/** recommend(게임 추천 기록) 테이블 (③ 김은별) */
+// recommend 테이블 (③ 김은별)
 public class RecommendDAO {
 
-    /** 추천한 게임마다 한 줄씩 남긴다 */
     public void insert(int usageId, Integer memberId, int gameId) throws SQLException {
         try (Connection con = DBUtil.getConnection();
              PreparedStatement ps = con.prepareStatement(
@@ -25,7 +24,6 @@ public class RecommendDAO {
         }
     }
 
-    /** 손님이 추천받은 게임을 골랐다 (대여 신청·예약) */
     public void markChosen(int usageId, int gameId) throws SQLException {
         try (Connection con = DBUtil.getConnection();
              PreparedStatement ps = con.prepareStatement(
@@ -36,7 +34,6 @@ public class RecommendDAO {
         }
     }
 
-    /** 회원이 지난 방문 때 추천받은 게임 이름 */
     public List<String> pastGames(int memberId, int exceptUsageId) throws SQLException {
         String sql = "SELECT g.name FROM recommend r JOIN game g ON g.game_id = r.game_id"
                    + " WHERE r.member_id = ? AND r.usage_id <> ? GROUP BY g.game_id, g.name"

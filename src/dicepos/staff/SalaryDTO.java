@@ -2,7 +2,7 @@ package dicepos.staff;
 
 import java.time.LocalDate;
 
-/** salary (급여) 한 줄을 담는 그릇 */
+// salary 한 줄 (① 김재민)
 public class SalaryDTO {
     int salaryId;
     int staffId;

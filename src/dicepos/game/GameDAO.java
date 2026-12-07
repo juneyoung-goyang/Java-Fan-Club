@@ -10,15 +10,14 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** game(보드게임) 테이블 (③ 김은별) */
+// game 테이블 (③ 김은별)
 public class GameDAO {
 
-    /** ④ 발주 화면이 품목 목록을 만들 때 쓴다 */
+    // ④ 발주 화면에서 쓴다
     public List<GameDTO> findAll() throws SQLException {
         return search("");
     }
 
-    /** 이름에 검색어가 들어간 게임 */
     public List<GameDTO> search(String keyword) throws SQLException {
         List<GameDTO> list = new ArrayList<>();
         try (Connection con = DBUtil.getConnection();
@@ -31,7 +30,6 @@ public class GameDAO {
         return list;
     }
 
-    /** 같은 이름의 게임이 이미 있는지 */
     public boolean isNameTaken(String name, int exceptGameId) throws SQLException {
         try (Connection con = DBUtil.getConnection();
              PreparedStatement ps = con.prepareStatement("SELECT COUNT(*) FROM game WHERE name = ? AND game_id <> ?")) {
@@ -54,7 +52,6 @@ public class GameDAO {
         }
     }
 
-    /** 게임 번호 → 지금 손님에게 나가 있는 수량 (대여중 + 호출) */
     public Map<Integer, Integer> busyMap() throws SQLException {
         Map<Integer, Integer> map = new HashMap<>();
         try (Connection con = DBUtil.getConnection();
@@ -66,7 +63,6 @@ public class GameDAO {
         return map;
     }
 
-    /** 새 게임은 보유 수량 0으로 등록한다 */
     public void insert(GameDTO g) throws SQLException {
         String sql = "INSERT INTO game (name, genre, min_player, max_player, difficulty, play_min, stock, location)"
                    + " VALUES (?, ?, ?, ?, ?, ?, 0, ?)";
@@ -77,7 +73,6 @@ public class GameDAO {
         }
     }
 
-    /** 정보 수정 (보유 수량은 입고·폐기로만 바뀐다) */
     public void update(GameDTO g) throws SQLException {
         String sql = "UPDATE game SET name = ?, genre = ?, min_player = ?, max_player = ?, difficulty = ?, play_min = ?,"
                    + " location = ? WHERE game_id = ?";
@@ -99,7 +94,6 @@ public class GameDAO {
         ps.setString(7, g.getLocation());
     }
 
-    /** 대여·추천·발주 기록이 하나라도 있으면 true (그러면 삭제하지 않는다) */
     public boolean hasRecords(int gameId) throws SQLException {
         String sql = "SELECT (SELECT COUNT(*) FROM game_rental WHERE game_id = ?)"
                    + " + (SELECT COUNT(*) FROM recommend WHERE game_id = ?)"
@@ -124,7 +118,6 @@ public class GameDAO {
         }
     }
 
-    /** 폐기: 못 쓰게 된 만큼 보유 수량을 줄인다 */
     public void discard(int gameId, int qty) throws SQLException {
         try (Connection con = DBUtil.getConnection();
              PreparedStatement ps = con.prepareStatement(
@@ -136,7 +129,7 @@ public class GameDAO {
         }
     }
 
-    /** ④ 입고 트랜잭션 안에서 부른다 */
+    // ④ 입고 트랜잭션 안에서 부른다
     public void increaseStock(Connection con, int gameId, int qty) throws SQLException {
         try (PreparedStatement ps = con.prepareStatement(
                 "UPDATE game SET stock = stock + ? WHERE game_id = ?")) {
@@ -146,7 +139,7 @@ public class GameDAO {
         }
     }
 
-    /** ② 결제(⑤ 이용 종료) 트랜잭션 안에서 부른다 */
+    // ② 결제 트랜잭션 안에서 부른다
     public void cancelReservations(Connection con, int usageId) throws SQLException {
         try (PreparedStatement ps = con.prepareStatement(
                 "UPDATE game_rental SET status = '취소' WHERE usage_id = ? AND status IN ('예약', '호출')")) {
@@ -155,7 +148,6 @@ public class GameDAO {
         }
     }
 
-    /** 키오스크 게임 추천: 인원·난이도·시간·장르 조건과 재고로 거른다 */
     public List<GameDTO> recommend(int people, int maxDifficulty, int maxMinutes, String genre) throws SQLException {
         String sql = "SELECT * FROM game WHERE stock >= 1 AND min_player <= ? AND max_player >= ?"
                    + " AND difficulty <= ? AND (? = 0 OR play_min <= ?) AND (? = '전체' OR genre = ?)"
@@ -177,7 +169,6 @@ public class GameDAO {
         return list;
     }
 
-    /** 많이 추천된 게임 TOP 5 */
     public List<Object[]> top5Recommended() throws SQLException {
         String sql = "SELECT g.name, COUNT(*) AS cnt, SUM(r.chosen) FROM recommend r JOIN game g ON g.game_id = r.game_id"
                    + " GROUP BY g.game_id, g.name ORDER BY cnt DESC LIMIT 5";

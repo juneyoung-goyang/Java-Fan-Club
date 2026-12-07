@@ -25,7 +25,7 @@ import javax.swing.JTable;
 import javax.swing.Timer;
 import javax.swing.table.DefaultTableModel;
 
-/** [직원] 게임 대여·예약 현황 (③ 김은별) */
+// [직원] 게임 대여·예약 (③ 김은별)
 public class GameRentalPanel extends JPanel implements Refreshable {
     final DefaultTableModel rentModel = UIUtil.tableModel("번호", "게임", "테이블", "상태", "신청", "받은 시각");
     final DefaultTableModel waitModel = UIUtil.tableModel("번호", "게임", "테이블", "상태", "신청 시각", "대기 순서");
@@ -79,7 +79,6 @@ public class GameRentalPanel extends JPanel implements Refreshable {
         handOverButton.addActionListener(e -> handOver());
         cancelButton.addActionListener(e -> cancel());
 
-        // 5초마다 다시 읽는다
         try {
             lastSeenRentalId = dao.maxRentalId();
         } catch (SQLException e) {
@@ -95,7 +94,6 @@ public class GameRentalPanel extends JPanel implements Refreshable {
     int lastSeenRentalId;
     boolean alerting = false;
 
-    /** 새로 들어온 예약이 있으면 "Room 4에서 스플렌더를 예약했습니다" 알림 */
     void checkNewReservations() {
         if (alerting || lastSeenRentalId == Integer.MAX_VALUE) return;
         try {
@@ -117,7 +115,6 @@ public class GameRentalPanel extends JPanel implements Refreshable {
         }
     }
 
-    /** 콤보박스 항목 (번호 + 보이는 글자) */
     static class Item {
         final int id;
         final String text;
@@ -133,7 +130,6 @@ public class GameRentalPanel extends JPanel implements Refreshable {
         }
     }
 
-    /** 화면을 열 때: 게임·테이블 콤보박스와 표를 모두 새로 읽는다 */
     @Override
     public void refresh() {
         gameCombo.removeAllItems();
@@ -248,7 +244,6 @@ public class GameRentalPanel extends JPanel implements Refreshable {
         }
     }
 
-    /** 예약 표에서 고르면 예약을, 대여 표에서 '호출'을 고르면 호출을 취소한다 */
     void cancel() {
         Object[] r = null;
         if (waitTable.getSelectedRow() >= 0) r = waitRows.get(waitTable.getSelectedRow());

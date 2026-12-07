@@ -2,7 +2,7 @@ package dicepos.table;
 
 import java.time.LocalDate;
 
-/** fee_setting (이용 요금 설정) 한 줄을 담는 그릇 */
+// fee_setting 한 줄 (⑤ 서윤채)
 public class FeeSettingDTO {
     int feeId;
     int baseMinutes;

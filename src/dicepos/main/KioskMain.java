@@ -11,7 +11,7 @@ import java.util.List;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 
-/** 키오스크 프로그램을 시작하는 곳 (③ 김은별) */
+// 키오스크 시작 (③ 김은별)
 public class KioskMain {
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
@@ -24,7 +24,6 @@ public class KioskMain {
         });
     }
 
-    /** 사용가능한 룸 중 하나를 고른다 */
     static CafeTableDTO chooseRoom(Component parent) {
         List<CafeTableDTO> rooms;
         try {

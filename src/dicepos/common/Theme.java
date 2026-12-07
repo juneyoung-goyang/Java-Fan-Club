@@ -20,9 +20,8 @@ import javax.swing.border.AbstractBorder;
 import javax.swing.plaf.ColorUIResource;
 import javax.swing.plaf.FontUIResource;
 
-/** 화면 공통 설정 (④ 박준영) */
+// 화면 공통 모양 (④ 박준영)
 public class Theme {
-    // 색: 검정·회색과 빨강(지우기·경고)만 쓴다
     public static final Color BRAND = new Color(0x333333);
     public static final Color BRAND_DARK = new Color(0x222222);
     public static final Color ADMIN = new Color(0xEEEEEE);
@@ -40,15 +39,14 @@ public class Theme {
     public static final int ROW_HEIGHT = 28;
     static final String family = Font.DIALOG;
 
-    /** 프로그램을 켤 때 화면을 만들기 전에 한 번 부른다 */
+    // 화면을 만들기 전에 한 번 부른다
     public static void apply() {
-        // 윈도우·맥 모두 자바 기본 모양(Metal)
+        // 모든 OS에서 자바 기본 모양(Metal)
         try {
             UIManager.setLookAndFeel(UIManager.getCrossPlatformLookAndFeelClassName());
         } catch (Exception e) {
-            // 바꾸지 못하면 원래 모양 그대로 쓴다
+            // 바꾸지 못하면 원래 모양 그대로
         }
-        // 모든 글자를 16으로
         Enumeration<Object> keys = UIManager.getDefaults().keys();
         while (keys.hasMoreElements()) {
             Object key = keys.nextElement();
@@ -69,7 +67,6 @@ public class Theme {
         return new Font(family, style, Math.round(size));
     }
 
-    /** 지금 고른 버튼 (왼쪽 메뉴의 현재 화면 등): 옅은 회색 바탕 */
     public static <T extends AbstractButton> T primary(T b) {
         watch(b);
         b.putClientProperty("theme.kind", "primary");
@@ -77,7 +74,6 @@ public class Theme {
         return b;
     }
 
-    /** 빨간 버튼 (삭제, X, 전체 취소처럼 지우는 버튼) */
     public static <T extends AbstractButton> T danger(T b) {
         watch(b);
         b.putClientProperty("theme.kind", "danger");
@@ -85,7 +81,6 @@ public class Theme {
         return b;
     }
 
-    /** "theme.kind" 값에 맞춰 버튼 색을 바꾼다 */
     static void watch(AbstractButton b) {
         if (b.getClientProperty("theme.watch") != null) return;
         b.putClientProperty("theme.watch", Boolean.TRUE);
@@ -106,26 +101,22 @@ public class Theme {
         }
     }
 
-    /** 글자 크기를 바꾼 버튼 */
     public static JButton big(String text, float size) {
         JButton b = new JButton(text);
         b.setFont(font(Font.BOLD, size));
         return b;
     }
 
-    /** 작은 버튼(-, +, X 등)의 안쪽 여백을 줄인다 */
     public static <T extends AbstractButton> T compact(T b, int padV, int padH) {
         b.setMargin(new Insets(padV, padH, padV, padH));
         return b;
     }
 
-    /** 묶음 구분: 얇은 회색 테두리 + 안쪽 여백 */
     public static void card(JComponent c, int pad) {
         c.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(LINE), BorderFactory.createEmptyBorder(pad, pad, pad, pad)));
     }
 
-    /** 위쪽에 굵은 제목을 단 묶음 */
     public static JPanel titledCard(String title, JComponent body) {
         JPanel p = new JPanel(new java.awt.BorderLayout(0, 8));
         JLabel t = new JLabel(title);
@@ -136,12 +127,10 @@ public class Theme {
         return p;
     }
 
-    /** 맨 위 제목 줄 */
     public static JPanel logoBar(String logo, String sub, JComponent right) {
         return logoBar(logo, sub, null, right);
     }
 
-    /** 제목 줄 가운데에도 무언가(예: 조리중 주문 버튼)를 둘 때 */
     public static JPanel logoBar(String logo, String sub, JComponent middle, JComponent right) {
         JLabel l = new JLabel(logo);
         l.setFont(font(Font.BOLD, 26f));
@@ -163,7 +152,6 @@ public class Theme {
         return bar;
     }
 
-    /** 제목 줄 안의 흰 글자를 검은 글자로 바꾼다 */
     static void darkText(Container c) {
         for (Component x : c.getComponents()) {
             if (x instanceof JLabel && Color.WHITE.equals(x.getForeground())) x.setForeground(TEXT);
@@ -172,14 +160,12 @@ public class Theme {
         }
     }
 
-    /** 아이콘은 쓰지 않는다 (자리만 차지하는 빈 칸) */
     public static JComponent icon(String kind, int size, Color color) {
         JComponent c = new JComponent() { };
         c.setPreferredSize(new Dimension(0, 0));
         return c;
     }
 
-    /** 테이블 카드 테두리: 얇은 회색 선 */
     public static class ShadowBorder extends AbstractBorder {
         @Override
         public void paintBorder(Component c, Graphics g, int x, int y, int w, int h) {

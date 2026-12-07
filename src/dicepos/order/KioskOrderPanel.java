@@ -28,7 +28,7 @@ import javax.swing.JScrollPane;
 import javax.swing.JToggleButton;
 import javax.swing.SwingConstants;
 
-/** [키오스크] 음식·음료 주문 (⑥ 김하진) */
+// [키오스크] 음식·음료 주문 (⑥ 김하진)
 public class KioskOrderPanel extends JPanel implements KioskScreen {
     final KioskFrame kiosk;
     final JPanel cardGrid = new JPanel(new GridLayout(0, 3, 14, 14));
@@ -51,7 +51,6 @@ public class KioskOrderPanel extends JPanel implements KioskScreen {
         this.kiosk = kiosk;
         setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
 
-        // 위: 분류 탭
         JPanel tabs = new JPanel(new GridLayout(1, 3, 10, 0));
         ButtonGroup group = new ButtonGroup();
         for (String c : new String[] {"음료", "간식", "식사"}) {
@@ -70,7 +69,7 @@ public class KioskOrderPanel extends JPanel implements KioskScreen {
         cardGrid.setOpaque(false);
         JPanel cardHolder = new JPanel(new BorderLayout());
         cardHolder.add(cardGrid, BorderLayout.NORTH);
-        // 메뉴 칸 높이에 들어가는 만큼 줄 수를 정해서 한 페이지를 꽉 채운다
+        // 메뉴 칸 높이에 맞춰 한 페이지 개수를 정한다
         cardHolder.addComponentListener(new java.awt.event.ComponentAdapter() {
             @Override
             public void componentResized(java.awt.event.ComponentEvent e) {
@@ -82,7 +81,6 @@ public class KioskOrderPanel extends JPanel implements KioskScreen {
             }
         });
         cardHolder.setBorder(BorderFactory.createEmptyBorder(4, 4, 4, 4));
-        // 메뉴가 많으면 페이지로 나눠 [ ]으로 넘긴다
         pageLabel.setFont(Theme.font(Font.BOLD, 18f));
         pageLabel.setPreferredSize(new Dimension(80, 50));
         prevButton.setPreferredSize(new Dimension(130, 52));
@@ -98,7 +96,6 @@ public class KioskOrderPanel extends JPanel implements KioskScreen {
         menuArea.add(cardHolder, BorderLayout.CENTER);
         menuArea.add(pager, BorderLayout.SOUTH);
 
-        // 오른쪽: 장바구니 표
         JLabel cartTitle = new JLabel("장바구니");
         cartTitle.setFont(Theme.font(Font.BOLD, 22f));
         cartTitle.setForeground(Theme.BRAND_DARK);
@@ -150,7 +147,6 @@ public class KioskOrderPanel extends JPanel implements KioskScreen {
         return l;
     }
 
-    /** 장바구니 한 줄: 메뉴 | 수량 | 금액 | 버튼 (칸 너비를 맞춘다) */
     JPanel cartRow(JLabel name, JLabel qty, JLabel amount, java.awt.Component buttons) {
         JPanel row = new JPanel(new BorderLayout(6, 0));
         name.setPreferredSize(new Dimension(100, 30));
@@ -212,13 +208,12 @@ public class KioskOrderPanel extends JPanel implements KioskScreen {
         cardGrid.repaint();
     }
 
-    /** [ ]: 메뉴 페이지를 바꾼다 */
     void showPage(int newPage) {
         page = newPage;
         loadCards();
     }
 
-    /** 같은 메뉴는 수량만 늘린다 */
+    // 같은 메뉴는 수량만 늘린다
     void addToCart(MenuDTO m) {
         for (CartItem item : cart) {
             if (item.getMenuId() == m.getMenuId()) {
@@ -235,7 +230,6 @@ public class KioskOrderPanel extends JPanel implements KioskScreen {
         showCart();
     }
 
-    /** 줄의 [-]·[+]: 0개가 되면 장바구니에서 뺀다 */
     void change(CartItem item, int diff) {
         int newQty = item.getQty() + diff;
         if (newQty <= 0) cart.remove(item);
@@ -243,7 +237,6 @@ public class KioskOrderPanel extends JPanel implements KioskScreen {
         showCart();
     }
 
-    /** 장바구니 표를 다시 그린다 */
     void showCart() {
         cartRows.removeAll();
         int total = 0;
@@ -298,7 +291,6 @@ public class KioskOrderPanel extends JPanel implements KioskScreen {
         return b;
     }
 
-    /** 확인 팝업 → 장바구니 전체를 한 주문으로 저장 */
     void order() {
         StringBuilder sb = new StringBuilder("아래와 같이 주문할까요?\n\n");
         int total = 0;

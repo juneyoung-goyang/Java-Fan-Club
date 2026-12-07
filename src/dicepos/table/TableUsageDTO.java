@@ -2,7 +2,7 @@ package dicepos.table;
 
 import java.time.LocalDateTime;
 
-/** table_usage (테이블 이용) 한 줄을 담는 그릇 */
+// table_usage 한 줄 (⑤ 서윤채)
 public class TableUsageDTO {
     int usageId;
     int tableNo;

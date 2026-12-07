@@ -4,7 +4,7 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 
-/** DB 연결을 만들어 주는 클래스 */
+// DB 연결 (④ 박준영)
 public class DBUtil {
     static final String URL =
         "jdbc:mysql://localhost:3306/dicepos?serverTimezone=Asia/Seoul&characterEncoding=UTF-8";

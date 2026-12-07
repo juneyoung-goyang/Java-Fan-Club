@@ -8,10 +8,9 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-/** menu(메뉴) 테이블 (④ 박준영) */
+// menu 테이블 (④ 박준영)
 public class MenuDAO {
 
-    /** 분류별 메뉴 ("전체"면 모두) */
     public List<MenuDTO> findByCategory(String category) throws SQLException {
         List<MenuDTO> list = new ArrayList<>();
         try (Connection con = DBUtil.getConnection();
@@ -26,7 +25,6 @@ public class MenuDAO {
         return list;
     }
 
-    /** 다른 메뉴가 이미 쓰는 이름인지 (수정할 때는 자기 자신 제외) */
     public boolean isNameTaken(String name, int exceptMenuId) throws SQLException {
         try (Connection con = DBUtil.getConnection();
              PreparedStatement ps = con.prepareStatement("SELECT COUNT(*) FROM menu WHERE name = ? AND menu_id <> ?")) {
@@ -39,7 +37,6 @@ public class MenuDAO {
         }
     }
 
-    /** 추가 */
     public void insert(MenuDTO m) throws SQLException {
         try (Connection con = DBUtil.getConnection();
              PreparedStatement ps = con.prepareStatement(
@@ -53,7 +50,6 @@ public class MenuDAO {
         }
     }
 
-    /** 수정 */
     public void update(MenuDTO m) throws SQLException {
         try (Connection con = DBUtil.getConnection();
              PreparedStatement ps = con.prepareStatement(
@@ -68,7 +64,6 @@ public class MenuDAO {
         }
     }
 
-    /** 품절 체크박스 */
     public void setSoldOut(int menuId, boolean soldOut) throws SQLException {
         try (Connection con = DBUtil.getConnection();
              PreparedStatement ps = con.prepareStatement("UPDATE menu SET sold_out = ? WHERE menu_id = ?")) {
@@ -78,7 +73,6 @@ public class MenuDAO {
         }
     }
 
-    /** 주문·결제·발주 기록 수 */
     public int countRecords(int menuId) throws SQLException {
         String sql = "SELECT (SELECT COUNT(*) FROM order_detail WHERE menu_id = ?)"
                    + " + (SELECT COUNT(*) FROM payment_detail WHERE menu_id = ?)"
@@ -103,7 +97,7 @@ public class MenuDAO {
         }
     }
 
-    /** ⑥ 주문 트랜잭션 안에서 부른다 */
+    // ⑥ 주문 트랜잭션 안에서 부른다
     public void decreaseStock(Connection con, int menuId, int qty) throws SQLException {
         try (PreparedStatement ps = con.prepareStatement(
                 "UPDATE menu SET stock = stock - ? WHERE menu_id = ? AND stock >= ? AND sold_out = 0")) {
@@ -118,7 +112,7 @@ public class MenuDAO {
         }
     }
 
-    /** ⑥ 주문 취소, ④ 입고에서 부른다 */
+    // ⑥ 주문 취소, ④ 입고에서 부른다
     public void increaseStock(Connection con, int menuId, int qty) throws SQLException {
         try (PreparedStatement ps = con.prepareStatement(
                 "UPDATE menu SET sold_out = IF(stock = 0, 0, sold_out), stock = stock + ? WHERE menu_id = ?")) {

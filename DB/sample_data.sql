@@ -1,14 +1,8 @@
--- =========================================================
--- 다이스 POS 예시 기록 (발표·시연용)
--- dicepos_schema.sql을 실행한 '바로 다음'에 한 번만 실행한다 (번호를 1번부터 직접 넣는다)
--- 1) 재직 직원 5명의 11월 출퇴근 기록 (근무 요일·시간대에 맞춤)
--- 2) 2026-08-01 ~ 2026-11-30 손님 기록: 평일 하루 15팀, 주말 20팀
---    이용 기록 → 주문 → 결제가 서로 맞게 만들어져 매출 관리 화면에 그대로 나온다
--- 3) 회원의 등급·포인트를 결제 기록에 맞게 바꾼다
--- =========================================================
+# 다이스 POS 예시 기록 (시연용)
+# dicepos_schema.sql 바로 다음에 한 번만 실행
 USE dicepos;
 
--- 1) 11월 출퇴근
+# 1) 11월 출퇴근
 INSERT INTO work_log (staff_id, work_date, clock_in, clock_out, work_minutes) VALUES
  (1, '2026-11-02', '2026-11-02 09:53:00', '2026-11-02 19:00:00', 487),
  (1, '2026-11-03', '2026-11-03 10:03:00', '2026-11-03 19:20:00', 497),
@@ -82,7 +76,7 @@ INSERT INTO work_log (staff_id, work_date, clock_in, clock_out, work_minutes) VA
  (5, '2026-11-28', '2026-11-28 10:58:00', '2026-11-28 20:09:00', 491),
  (5, '2026-11-29', '2026-11-29 11:05:00', '2026-11-29 20:09:00', 484);
 
--- 2) 8~11월 손님 기록
+# 2) 8~11월 손님 기록
 INSERT INTO table_usage (usage_id, table_no, member_id, people, start_time, end_time, status) VALUES
  (1, 5, NULL, 4, '2026-08-01 16:40:00', '2026-08-01 19:10:00', '결제완료'),
  (2, 8, NULL, 2, '2026-08-01 11:10:00', '2026-08-01 12:20:00', '결제완료'),
@@ -16132,7 +16126,7 @@ INSERT INTO payment_detail (pay_id, item_type, menu_id, qty, unit_price, subtota
  (2010, '메뉴', 3, 2, 2000, 4000),
  (2010, '메뉴', 2, 3, 3000, 9000);
 
--- 3) 회원 등급·포인트
+# 3) 회원 등급·포인트
 UPDATE member SET grade = '골드', point = 1320 WHERE member_id = 1;
 UPDATE member SET grade = '골드', point = 4793 WHERE member_id = 2;
 UPDATE member SET grade = '골드', point = 9104 WHERE member_id = 3;

@@ -1,18 +1,16 @@
 package dicepos.common;
 
-/** 지금 POS를 쓰는 직원과, 관리자 확인을 통과한 관리자 번호를 기억한다 (① 김재민) */
+// 근무 중인 직원과 관리자 번호 기억 (① 김재민)
 public class Session {
     static int staffId = 0;
     static String staffName = "";
     static int adminId = 0;
 
-    /** 근무자 확인을 통과한 직원으로 POS 잠금을 푼다 */
     public static void login(int id, String name) {
         staffId = id;
         staffName = name;
     }
 
-    /** 화면 잠금: 직원 화면과 관리자 화면을 모두 잠근다 */
     public static void logout() {
         staffId = 0;
         staffName = "";

@@ -27,7 +27,7 @@ import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 
-/** [직원] 회원 관리 (② 송하안) */
+// [직원] 회원 관리 (② 송하안)
 public class MemberPanel extends JPanel implements Refreshable {
     final DefaultTableModel model = UIUtil.tableModel("번호", "이름", "전화번호", "성별", "등급", "포인트", "누적 결제", "가입일");
     final JTable table = UIUtil.table(model);
@@ -45,7 +45,6 @@ public class MemberPanel extends JPanel implements Refreshable {
     public MemberPanel() {
         super(new BorderLayout(12, 12));
 
-        // 위: 큰 검색칸 (회원이 많아지므로 전화번호 뒤 4자리로 먼저 찾는다)
         JLabel searchTitle = new JLabel("전화번호 뒤 4자리 또는 이름");
         searchTitle.setFont(Theme.font(Font.BOLD, 20f));
         searchField.setFont(Theme.font(Font.BOLD, 26f));
@@ -61,7 +60,6 @@ public class MemberPanel extends JPanel implements Refreshable {
             }
         });
 
-        // 오른쪽 입력 폼
         ButtonGroup gender = new ButtonGroup();
         gender.add(maleRadio);
         gender.add(femaleRadio);
@@ -79,7 +77,6 @@ public class MemberPanel extends JPanel implements Refreshable {
             f.setFont(Theme.font(Font.PLAIN, 18f));
             f.setPreferredSize(new Dimension(f == nameField ? 200 : (f == phone1 ? 62 : 76), 42));
         }
-        // 왼쪽 칸은 제목, 오른쪽 칸은 입력
         JPanel form = new JPanel(new java.awt.GridBagLayout());
         String[] titles = {"이름 *", "전화번호 *", "성별", "등급"};
         java.awt.Component[] inputs = {nameField, phonePanel, genderPanel, gradeLabel};
@@ -194,7 +191,6 @@ public class MemberPanel extends JPanel implements Refreshable {
         gradeLabel.setText("-");
     }
 
-    /** 입력값이 맞으면 true */
     boolean checkForm() {
         if (nameField.getText().trim().isEmpty()) {
             UIUtil.warn(this, "이름을 입력하세요.");
@@ -215,7 +211,7 @@ public class MemberPanel extends JPanel implements Refreshable {
     void add() {
         if (!checkForm()) return;
         try {
-            // 먼저 확인하고 중복이면 INSERT를 하지 않는다
+            // 먼저 중복 확인 (실패한 INSERT도 번호를 써 버리기 때문)
             if (dao.isPhoneTaken(phone1.getText().trim(), phone2.getText().trim(), phone3.getText().trim(), 0)) {
                 UIUtil.warn(this, "이미 등록된 전화번호입니다.");
                 return;
@@ -255,7 +251,6 @@ public class MemberPanel extends JPanel implements Refreshable {
             return;
         }
         try {
-            // 결제 기록이 있어도 본인이 원하면 삭제한다 (1차 회의)
             String message = m.getName() + " 회원을 삭제할까요?";
             if (dao.hasPayments(m.getMemberId())) {
                 message += "\n예전 결제 기록은 비회원 결제로 남습니다. (매출에는 영향 없음)";

@@ -34,7 +34,7 @@ import javax.swing.JScrollPane;
 import javax.swing.SwingConstants;
 import javax.swing.Timer;
 
-/** POS 창 (④ 박준영) */
+// POS 직원 창·관리자 창 (④ 박준영)
 public class PosMainFrame extends JFrame {
     final boolean adminWindow;
     final CardLayout cards = new CardLayout();
@@ -51,7 +51,6 @@ public class PosMainFrame extends JFrame {
     String currentName;
     PosMainFrame adminFrame;
 
-    /** adminWindow가 true면 관리자 창, false면 직원 창 */
     public PosMainFrame(boolean adminWindow) {
         super(adminWindow ? "다이스 POS - 관리자" : "다이스 POS");
         this.adminWindow = adminWindow;
@@ -79,12 +78,11 @@ public class PosMainFrame extends JFrame {
             add(makeStaffTop(), BorderLayout.NORTH);
             showWorkers();
             if (Session.isLoggedIn()) cards.show(center, "처음");
-            // 5초마다 조리중인 주문 수를 센다 (키오스크 주문도 여기서 보인다)
             new Timer(5000, e -> countCooking()).start();
             countCooking();
         }
 
-        // ---- 두 창 연동 ----
+        // 두 창 연동
         addWindowFocusListener(new WindowAdapter() {
             @Override
             public void windowGainedFocus(WindowEvent e) {
@@ -92,13 +90,12 @@ public class PosMainFrame extends JFrame {
                 if (from == null || from.getOwner() != PosMainFrame.this) refreshCurrent();
             }
         });
-        // 뒤에 있는 창(지금 쓰지 않는 창)은 3초마다 다시 읽는다
+        // 뒤에 있는 창은 3초마다 다시 읽는다
         new Timer(3000, e -> {
             if (isShowing() && !isFocused() && !hasOpenDialog()) refreshCurrent();
         }).start();
     }
 
-    /** 직원 창 맨 위: 로고 + 조리중 주문 + 근무 중인 직원, 출근·퇴근 */
     JPanel makeStaffTop() {
         workerLabel.setForeground(Color.WHITE);
         workerLabel.setFont(Theme.font(Font.BOLD, 17f));
@@ -121,7 +118,6 @@ public class PosMainFrame extends JFrame {
         return Theme.logoBar("DICE POS", "다이스 보드게임 카페", middle, right);
     }
 
-    /** 관리자 창 맨 위: 제목 줄 + 관리자 이름, [관리자 창 닫기] */
     JPanel makeAdminTop() {
         workerLabel.setForeground(Color.WHITE);
         workerLabel.setFont(Theme.font(Font.BOLD, 17f));
@@ -139,7 +135,6 @@ public class PosMainFrame extends JFrame {
         return bar;
     }
 
-    /** 왼쪽 메뉴 */
     JPanel makeSide() {
         JLabel title = new JLabel(adminWindow ? "관리자 화면" : "직원 화면");
         title.setFont(Theme.font(Font.BOLD, 14f));
@@ -174,7 +169,6 @@ public class PosMainFrame extends JFrame {
         return side;
     }
 
-    /** 아무도 출근하지 않았을 때 직원 창 가운데에 보이는 화면 */
     JPanel makeClosedScreen() {
         JLabel title = new JLabel("근무 중인 직원이 없습니다", SwingConstants.CENTER);
         title.setFont(Theme.font(Font.BOLD, 26f));
@@ -193,7 +187,7 @@ public class PosMainFrame extends JFrame {
         return p;
     }
 
-    /** 팀원 화면을 이 창에 붙이고 왼쪽에 버튼을 만든다 */
+    // 팀원 화면을 붙이고 왼쪽에 버튼을 만든다
     public void addScreen(String name, JPanel screen) {
         center.add(screen, name);
         screens.put(name, screen);
@@ -207,7 +201,6 @@ public class PosMainFrame extends JFrame {
         revalidate();
     }
 
-    /** 직원 창이 [관리자 창 열기]로 띄울 관리자 창을 정해 둔다 */
     public void setAdminFrame(PosMainFrame adminFrame) {
         this.adminFrame = adminFrame;
     }
@@ -220,14 +213,12 @@ public class PosMainFrame extends JFrame {
         cards.show(center, name);
     }
 
-    /** 지금 보고 있는 화면만 DB에서 다시 읽는다 */
     void refreshCurrent() {
         if (currentName == null) return;
         JPanel screen = screens.get(currentName);
         if (screen instanceof Refreshable) ((Refreshable) screen).refresh();
     }
 
-    /** 이 창이 띄운 팝업(확인창, 결제창 등)이 열려 있으면 true */
     boolean hasOpenDialog() {
         for (Window w : getOwnedWindows()) {
             if (w.isShowing()) return true;
@@ -235,7 +226,6 @@ public class PosMainFrame extends JFrame {
         return false;
     }
 
-    /** 지금 열린 화면의 버튼 표시 */
     void markCurrent(JButton button) {
         if (currentButton != null) {
             currentButton.putClientProperty("theme.kind", null);
@@ -248,7 +238,6 @@ public class PosMainFrame extends JFrame {
         }
     }
 
-    /** [관리자 창 열기]: 관리자 확인을 통과하면 관리자 창을 띄운다 */
     void openAdmin() {
         if (adminFrame == null) return;
         if (!adminFrame.isVisible()) {
@@ -262,13 +251,11 @@ public class PosMainFrame extends JFrame {
         adminFrame.refreshCurrent();
     }
 
-    /** 관리자 창을 닫는다 (직원 창은 그대로) */
     void closeAdmin() {
         Session.lockAdmin();
         setVisible(false);
     }
 
-    /** 근무 중인 직원을 다시 읽어 위에 모두 보여 준다 */
     void showWorkers() {
         List<Object[]> onDuty;
         try {
@@ -288,7 +275,6 @@ public class PosMainFrame extends JFrame {
         }
         List<String> names = new ArrayList<>();
         for (Object[] r : onDuty) names.add((String) r[1]);
-        // 이름이 많으면 3명까지만 쓰고 "외 n명"
         String text = names.size() <= 3 ? String.join(", ", names)
                 : String.join(", ", names.subList(0, 3)) + " 외 " + (names.size() - 3) + "명";
         workerLabel.setText("근무 중: " + text);
@@ -298,7 +284,6 @@ public class PosMainFrame extends JFrame {
         setMenusEnabled(true);
     }
 
-    /** 출근을 기록하고 근무 중인 직원을 다시 보여 준다 */
     void clockIn() {
         boolean wasClosed = !Session.isLoggedIn();
         StaffDTO s = CheckDialog.show(this, CheckDialog.CLOCK_IN);
@@ -307,7 +292,6 @@ public class PosMainFrame extends JFrame {
         if (wasClosed && Session.isLoggedIn()) cards.show(center, "처음");
     }
 
-    /** 퇴근을 기록한다 */
     void clockOut() {
         StaffDTO s = CheckDialog.show(this, CheckDialog.CLOCK_OUT);
         if (s == null) return;
@@ -318,7 +302,6 @@ public class PosMainFrame extends JFrame {
         }
     }
 
-    /** 조리중인 주문 수 */
     void countCooking() {
         try {
             int n = new OrderDAO().countCooking();
@@ -331,7 +314,6 @@ public class PosMainFrame extends JFrame {
         }
     }
 
-    /** [조리중 주문 n건]: 손님 주문받기 화면의 전체 주문 내역으로 간다 */
     void openAllOrders() {
         if (!Session.isLoggedIn()) return;
         for (Map.Entry<String, JPanel> e : screens.entrySet()) {

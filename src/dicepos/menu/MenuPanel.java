@@ -34,7 +34,7 @@ import javax.swing.SpinnerNumberModel;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 
-/** [관리자] 메뉴 관리 (④ 박준영) */
+// [관리자] 메뉴 관리 (④ 박준영)
 public class MenuPanel extends JPanel implements Refreshable {
     final DefaultTableModel model = UIUtil.tableModel("번호", "이름", "분류", "가격", "재고", "품절");
     final JTable table = UIUtil.table(model);
@@ -52,7 +52,6 @@ public class MenuPanel extends JPanel implements Refreshable {
         super(new BorderLayout(8, 8));
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        // 위: 분류 버튼
         JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT));
         ButtonGroup group = new ButtonGroup();
         for (String c : new String[] {"전체", "음료", "간식", "식사"}) {
@@ -65,7 +64,6 @@ public class MenuPanel extends JPanel implements Refreshable {
             top.add(b);
         }
 
-        // 품절 메뉴 줄은 회색 글씨, '품절' 칸은 빨간 굵은 글씨
         table.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
             @Override
             public Component getTableCellRendererComponent(JTable t, Object value, boolean selected, boolean focus, int row, int col) {
@@ -77,7 +75,6 @@ public class MenuPanel extends JPanel implements Refreshable {
             }
         });
 
-        // 오른쪽: GridBagLayout 입력 폼
         JPanel form = new JPanel(new GridBagLayout());
         GridBagConstraints gc = new GridBagConstraints();
         gc.insets = new Insets(4, 4, 4, 4);
@@ -99,7 +96,6 @@ public class MenuPanel extends JPanel implements Refreshable {
         buttons.add(deleteButton);
         buttons.add(clearButton);
 
-        // 입력칸 : 버튼 = 5 : 5
         JPanel formHolder = new JPanel(new BorderLayout());
         formHolder.add(form, BorderLayout.NORTH);
         JPanel right = new JPanel(new GridLayout(2, 1, 0, 10));
@@ -181,7 +177,6 @@ public class MenuPanel extends JPanel implements Refreshable {
         filling = false;
     }
 
-    /** 폼 값 검사 후 DTO로 */
     MenuDTO readForm(int menuId) throws SQLException {
         String name = nameField.getText().trim();
         Integer price = UIUtil.toInt(priceField.getText());
@@ -229,7 +224,6 @@ public class MenuPanel extends JPanel implements Refreshable {
         }
     }
 
-    /** 품절 체크박스를 누르면 바로 저장한다 */
     void changeSoldOut(boolean soldOut) {
         MenuDTO m = selected();
         if (m == null) return;

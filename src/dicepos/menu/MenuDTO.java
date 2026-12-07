@@ -1,6 +1,6 @@
 package dicepos.menu;
 
-/** menu (메뉴) 한 줄을 담는 그릇 */
+// menu 한 줄 (④ 박준영)
 public class MenuDTO {
     int menuId;
     String name;

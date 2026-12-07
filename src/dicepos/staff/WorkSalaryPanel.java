@@ -27,7 +27,7 @@ import javax.swing.JTextField;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.table.DefaultTableModel;
 
-/** [관리자] 근무·급여 관리 (① 김재민) */
+// [관리자] 근무·급여 관리 (① 김재민)
 public class WorkSalaryPanel extends JPanel implements Refreshable {
     static final DateTimeFormatter INPUT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
@@ -70,7 +70,6 @@ public class WorkSalaryPanel extends JPanel implements Refreshable {
         top.add(monthField);
         top.add(searchButton);
 
-        // 왼쪽: 근무 기록
         JPanel logButtons = new JPanel(new FlowLayout(FlowLayout.LEFT));
         logButtons.add(editButton);
         logButtons.add(deleteButton);
@@ -79,7 +78,6 @@ public class WorkSalaryPanel extends JPanel implements Refreshable {
         left.add(new JScrollPane(table), BorderLayout.CENTER);
         left.add(logButtons, BorderLayout.SOUTH);
 
-        // 오른쪽: 급여 계산
         JPanel form = new JPanel(new GridLayout(0, 2, 6, 8));
         form.add(new JLabel("누적 근무시간"));
         form.add(minutesLabel);
@@ -119,7 +117,6 @@ public class WorkSalaryPanel extends JPanel implements Refreshable {
         refresh();
     }
 
-    /** 화면을 열 때 직원 목록을 다시 읽는다 */
     @Override
     public void refresh() {
         Object before = staffCombo.getSelectedItem();
@@ -131,7 +128,6 @@ public class WorkSalaryPanel extends JPanel implements Refreshable {
         } catch (SQLException e) {
             UIUtil.dbError(this, e);
         }
-        // JComboBox는 toString으로 글자를 보여 주므로 이름만 보이게
         staffCombo.setRenderer(new javax.swing.DefaultListCellRenderer() {
             @Override
             public java.awt.Component getListCellRendererComponent(javax.swing.JList<?> list, Object value, int index,
@@ -162,7 +158,6 @@ public class WorkSalaryPanel extends JPanel implements Refreshable {
         load();
     }
 
-    /** 고른 직원·달의 근무 기록과 급여를 다시 읽는다 */
     void load() {
         try {
             logs = logDAO.findByMonth(staff.getStaffId(), month);

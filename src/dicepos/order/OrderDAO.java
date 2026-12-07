@@ -12,11 +12,10 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-/** orders(주문)·order_detail(주문 상세) 테이블 (⑥ 김하진) */
+// orders·order_detail 테이블 (⑥ 김하진)
 public class OrderDAO {
     final MenuDAO menuDAO = new MenuDAO();
 
-    /** 한 이용 건에서 주문한 메뉴들 */
     public List<OrderDetailDTO> findDetailsByUsage(int usageId) throws SQLException {
         String sql = "SELECT d.order_detail_id, d.order_id, d.menu_id, d.qty, d.unit_price, d.subtotal, m.name FROM orders o"
                    + " JOIN order_detail d ON d.order_id = o.order_id"
@@ -36,7 +35,6 @@ public class OrderDAO {
         return list;
     }
 
-    /** 주문 내역 표 */
     public List<Object[]> findLinesByUsage(int usageId) throws SQLException {
         String sql = "SELECT d.order_detail_id, m.name, d.qty, d.unit_price, d.subtotal, o.channel, o.status, o.order_time, o.order_id"
                    + " FROM orders o JOIN order_detail d ON d.order_id = o.order_id JOIN menu m ON m.menu_id = d.menu_id"
@@ -55,7 +53,6 @@ public class OrderDAO {
         return list;
     }
 
-    /** 이 이용 건의 음식 금액 합계 */
     public int totalByUsage(int usageId) throws SQLException {
         try (Connection con = DBUtil.getConnection();
              PreparedStatement ps = con.prepareStatement("SELECT COALESCE(SUM(total_amount), 0) FROM orders WHERE usage_id = ?")) {
@@ -67,7 +64,7 @@ public class OrderDAO {
         }
     }
 
-    /** 주문 저장 (트랜잭션) */
+    // 주문 저장 (트랜잭션: 주문 + 상세 + 재고)
     public void saveOrder(int usageId, Integer staffId, String channel, String status, List<CartItem> items) throws SQLException {
         Connection con = DBUtil.getConnection();
         try {
@@ -111,7 +108,7 @@ public class OrderDAO {
         }
     }
 
-    /** 이용 중이 아닌 테이블(이미 결제됨)에는 주문을 넣지 않는다 */
+    // 이미 결제된 이용 건에는 주문하지 않는다
     void checkUsing(Connection con, int usageId) throws SQLException {
         try (PreparedStatement ps = con.prepareStatement("SELECT status FROM table_usage WHERE usage_id = ?")) {
             ps.setInt(1, usageId);
@@ -123,7 +120,7 @@ public class OrderDAO {
         }
     }
 
-    /** 수량 변경 (트랜잭션) */
+    // 수량 변경 (트랜잭션)
     public void changeQty(int orderDetailId, int newQty) throws SQLException {
         Connection con = DBUtil.getConnection();
         try {
@@ -151,7 +148,7 @@ public class OrderDAO {
         }
     }
 
-    /** 선택 취소 (트랜잭션) */
+    // 선택 취소 (트랜잭션)
     public void cancelDetail(int orderDetailId) throws SQLException {
         Connection con = DBUtil.getConnection();
         try {
@@ -169,7 +166,7 @@ public class OrderDAO {
         }
     }
 
-    /** 전체 취소 (트랜잭션) */
+    // 전체 취소 (트랜잭션)
     public void cancelAll(int usageId) throws SQLException {
         Connection con = DBUtil.getConnection();
         try {
@@ -196,7 +193,6 @@ public class OrderDAO {
         }
     }
 
-    /** {order_id, menu_id, qty, usage_id} */
     int[] findDetail(Connection con, int orderDetailId) throws SQLException {
         try (PreparedStatement ps = con.prepareStatement(
                 "SELECT d.order_id, d.menu_id, d.qty, o.usage_id FROM order_detail d JOIN orders o ON o.order_id = d.order_id"
@@ -215,7 +211,7 @@ public class OrderDAO {
             ps.setInt(1, orderDetailId);
             ps.executeUpdate();
         }
-        // 상세가 남아 있으면 합계만 다시 계산, 없으면 헤더도 지운다
+        // 상세가 남으면 합계만 다시 계산, 없으면 주문도 지운다
         try (PreparedStatement ps = con.prepareStatement(
                 "DELETE FROM orders WHERE order_id = ? AND NOT EXISTS (SELECT 1 FROM order_detail WHERE order_id = ?)")) {
             ps.setInt(1, d[0]);
@@ -225,7 +221,6 @@ public class OrderDAO {
         updateOrderTotal(con, d[0]);
     }
 
-    /** orders.total_amount = 주문 상세 소계의 합 */
     void updateOrderTotal(Connection con, int orderId) throws SQLException {
         try (PreparedStatement ps = con.prepareStatement(
                 "UPDATE orders SET total_amount = (SELECT COALESCE(SUM(subtotal), 0) FROM order_detail WHERE order_id = ?)"
@@ -236,7 +231,6 @@ public class OrderDAO {
         }
     }
 
-    /** 조리중인 주문 수 (POS·키오스크 모두) */
     public int countCooking() throws SQLException {
         try (Connection con = DBUtil.getConnection();
              PreparedStatement ps = con.prepareStatement("SELECT COUNT(*) FROM orders WHERE status = '조리중'");
@@ -246,7 +240,6 @@ public class OrderDAO {
         }
     }
 
-    /** 전체 주문 내역 (오늘 주문, 조리중이 위로) */
     public List<Object[]> findToday() throws SQLException {
         String sql = "SELECT o.order_id, o.channel, t.table_name, o.order_time,"
                    + " GROUP_CONCAT(CONCAT(m.name, ' x', d.qty) ORDER BY d.order_detail_id SEPARATOR ', '), o.total_amount, o.status"
@@ -267,7 +260,6 @@ public class OrderDAO {
         return list;
     }
 
-    /** [호출]: 조리중 → 조리완료 */
     public void markReady(int orderId) throws SQLException {
         try (Connection con = DBUtil.getConnection();
              PreparedStatement ps = con.prepareStatement("UPDATE orders SET status = '조리완료' WHERE order_id = ? AND status = '조리중'")) {
@@ -276,7 +268,6 @@ public class OrderDAO {
         }
     }
 
-    /** 이 이용 건의 조리완료 주문 */
     public List<Object[]> findReady(int usageId) throws SQLException {
         List<Object[]> list = new ArrayList<>();
         try (Connection con = DBUtil.getConnection();

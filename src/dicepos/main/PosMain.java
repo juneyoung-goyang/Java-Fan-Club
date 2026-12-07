@@ -3,7 +3,7 @@ package dicepos.main;
 import dicepos.common.Theme;
 import javax.swing.SwingUtilities;
 
-/** POS 프로그램을 시작하는 곳 (④ 박준영) */
+// POS 시작 (④ 박준영)
 public class PosMain {
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {

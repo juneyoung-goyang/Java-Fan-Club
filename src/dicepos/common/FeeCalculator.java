@@ -5,10 +5,9 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-/** 이용 요금 계산 (⑤ 서윤채) */
+// 이용 요금 계산 (⑤ 서윤채)
 public class FeeCalculator {
 
-    /** 1인 요금 */
     public static int perPerson(int minutes) throws SQLException {
         String sql = "SELECT base_minutes, base_price, extra_unit, extra_price FROM fee_setting"
                    + " WHERE apply_date <= CURDATE() ORDER BY apply_date DESC, fee_id DESC LIMIT 1";
@@ -27,7 +26,6 @@ public class FeeCalculator {
         }
     }
 
-    /** 이용료 = 1인 요금 × 인원 */
     public static int total(int minutes, int people) throws SQLException {
         return perPerson(minutes) * people;
     }

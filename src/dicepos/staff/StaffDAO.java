@@ -11,10 +11,9 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-/** staff(직원) 테이블 */
+// staff 테이블 (① 김재민)
 public class StaffDAO {
 
-    /** 고용 형태("전체"면 모두)와 검색어(이름·아이디)로 직원 목록 */
     public List<StaffDTO> find(String empType, String keyword) throws SQLException {
         String sql = "SELECT * FROM staff WHERE (? = '전체' OR emp_type = ?) AND (name LIKE ? OR login_id LIKE ?)"
                    + " ORDER BY (status = '퇴사'), staff_id";
@@ -32,7 +31,6 @@ public class StaffDAO {
         return list;
     }
 
-    /** 재직 중인 직원 목록 (근무·급여 관리의 직원 콤보박스) */
     public List<StaffDTO> findWorking() throws SQLException {
         List<StaffDTO> list = new ArrayList<>();
         try (Connection con = DBUtil.getConnection();
@@ -63,7 +61,6 @@ public class StaffDAO {
         }
     }
 
-    /** 다른 직원이 이미 쓰는 아이디인지 (변경할 때는 자기 자신 제외) */
     public boolean isLoginIdTaken(String loginId, int exceptStaffId) throws SQLException {
         try (Connection con = DBUtil.getConnection();
              PreparedStatement ps = con.prepareStatement("SELECT COUNT(*) FROM staff WHERE login_id = ? AND staff_id <> ?")) {
@@ -93,7 +90,6 @@ public class StaffDAO {
         }
     }
 
-    /** 정보 변경 */
     public void update(StaffDTO s) throws SQLException {
         boolean newPassword = s.getPassword() != null;
         String sql = "UPDATE staff SET login_id = ?, name = ?, phone1 = ?, phone2 = ?, phone3 = ?, role = ?, emp_type = ?,"
@@ -117,7 +113,6 @@ public class StaffDAO {
         }
     }
 
-    /** name ~ work_days (10칸)을 start 번째 물음표부터 채운다 */
     void setCommon(PreparedStatement ps, int start, StaffDTO s) throws SQLException {
         ps.setString(start, s.getName());
         ps.setString(start + 1, s.getPhone1());
@@ -131,7 +126,7 @@ public class StaffDAO {
         ps.setString(start + 9, s.getWorkDays());
     }
 
-    /** 퇴사 처리: 기록을 남기기 위해 지우지 않고 상태만 바꾼다 */
+    // 퇴사: 지우지 않고 상태만 바꾼다
     public void retire(int staffId) throws SQLException {
         try (Connection con = DBUtil.getConnection();
              PreparedStatement ps = con.prepareStatement("UPDATE staff SET status = '퇴사' WHERE staff_id = ?")) {

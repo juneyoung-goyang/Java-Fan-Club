@@ -17,7 +17,7 @@ import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 
-/** [관리자] 이용 요금 설정 (⑤ 서윤채) */
+// [관리자] 이용 요금 설정 (⑤ 서윤채)
 public class FeeSettingPanel extends JPanel implements Refreshable {
     final DefaultTableModel model = UIUtil.tableModel("번호", "기본 시간", "1인 기본요금", "추가 단위", "1인 추가요금", "적용 시작일", "상태");
     final JTable table = UIUtil.table(model);
@@ -106,7 +106,7 @@ public class FeeSettingPanel extends JPanel implements Refreshable {
         return row < 0 ? null : list.get(row);
     }
 
-    /** 이미 적용이 시작된 요금은 고치거나 지울 수 없으므로 버튼을 끈다 */
+    // 적용이 시작된 요금은 수정·삭제 불가
     void updateButtons() {
         FeeSettingDTO f = selected();
         boolean planned = f != null && f.getApplyDate().isAfter(LocalDate.now());
@@ -129,14 +129,12 @@ public class FeeSettingPanel extends JPanel implements Refreshable {
         showExample(f);
     }
 
-    /** "130분이면 1인 7,000원" 처럼 예시를 보여 준다 */
     void showExample(FeeSettingDTO f) {
         int over = Math.max(0, 130 - f.getBaseMinutes());
         int units = (over + f.getExtraUnit() - 1) / f.getExtraUnit();
         exampleLabel.setText("예) 130분 이용 → 1인 " + UIUtil.won(f.getBasePrice() + units * f.getExtraPrice()));
     }
 
-    /** 입력값 검사 */
     FeeSettingDTO readForm(int feeId) {
         Integer baseMin = UIUtil.toInt(baseMinField.getText());
         Integer basePrice = UIUtil.toInt(basePriceField.getText());

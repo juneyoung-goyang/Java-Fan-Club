@@ -7,10 +7,9 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
 
-/** salary(급여) 테이블 */
+// salary 테이블 (① 김재민)
 public class SalaryDAO {
 
-    /** 그 직원의 그 달 확정 급여 (없으면 null) */
     public SalaryDTO find(int staffId, String month) throws SQLException {
         try (Connection con = DBUtil.getConnection();
              PreparedStatement ps = con.prepareStatement("SELECT * FROM salary WHERE staff_id = ? AND pay_month = ?")) {
@@ -25,7 +24,6 @@ public class SalaryDAO {
         }
     }
 
-    /** 급여 확정 */
     public void insert(int staffId, String month, int workMinutes, int baseAmount, int extraAmount) throws SQLException {
         String sql = "INSERT INTO salary (staff_id, pay_month, work_minutes, base_amount, extra_amount, total_pay, status)"
                    + " VALUES (?, ?, ?, ?, ?, ?, '미지급')";

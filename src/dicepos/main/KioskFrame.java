@@ -34,7 +34,7 @@ import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import javax.swing.Timer;
 
-/** 손님용 키오스크 창 (③ 김은별) */
+// 키오스크 창 (③ 김은별)
 public class KioskFrame extends JFrame {
     final CardLayout cards = new CardLayout();
     final JPanel center = new JPanel(cards);
@@ -45,7 +45,7 @@ public class KioskFrame extends JFrame {
     final KioskStatusPanel statusPanel = new KioskStatusPanel(this);
     KioskScreen current;
     CafeTableDTO table;
-    // 알림: 이미 띄운 주문·예약 번호를 기억해 같은 알림을 두 번 띄우지 않는다
+    // 같은 알림을 두 번 띄우지 않게 번호를 기억
     int watchedUsageId = -1;
     final Set<Integer> shownOrders = new HashSet<>();
     final Set<Integer> shownRentals = new HashSet<>();
@@ -79,10 +79,9 @@ public class KioskFrame extends JFrame {
 
         homeButton.addActionListener(e -> showHome());
         changeRoom.addActionListener(e -> changeRoom());
-        // 5초마다 조리완료 음식과 호출된 게임이 있는지 확인해 알림을 띄운다
+        // 5초마다 조리완료·게임 호출 확인
         new Timer(5000, e -> checkAlerts()).start();
 
-        // 창을 닫으면 키오스크 프로그램이 끝난다
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
     }
 
@@ -90,7 +89,6 @@ public class KioskFrame extends JFrame {
         roomLabel.setText(table.getTableName());
     }
 
-    /** 메인: 서비스 카드 3개 */
     JPanel makeHome() {
         JPanel home = new JPanel(new BorderLayout());
         JLabel hello = new JLabel("어서 오세요! 원하는 서비스를 눌러 주세요.", SwingConstants.CENTER);
@@ -108,9 +106,7 @@ public class KioskFrame extends JFrame {
         return home;
     }
 
-    /** 누를 수 있는 서비스 카드 (MouseListener) */
     JPanel serviceCard(String image, String title, String desc, String screen) {
-        // 그림 파일: src/dicepos/images 폴더
         java.net.URL url = KioskFrame.class.getResource("/dicepos/images/" + image);
         JLabel i = url == null ? new JLabel() : new JLabel(new javax.swing.ImageIcon(url));
         JLabel t = new JLabel(title, SwingConstants.CENTER);
@@ -139,7 +135,6 @@ public class KioskFrame extends JFrame {
         return card;
     }
 
-    /** 이 룸이 이용 중일 때만 서비스 화면을 연다 */
     void open(String screen) {
         TableUsageDTO usage;
         try {
@@ -158,7 +153,6 @@ public class KioskFrame extends JFrame {
         cards.show(center, screen);
     }
 
-    /** 맨 위 [처음으로]와 각 화면(주문 완료 등)이 부른다 */
     public void showHome() {
         if (current != null) current.stop();
         current = null;
@@ -176,7 +170,6 @@ public class KioskFrame extends JFrame {
         }
     }
 
-    /** 조리완료된 주문, 호출된 게임 예약이 있으면 알림창을 띄운다 */
     void checkAlerts() {
         if (alerting) return;
         try {
@@ -210,7 +203,6 @@ public class KioskFrame extends JFrame {
         }
     }
 
-    /** 손님이 [확인]을 누를 때까지 사라지지 않는 큰 알림창 */
     void alert(String title, String line1, String line2) {
         alerting = true;
         JDialog d = new JDialog(this, title, java.awt.Dialog.ModalityType.APPLICATION_MODAL);

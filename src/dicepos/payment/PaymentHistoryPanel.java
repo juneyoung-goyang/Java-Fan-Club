@@ -24,7 +24,7 @@ import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 
-/** [직원] 결제 내역 조회 (② 송하안) */
+// [직원] 결제 내역 (② 송하안)
 public class PaymentHistoryPanel extends JPanel implements Refreshable {
     final JTextField fromField = new JTextField(LocalDate.now().toString(), 9);
     final JTextField toField = new JTextField(LocalDate.now().toString(), 9);
@@ -90,7 +90,6 @@ public class PaymentHistoryPanel extends JPanel implements Refreshable {
         receipt.setText("");
     }
 
-    /** 고른 결제의 상세를 영수증처럼 보여 준다 */
     void showReceipt() {
         int row = table.getSelectedRow();
         if (row < 0) return;

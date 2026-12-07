@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JPanel;
 
-/** 매출 막대그래프 (① 김재민) */
+// 매출 막대그래프 (① 김재민)
 public class BarChart extends JPanel {
     static final Color BAR = new Color(70, 110, 180);
     static final Color GRID = new Color(225, 230, 235);
@@ -49,7 +49,6 @@ public class BarChart extends JPanel {
         int step = niceStep(max / 4.0);
         int axisMax = (int) Math.ceil((double) max / step) * step;
 
-        // y축 눈금과 가로 보조선
         for (int v = 0; v <= axisMax; v += step) {
             int y = bottom - (int) ((long) v * (bottom - top) / axisMax);
             g.setColor(GRID);
@@ -64,7 +63,6 @@ public class BarChart extends JPanel {
 
         int slot = (right - left) / values.size();
         int barWidth = Math.max(4, slot * 6 / 10);
-        // 날짜 글자가 겹치지 않게, 칸이 좁으면 몇 개씩 건너뛰어 쓴다
         int widest = 0;
         for (String l : labels) widest = Math.max(widest, fm.stringWidth(shortLabel(l)));
         int every = Math.max(1, (int) Math.ceil((widest + 6.0) / Math.max(1, slot)));
@@ -87,7 +85,6 @@ public class BarChart extends JPanel {
         }
     }
 
-    /** "2026-11-03" → "3일", "2026-11" → "11월" */
     static String shortLabel(String label) {
         String[] parts = label.split("-");
         if (parts.length == 3) return Integer.parseInt(parts[2]) + "일";
@@ -95,13 +92,11 @@ public class BarChart extends JPanel {
         return label;
     }
 
-    /** y축 금액: 1만 원 이상은 "50만", "1,200만"처럼 */
     static String money(int v) {
         if (v >= 10_000) return String.format("%,d만", v / 10_000);
         return String.format("%,d", v);
     }
 
-    /** 대략 raw 크기의 보기 좋은 눈금 간격 */
     static int niceStep(double raw) {
         if (raw <= 1) return 1;
         double pow = Math.pow(10, Math.floor(Math.log10(raw)));

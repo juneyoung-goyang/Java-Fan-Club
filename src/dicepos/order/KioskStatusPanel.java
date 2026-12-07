@@ -21,7 +21,7 @@ import javax.swing.JTable;
 import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
 
-/** [키오스크] 이용 현황: 이용 시간, 이용 요금, 주문 내역, 예상 요금 (⑥ 김하진) */
+// [키오스크] 이용 현황 (⑥ 김하진)
 public class KioskStatusPanel extends JPanel implements KioskScreen {
     final KioskFrame kiosk;
     final JLabel startLabel = new JLabel();
@@ -39,7 +39,6 @@ public class KioskStatusPanel extends JPanel implements KioskScreen {
         this.kiosk = kiosk;
         setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
 
-        // 이용 정보: 왼쪽 제목 칸은 회색, 오른쪽 값 칸은 흰색인 표
         JPanel info = new JPanel(new GridLayout(0, 1, 0, 0));
         info.setBackground(GRID);
         addRow(info, "입장 시각", startLabel, false);
@@ -67,7 +66,6 @@ public class KioskStatusPanel extends JPanel implements KioskScreen {
     static final java.awt.Color HEAD = new java.awt.Color(0xE2E8EC);
     static final int ROW_H = 60;
 
-    /** 표가 탭 너비의 70%를 쓰고 양옆 여백이 15%씩 되도록 가운데에 놓는다 */
     JPanel centered(java.awt.Component c) {
         JPanel p = new JPanel(new java.awt.GridBagLayout());
         java.awt.GridBagConstraints g = new java.awt.GridBagConstraints();
@@ -84,13 +82,11 @@ public class KioskStatusPanel extends JPanel implements KioskScreen {
         g.weighty = 0;
         g.fill = java.awt.GridBagConstraints.NONE;
         p.add(javax.swing.Box.createHorizontalStrut(1), g);
-        // GridBag은 남는 너비를 weightx 비율로 나눈다
         c.setMinimumSize(new java.awt.Dimension(0, c.getPreferredSize().height));
         c.setPreferredSize(new java.awt.Dimension(0, c.getPreferredSize().height));
         return p;
     }
 
-    /** 이용 정보 한 줄: 회색 제목 칸 | 흰색 값 칸 */
     void addRow(JPanel p, String title, JLabel value, boolean total) {
         JLabel t = new JLabel(title);
         t.setOpaque(true);
@@ -114,7 +110,7 @@ public class KioskStatusPanel extends JPanel implements KioskScreen {
         p.add(line);
     }
 
-    /** 화면을 열면 바로 계산하고, 30초마다 다시 계산하는 스레드를 시작한다 */
+    // 30초마다 다시 계산하는 스레드
     @Override
     public void start(TableUsageDTO usage) {
         this.usage = usage;

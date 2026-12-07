@@ -21,7 +21,7 @@ import javax.swing.JRadioButton;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 
-/** 직원 상세 정보 팝업 (① 김재민) */
+// 직원 정보 팝업 (① 김재민)
 public class StaffDialog extends JDialog {
     public static final int MIN_WAGE = 10320;
 
@@ -47,7 +47,6 @@ public class StaffDialog extends JDialog {
     final StaffDAO dao = new StaffDAO();
     boolean saved = false;
 
-    /** 팝업을 띄우고 저장했으면 true */
     public static boolean open(Component parent, StaffDTO old) {
         StaffDialog dialog = new StaffDialog(parent, old);
         dialog.setVisible(true);
@@ -109,7 +108,6 @@ public class StaffDialog extends JDialog {
         root.add(south, BorderLayout.SOUTH);
         setContentPane(root);
 
-        // 고용 형태에 따라 시급 / 월 기본급 칸을 켜고 끈다 (못 쓰는 칸은 회색)
         typeCombo.addItemListener(e -> {
             if (e.getStateChange() == ItemEvent.SELECTED) updateTypeFields();
         });
@@ -215,7 +213,6 @@ public class StaffDialog extends JDialog {
             UIUtil.warn(this, "입사일을 2026-08-15 처럼 입력하세요.");
             return;
         }
-        // 근무 요일: 고른 요일을 "월,수,금"처럼 쉼표로 이어 저장
         StringBuilder days = new StringBuilder();
         for (int i = 0; i < DAYS.length; i++) {
             if (dayChecks[i].isSelected()) days.append(days.length() == 0 ? "" : ",").append(DAYS[i]);

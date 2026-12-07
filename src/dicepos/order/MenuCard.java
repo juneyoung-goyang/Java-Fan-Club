@@ -12,7 +12,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
-/** 키오스크 메뉴 카드 (직접 만든 JPanel) (⑥ 김하진) */
+// 키오스크 메뉴 카드 (⑥ 김하진)
 public class MenuCard extends JPanel {
     final MenuDTO menu;
 

@@ -12,12 +12,11 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-/** purchase_order·purchase_order_detail 테이블 (④ 박준영) */
+// purchase_order·purchase_order_detail 테이블 (④ 박준영)
 public class PurchaseOrderDAO {
     final MenuDAO menuDAO = new MenuDAO();
     final GameDAO gameDAO = new GameDAO();
 
-    /** 같은 품목의 직전 발주 단가 (없으면 0) */
     public int lastUnitCost(String itemType, int itemId) throws SQLException {
         String column = "메뉴".equals(itemType) ? "menu_id" : "game_id";
         try (Connection con = DBUtil.getConnection();
@@ -30,7 +29,7 @@ public class PurchaseOrderDAO {
         }
     }
 
-    /** 발주 요청 (트랜잭션) */
+    // 발주 요청 (트랜잭션)
     public void save(Integer staffId, String supplier, List<PurchaseDetailDTO> details) throws SQLException {
         int total = 0;
         for (PurchaseDetailDTO d : details) total += d.getAmount();
@@ -77,7 +76,6 @@ public class PurchaseOrderDAO {
         }
     }
 
-    /** 발주 내역 (최근 것부터) */
     public List<PurchaseOrderDTO> findAll() throws SQLException {
         List<PurchaseOrderDTO> list = new ArrayList<>();
         try (Connection con = DBUtil.getConnection();
@@ -92,7 +90,6 @@ public class PurchaseOrderDAO {
         return list;
     }
 
-    /** 발주 상세 */
     public List<Object[]> findDetails(int poId) throws SQLException {
         String sql = "SELECT d.item_type, COALESCE(m.name, g.name), d.qty, d.unit_cost, d.amount FROM purchase_order_detail d"
                    + " LEFT JOIN menu m ON m.menu_id = d.menu_id LEFT JOIN game g ON g.game_id = d.game_id"
@@ -108,7 +105,7 @@ public class PurchaseOrderDAO {
         return list;
     }
 
-    /** 발주 취소: 기록을 남기기 위해 지우지 않고 상태만 '취소' */
+    // 취소: 지우지 않고 상태만 바꾼다
     public void cancel(int poId) throws SQLException {
         try (Connection con = DBUtil.getConnection();
              PreparedStatement ps = con.prepareStatement("UPDATE purchase_order SET status = '취소' WHERE po_id = ? AND status = '요청'")) {
@@ -117,7 +114,7 @@ public class PurchaseOrderDAO {
         }
     }
 
-    /** 입고 처리 (트랜잭션) */
+    // 입고 처리 (트랜잭션)
     public void receive(int poId) throws SQLException {
         Connection con = DBUtil.getConnection();
         try {

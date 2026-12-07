@@ -14,7 +14,7 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.SwingUtilities;
 
-/** 직원 메모 팝업 (① 김재민) */
+// 직원 메모 팝업 (① 김재민)
 public class MemoDialog extends JDialog {
     final JTextArea area = new JTextArea(10, 36);
     final JLabel countLabel = new JLabel();

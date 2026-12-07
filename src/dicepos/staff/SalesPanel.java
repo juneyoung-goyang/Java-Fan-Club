@@ -21,7 +21,7 @@ import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 
-/** [관리자] 매출 관리 (① 김재민) */
+// [관리자] 매출 관리 (① 김재민)
 public class SalesPanel extends JPanel implements Refreshable {
     final JRadioButton dailyRadio = new JRadioButton("일별", true);
     final JRadioButton monthlyRadio = new JRadioButton("월별");
@@ -56,7 +56,6 @@ public class SalesPanel extends JPanel implements Refreshable {
         condition.add(toField);
         condition.add(searchButton);
 
-        // 위쪽 숫자 카드 4개
         JPanel cards = new JPanel(new GridLayout(1, 4, 8, 0));
         cards.add(card("결제 건수", countLabel));
         cards.add(card("총 매출", totalLabel));
@@ -67,7 +66,6 @@ public class SalesPanel extends JPanel implements Refreshable {
         north.add(condition, BorderLayout.NORTH);
         north.add(cards, BorderLayout.CENTER);
 
-        // 가운데: 표 + 그래프
         JPanel chartBox = new JPanel(new BorderLayout());
         chartBox.setBorder(BorderFactory.createTitledBorder("매출 그래프"));
         chartBox.add(chart);
@@ -78,7 +76,6 @@ public class SalesPanel extends JPanel implements Refreshable {
         center.add(periodBox);
         center.add(chartBox);
 
-        // 아래: 이용료/메뉴 비율과 메뉴 판매 순위
         JPanel rankBox = new JPanel(new BorderLayout());
         rankBox.setBorder(BorderFactory.createTitledBorder("메뉴 판매 순위"));
         rankBox.add(ratioLabel, BorderLayout.NORTH);
@@ -92,7 +89,6 @@ public class SalesPanel extends JPanel implements Refreshable {
         add(rankBox, BorderLayout.SOUTH);
 
         searchButton.addActionListener(e -> refresh());
-        // 일별 / 월별을 바꾸면 바로 다시 조회
         dailyRadio.addItemListener(e -> {
             if (e.getStateChange() == ItemEvent.SELECTED) refresh();
         });
@@ -164,7 +160,7 @@ public class SalesPanel extends JPanel implements Refreshable {
         if (sum == 0) {
             ratioLabel.setText("이용료 / 메뉴 비율: -");
         } else {
-            // fee * 100 이 int 범위(약 21억)를 넘을 수 있어 long으로 계산한다
+            // int 범위를 넘을 수 있어 long으로 계산
             int feePercent = (int) (fee * 100L / sum);
             ratioLabel.setText(String.format("이용료 %s (%d%%)  /  메뉴 %s (%d%%)",
                     UIUtil.won(fee), feePercent, UIUtil.won(menu), 100 - feePercent));

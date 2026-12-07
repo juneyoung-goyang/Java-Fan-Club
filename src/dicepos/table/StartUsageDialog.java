@@ -23,7 +23,7 @@ import javax.swing.JTextField;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
-/** 이용 시작 팝업: 인원과 회원을 입력해 입장을 등록한다 (⑤ 서윤채) */
+// 이용 시작 팝업 (⑤ 서윤채)
 public class StartUsageDialog extends JDialog {
     final CafeTableDTO table;
     int people;
@@ -37,7 +37,6 @@ public class StartUsageDialog extends JDialog {
     final TableUsageDAO usageDAO = new TableUsageDAO();
     boolean started = false;
 
-    /** 입장을 등록했으면 true */
     public static boolean open(Component parent, CafeTableDTO table) {
         StartUsageDialog d = new StartUsageDialog(parent, table);
         d.setVisible(true);
@@ -96,7 +95,6 @@ public class StartUsageDialog extends JDialog {
         setLocationRelativeTo(parent);
     }
 
-    /** 인원을 1명 ~ 정원 사이로 바꾸고, 끝에 닿으면 그쪽 버튼을 끈다 */
     void setPeople(int n) {
         people = Math.max(1, Math.min(table.getCapacity(), n));
         peopleLabel.setText(people + "명");
@@ -146,7 +144,6 @@ public class StartUsageDialog extends JDialog {
         }
     }
 
-    /** 콤보박스에 "김민수 (010-****-5678)"로 보이게 감싼다 */
     static class MemberItem {
         final MemberDTO member;
 

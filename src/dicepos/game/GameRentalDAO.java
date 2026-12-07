@@ -10,10 +10,9 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-/** game_rental(게임 대여·예약) 테이블 (③ 김은별) */
+// game_rental 테이블 (③ 김은별)
 public class GameRentalDAO {
 
-    /** 상태별 목록 한 줄: {rental_id, 게임 이름, 룸 이름, 상태 */
     public List<Object[]> findByStatus(String status1, String status2) throws SQLException {
         String sql = "SELECT r.rental_id, g.name, t.table_name, r.status, r.request_time, r.start_time"
                    + " FROM game_rental r JOIN game g ON g.game_id = r.game_id"
@@ -34,7 +33,7 @@ public class GameRentalDAO {
         return list;
     }
 
-    /** 대여 가능 수량 = 보유 수량 − (대여중 + 호출) */
+    // 대여 가능 수량 = 보유 − (대여중 + 호출)
     public int available(Connection con, int gameId) throws SQLException {
         String sql = "SELECT g.stock - (SELECT COUNT(*) FROM game_rental WHERE game_id = ? AND status IN ('대여중', '호출'))"
                    + " FROM game g WHERE g.game_id = ?";
@@ -53,7 +52,6 @@ public class GameRentalDAO {
         }
     }
 
-    /** 같은 이용 건이 같은 게임을 이미 예약·호출·대여 중인지 */
     public boolean isDuplicate(int usageId, int gameId) throws SQLException {
         try (Connection con = DBUtil.getConnection();
              PreparedStatement ps = con.prepareStatement(
@@ -67,7 +65,6 @@ public class GameRentalDAO {
         }
     }
 
-    /** 대여 신청: 대여 가능하면 '대여중', 모두 나가 있으면 '예약'으로 넣는다 */
     public int request(int gameId, int usageId) throws SQLException {
         try (Connection con = DBUtil.getConnection()) {
             boolean canRent = available(con, gameId) > 0;
@@ -96,7 +93,6 @@ public class GameRentalDAO {
         }
     }
 
-    /** 예약 대기 순서 (같은 게임의 '예약' 중 몇 번째인지) */
     public int queuePosition(int rentalId) throws SQLException {
         String sql = "SELECT COUNT(*) FROM game_rental a JOIN game_rental b ON b.game_id = a.game_id"
                    + " WHERE a.rental_id = ? AND b.status = '예약' AND b.request_time <= a.request_time";
@@ -110,7 +106,7 @@ public class GameRentalDAO {
         }
     }
 
-    /** 반납 (트랜잭션) */
+    // 반납 (트랜잭션): 다음 예약을 호출로 바꾼다
     public String returnGame(int rentalId) throws SQLException {
         Connection con = DBUtil.getConnection();
         try {
@@ -158,12 +154,10 @@ public class GameRentalDAO {
         }
     }
 
-    /** 호출한 예약 손님에게 게임을 건넸다 → '대여중' */
     public void handOver(int rentalId) throws SQLException {
         updateStatus(rentalId, "UPDATE game_rental SET status = '대여중', start_time = NOW() WHERE rental_id = ? AND status = '호출'");
     }
 
-    /** 예약 취소 */
     public void cancel(int rentalId) throws SQLException {
         updateStatus(rentalId, "UPDATE game_rental SET status = '취소' WHERE rental_id = ? AND status IN ('예약', '호출')");
     }
@@ -176,7 +170,6 @@ public class GameRentalDAO {
         }
     }
 
-    /** 지금까지 가장 큰 대여·예약 번호 (새 예약 알림의 기준점) */
     public int maxRentalId() throws SQLException {
         try (Connection con = DBUtil.getConnection();
              PreparedStatement ps = con.prepareStatement("SELECT COALESCE(MAX(rental_id), 0) FROM game_rental");
@@ -186,7 +179,6 @@ public class GameRentalDAO {
         }
     }
 
-    /** afterId보다 뒤에 들어온 '예약'. 한 줄 */
     public List<Object[]> findNewReservations(int afterId) throws SQLException {
         String sql = "SELECT r.rental_id, g.name, t.table_name FROM game_rental r JOIN game g ON g.game_id = r.game_id"
                    + " JOIN table_usage u ON u.usage_id = r.usage_id JOIN cafe_table t ON t.table_no = u.table_no"
@@ -202,7 +194,6 @@ public class GameRentalDAO {
         return list;
     }
 
-    /** 이 이용 건의 '호출' 상태 예약 */
     public List<Object[]> findCalled(int usageId) throws SQLException {
         List<Object[]> list = new ArrayList<>();
         try (Connection con = DBUtil.getConnection();
@@ -217,7 +208,7 @@ public class GameRentalDAO {
         return list;
     }
 
-    /** 이 이용 건이 아직 반납하지 않은 게임 이름들 (⑤ 이용 종료에서 확인) */
+    // ⑤ 이용 종료에서 확인
     public List<String> rentingGames(int usageId) throws SQLException {
         List<String> list = new ArrayList<>();
         try (Connection con = DBUtil.getConnection();

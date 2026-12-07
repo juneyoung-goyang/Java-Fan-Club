@@ -1,13 +1,10 @@
--- =========================================================
--- 다이스 POS (dicepos) DB 생성 스크립트 — MySQL 8.0
--- 피드백 반영 수정본 계획서의 17개 테이블과 같은 구조
--- 실행: MySQL Workbench에서 이 파일을 열고 전체 실행(번개 아이콘)
--- =========================================================
+# 다이스 POS (dicepos) DB 생성 — MySQL 8.0, 테이블 17개
+# Workbench에서 전체 실행
 DROP DATABASE IF EXISTS dicepos;
 CREATE DATABASE dicepos DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
 USE dicepos;
 
--- staff (직원) : 담당 ①
+# staff (직원) : ①
 CREATE TABLE staff (
   staff_id         INT           NOT NULL AUTO_INCREMENT COMMENT '직원 번호',
   login_id         VARCHAR(20)   NOT NULL COMMENT '아이디 (중복 불가)',
@@ -31,7 +28,7 @@ CREATE TABLE staff (
   UNIQUE (login_id)
 ) COMMENT '직원';
 
--- member (회원) : 담당 ②
+# member (회원) : ②
 CREATE TABLE member (
   member_id        INT           NOT NULL AUTO_INCREMENT COMMENT '회원 번호',
   name             VARCHAR(20)   NOT NULL COMMENT '이름',
@@ -46,7 +43,7 @@ CREATE TABLE member (
   UNIQUE (phone1, phone2, phone3)
 ) COMMENT '회원';
 
--- cafe_table (카페 테이블) : 담당 ⑤
+# cafe_table (카페 테이블) : ⑤
 CREATE TABLE cafe_table (
   table_no         INT           NOT NULL COMMENT '테이블 번호',
   table_name       VARCHAR(10)   NOT NULL COMMENT '표시 이름 (예: Room 17)',
@@ -56,7 +53,7 @@ CREATE TABLE cafe_table (
   UNIQUE (table_name)
 ) COMMENT '카페 테이블';
 
--- fee_setting (이용 요금 설정) : 담당 ⑤
+# fee_setting (이용 요금 설정) : ⑤
 CREATE TABLE fee_setting (
   fee_id           INT           NOT NULL AUTO_INCREMENT COMMENT '요금 번호',
   base_minutes     INT           NOT NULL COMMENT '기본 시간(분)',
@@ -67,7 +64,7 @@ CREATE TABLE fee_setting (
   PRIMARY KEY (fee_id)
 ) COMMENT '이용 요금 설정';
 
--- menu (메뉴) : 담당 ④
+# menu (메뉴) : ④
 CREATE TABLE menu (
   menu_id          INT           NOT NULL AUTO_INCREMENT COMMENT '메뉴 번호',
   name             VARCHAR(30)   NOT NULL COMMENT '메뉴 이름 (중복 불가)',
@@ -79,7 +76,7 @@ CREATE TABLE menu (
   UNIQUE (name)
 ) COMMENT '메뉴';
 
--- game (보드게임) : 담당 ③
+# game (보드게임) : ③
 CREATE TABLE game (
   game_id          INT           NOT NULL AUTO_INCREMENT COMMENT '게임 번호',
   name             VARCHAR(50)   NOT NULL COMMENT '게임 이름',
@@ -94,7 +91,7 @@ CREATE TABLE game (
   UNIQUE (name)
 ) COMMENT '보드게임';
 
--- table_usage (테이블 이용) : 담당 ⑤
+# table_usage (테이블 이용) : ⑤
 CREATE TABLE table_usage (
   usage_id         INT           NOT NULL AUTO_INCREMENT COMMENT '이용 번호',
   table_no         INT           NOT NULL COMMENT '이용한 테이블',
@@ -108,7 +105,7 @@ CREATE TABLE table_usage (
   FOREIGN KEY (member_id) REFERENCES member(member_id) ON DELETE SET NULL
 ) COMMENT '테이블 이용';
 
--- work_log (근무 기록) : 담당 ①
+# work_log (근무 기록) : ①
 CREATE TABLE work_log (
   log_id           INT           NOT NULL AUTO_INCREMENT COMMENT '근무 기록 번호',
   staff_id         INT           NOT NULL COMMENT '근무한 직원',
@@ -121,7 +118,7 @@ CREATE TABLE work_log (
   FOREIGN KEY (staff_id) REFERENCES staff(staff_id)
 ) COMMENT '근무 기록';
 
--- salary (급여) : 담당 ①
+# salary (급여) : ①
 CREATE TABLE salary (
   salary_id        INT           NOT NULL AUTO_INCREMENT COMMENT '급여 번호',
   staff_id         INT           NOT NULL COMMENT '급여를 받는 직원',
@@ -137,11 +134,11 @@ CREATE TABLE salary (
   UNIQUE (staff_id, pay_month)
 ) COMMENT '급여';
 
--- payment (결제) : 담당 ②
+# payment (결제) : ②
 CREATE TABLE payment (
   pay_id           INT           NOT NULL AUTO_INCREMENT COMMENT '결제 번호',
   usage_id         INT           NOT NULL COMMENT '결제한 테이블 이용 건 (한 이용 건은 한 번만 결제)',
-  staff_id         INT           COMMENT '결제를 처리한 직원',
+  staff_id         INT           COMMENT '결제 직원 (지금 프로그램은 NULL로 저장)',
   member_id        INT           COMMENT '결제한 회원 (비회원은 NULL)',
   pay_time         DATETIME      NOT NULL COMMENT '결제 일시 (연월일 시분초)',
   total_amount     INT           NOT NULL COMMENT '총 결제 금액 (= 결제 상세 소계의 합)',
@@ -156,7 +153,7 @@ CREATE TABLE payment (
   FOREIGN KEY (member_id) REFERENCES member(member_id) ON DELETE SET NULL
 ) COMMENT '결제';
 
--- payment_detail (결제 상세) : 담당 ②
+# payment_detail (결제 상세) : ②
 CREATE TABLE payment_detail (
   pay_detail_id    INT           NOT NULL AUTO_INCREMENT COMMENT '결제 상세 번호',
   pay_id           INT           NOT NULL COMMENT '어느 결제의 상세인지',
@@ -170,11 +167,11 @@ CREATE TABLE payment_detail (
   FOREIGN KEY (menu_id) REFERENCES menu(menu_id)
 ) COMMENT '결제 상세';
 
--- orders (주문) : 담당 ⑥
+# orders (주문) : ⑥
 CREATE TABLE orders (
   order_id         INT           NOT NULL AUTO_INCREMENT COMMENT '주문 번호',
   usage_id         INT           NOT NULL COMMENT '어느 테이블 이용 건의 주문인지 (후불제)',
-  staff_id         INT           COMMENT '주문을 받은 직원 (키오스크 주문은 NULL)',
+  staff_id         INT           COMMENT '주문 직원 (지금 프로그램은 NULL로 저장)',
   channel          VARCHAR(10)   NOT NULL COMMENT '주문 경로 (POS / 키오스크)',
   order_time       DATETIME      NOT NULL COMMENT '주문 일시',
   total_amount     INT           NOT NULL DEFAULT 0 COMMENT '주문 금액 합계 (= 주문 상세 소계의 합)',
@@ -184,7 +181,7 @@ CREATE TABLE orders (
   FOREIGN KEY (staff_id) REFERENCES staff(staff_id) ON DELETE SET NULL
 ) COMMENT '주문';
 
--- order_detail (주문 상세) : 담당 ⑥
+# order_detail (주문 상세) : ⑥
 CREATE TABLE order_detail (
   order_detail_id  INT           NOT NULL AUTO_INCREMENT COMMENT '주문 상세 번호',
   order_id         INT           NOT NULL COMMENT '어느 주문의 상세인지',
@@ -197,7 +194,7 @@ CREATE TABLE order_detail (
   FOREIGN KEY (menu_id) REFERENCES menu(menu_id)
 ) COMMENT '주문 상세';
 
--- purchase_order (발주) : 담당 ④
+# purchase_order (발주) : ④
 CREATE TABLE purchase_order (
   po_id            INT           NOT NULL AUTO_INCREMENT COMMENT '발주 번호',
   staff_id         INT           COMMENT '발주를 허락한 관리자 (관리자 확인을 통과한 직원 번호)',
@@ -210,7 +207,7 @@ CREATE TABLE purchase_order (
   FOREIGN KEY (staff_id) REFERENCES staff(staff_id) ON DELETE SET NULL
 ) COMMENT '발주';
 
--- purchase_order_detail (발주 상세) : 담당 ④
+# purchase_order_detail (발주 상세) : ④
 CREATE TABLE purchase_order_detail (
   po_detail_id     INT           NOT NULL AUTO_INCREMENT COMMENT '발주 상세 번호',
   po_id            INT           NOT NULL COMMENT '어느 발주의 상세인지',
@@ -226,7 +223,7 @@ CREATE TABLE purchase_order_detail (
   FOREIGN KEY (game_id) REFERENCES game(game_id)
 ) COMMENT '발주 상세';
 
--- recommend (게임 추천 기록) : 담당 ③
+# recommend (게임 추천 기록) : ③
 CREATE TABLE recommend (
   rec_id           INT           NOT NULL AUTO_INCREMENT COMMENT '추천 번호',
   usage_id         INT           NOT NULL COMMENT '추천을 받은 테이블 이용 건',
@@ -240,7 +237,7 @@ CREATE TABLE recommend (
   FOREIGN KEY (game_id) REFERENCES game(game_id)
 ) COMMENT '게임 추천 기록';
 
--- game_rental (게임 대여·예약) : 담당 ③
+# game_rental (게임 대여·예약) : ③
 CREATE TABLE game_rental (
   rental_id        INT           NOT NULL AUTO_INCREMENT COMMENT '대여 번호',
   game_id          INT           NOT NULL COMMENT '대여·예약한 게임',
@@ -254,13 +251,10 @@ CREATE TABLE game_rental (
   FOREIGN KEY (usage_id) REFERENCES table_usage(usage_id)
 ) COMMENT '게임 대여·예약';
 
--- =========================================================
--- 기본 데이터 (2차 회의 반영)
--- 비밀번호는 솔트를 붙여 SHA-256으로 바꾼 값: SHA-256(salt + 비밀번호)
--- 재직 직원 아이디 / 비밀번호 : admin, seoyeon / admin1234 (관리자),  minseo, yoasobi, doyun / staff1234 (직원)
--- 퇴사 직원 15명 (관리자 2명 포함)은 로그인할 수 없다
--- 8~11월 매출과 11월 출퇴근 기록은 sample_data.sql (이 파일 다음에 실행)
--- =========================================================
+# 기본 데이터
+# 비밀번호 = SHA-256(솔트 + 비밀번호)
+# 관리자 admin, seoyeon / admin1234,  직원 minseo, yoasobi, doyun / staff1234
+# 다음에 sample_data.sql 실행
 INSERT INTO staff (login_id, password, salt, name, phone1, phone2, phone3, role, emp_type, hourly_wage, monthly_pay, hire_date, status, work_days, work_time, memo) VALUES
  ('admin', '8410d83080411b4d7765f3e45ba3c23b08edfe3a05feda2e7611fad8273521a6', 'a3f91c0e7b2d4e18', '김지우', '010', '1234', '5678', '관리자', '정규직', NULL, 2600000, '2024-03-02', '재직', '월,화,수,목,금', '10:00~19:00', '매장 총괄. 월말 급여 확정과 발주 승인 담당'),
  ('seoyeon', '289ca15bfaa78d066f0a58a58afc30d91509edf5f685b16fe3a176466f70c726', '5c8e2a9d1f0b7364', '한서연', '010', '5678', '1234', '관리자', '정규직', NULL, 2800000, '2023-07-10', '재직', '수,목,금,토,일', '13:00~22:00', '주말 마감 책임자. 보드게임 신규 입고·룰 숙지 담당'),
@@ -347,7 +341,7 @@ INSERT INTO menu (name, category, price, stock) VALUES
  ('치즈떡볶이', '식사', 7000, 10),
  ('볶음우동', '식사', 6500, 12),
  ('유부초밥', '식사', 4500, 15);
-UPDATE menu SET sold_out = 1 WHERE menu_id = 5;  -- 츄러스(재고 0) 품절
+UPDATE menu SET sold_out = 1 WHERE menu_id = 5;  # 츄러스 품절
 INSERT INTO game (name, genre, min_player, max_player, difficulty, play_min, stock, location) VALUES
  ('스플렌더', '전략', 2, 4, 2, 30, 1, 'A-2'),
  ('딕싯', '가족', 3, 6, 2, 30, 2, 'C-2'),

@@ -5,17 +5,16 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 
-/** 비밀번호를 솔트와 함께 SHA-256으로 바꾼다 */
+// 비밀번호 솔트 + SHA-256 (① 김재민)
 public class PasswordUtil {
 
-    /** 직원마다 다른 16자리 무작위 솔트 */
     public static String newSalt() {
         byte[] bytes = new byte[8];
         new SecureRandom().nextBytes(bytes);
         return toHex(bytes);
     }
 
-    /** SHA-256(솔트 + 비밀번호) → 64자리 16진수 */
+    // SHA-256(솔트 + 비밀번호) → 64자리 16진수
     public static String hash(String password, String salt) {
         try {
             MessageDigest md = MessageDigest.getInstance("SHA-256");

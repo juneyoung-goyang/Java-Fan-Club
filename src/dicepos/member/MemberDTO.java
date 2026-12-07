@@ -2,7 +2,7 @@ package dicepos.member;
 
 import java.time.LocalDate;
 
-/** member (회원) 한 줄을 담는 그릇 */
+// member 한 줄 (② 송하안)
 public class MemberDTO {
     int memberId;
     String name;

@@ -1,6 +1,6 @@
 package dicepos.payment;
 
-/** payment_detail (결제 상세) 한 줄을 담는 그릇 */
+// payment_detail 한 줄 (② 송하안)
 public class PaymentDetailDTO {
     int payDetailId;
     int payId;

@@ -1,6 +1,6 @@
 package dicepos.menu;
 
-/** purchase_order_detail (발주 상세) 한 줄을 담는 그릇 */
+// purchase_order_detail 한 줄 (④ 박준영)
 public class PurchaseDetailDTO {
     int poDetailId;
     int poId;

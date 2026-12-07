@@ -11,12 +11,11 @@ import javax.swing.JTextField;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
-/** 수량 변경용 숫자 키패드 (⑥ 김하진) */
+// 수량 키패드 (⑥ 김하진)
 public class NumberPadDialog extends JDialog {
     final JTextField display = new JTextField(6);
     Integer result;
 
-    /** 입력한 숫자, 취소하면 null */
     public static Integer ask(Component parent, String title, int start) {
         NumberPadDialog d = new NumberPadDialog(parent, title, start);
         d.setVisible(true);

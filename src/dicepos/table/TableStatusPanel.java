@@ -28,7 +28,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
 
-/** [직원] 테이블 현황 (⑤ 서윤채) */
+// [직원] 테이블 현황 (⑤ 서윤채)
 public class TableStatusPanel extends JPanel implements Refreshable {
     static final int COLUMNS = 3;
 
@@ -68,7 +68,6 @@ public class TableStatusPanel extends JPanel implements Refreshable {
         gridScroll.getVerticalScrollBar().setUnitIncrement(20);
         gridScroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
 
-        // 오른쪽: 내용 칸 + 큰 버튼 4개
         detailTitle.setFont(Theme.font(Font.BOLD, 22f));
         detailTitle.setForeground(Theme.BRAND_DARK);
         detail.setOpaque(false);
@@ -115,7 +114,7 @@ public class TableStatusPanel extends JPanel implements Refreshable {
         return l;
     }
 
-    /** 1분마다 화면을 새로 고치는 스레드 */
+    // 1분마다 새로 고치는 스레드
     void startRefreshThread() {
         Thread thread = new Thread(() -> {
             while (true) {
@@ -166,7 +165,6 @@ public class TableStatusPanel extends JPanel implements Refreshable {
         grid.revalidate();
         grid.repaint();
         timeLabel.setText("마지막 갱신 " + java.time.LocalTime.now().withNano(0));
-        // 이용 상태가 바뀌었으면(결제 완료 등) 오른쪽 칸을 요약으로 되돌린다
         boolean changed = before == null || selected == null || (before.getUsage() == null) != (selected.getUsage() == null);
         if (changed || mode.equals("요약")) showSummary();
         updateButtons();
@@ -180,7 +178,7 @@ public class TableStatusPanel extends JPanel implements Refreshable {
         try {
             fee = FeeCalculator.total(minutes, usage.getPeople());
         } catch (SQLException e) {
-            // 카드 하나 그리기 실패로 전체를 멈추지 않는다
+            // 카드 하나 실패로 전체를 멈추지 않는다
         }
         return new TableCard(t, usage, memberName, minutes, fee);
     }
@@ -216,9 +214,7 @@ public class TableStatusPanel extends JPanel implements Refreshable {
         if (selected == null) selectedNo = -1;
     }
 
-    // ---------- 오른쪽 칸 ----------
 
-    /** 오른쪽 칸 내용을 바꾼다 */
     void showDetail(String title, JComponent body) {
         detailTitle.setText(title);
         detail.removeAll();
@@ -227,7 +223,6 @@ public class TableStatusPanel extends JPanel implements Refreshable {
         detail.repaint();
     }
 
-    /** 카드를 고르면: 룸 요약 */
     void showSummary() {
         mode = "요약";
         if (selected == null) {
@@ -252,7 +247,6 @@ public class TableStatusPanel extends JPanel implements Refreshable {
                 "이용 시간", UIUtil.minutes(minutes)));
     }
 
-    /** "제목", "값" 을 번갈아 받아 두 칸짜리 표로 만든다 */
     JPanel rows(String... pairs) {
         JPanel p = new JPanel(new GridLayout(0, 2, 8, 12));
         p.setOpaque(false);
@@ -273,7 +267,6 @@ public class TableStatusPanel extends JPanel implements Refreshable {
         if (StartUsageDialog.open(this, selected.getTable())) refresh();
     }
 
-    /** [이용 종료]: 이용 시간·요금·결제할 금액을 오른쪽 칸에 보여 준다 */
     void endUsage() {
         if (selected == null || selected.getUsage() == null) return;
         int usageId = selected.getUsage().getUsageId();
@@ -286,7 +279,6 @@ public class TableStatusPanel extends JPanel implements Refreshable {
         }
     }
 
-    /** ② 결제 화면으로 테이블 현황 전체를 덮는다 */
     void showPayment(int usageId) {
         CardLayout cl = (CardLayout) getLayout();
         JPanel[] holder = new JPanel[1];
@@ -303,14 +295,12 @@ public class TableStatusPanel extends JPanel implements Refreshable {
         cl.show(this, "결제");
     }
 
-    /** [요금 계산]: 지금까지의 이용료 + 음식값 합계를 오른쪽 칸에 보여 준다 */
     void showFee() {
         TableUsageDTO u = selected.getUsage();
         int minutes = TableUsageDAO.minutesUsed(u);
         try {
             int perPerson = FeeCalculator.perPerson(minutes);
             int fee = perPerson * u.getPeople();
-            // 같은 메뉴는 한 줄로 합친다
             java.util.Map<String, int[]> foods = new java.util.LinkedHashMap<>();
             for (dicepos.order.OrderDetailDTO d : new dicepos.order.OrderDAO().findDetailsByUsage(u.getUsageId())) {
                 int[] v = foods.computeIfAbsent(d.getMenuName(), k -> new int[2]);

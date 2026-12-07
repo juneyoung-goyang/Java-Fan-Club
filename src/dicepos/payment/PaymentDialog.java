@@ -33,7 +33,7 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
 
-/** 결제 화면 (② 송하안) */
+// 결제 화면 (② 송하안)
 public class PaymentDialog {
     final int usageId;
     final Consumer<Boolean> done;
@@ -56,7 +56,6 @@ public class PaymentDialog {
     final JButton payButton = Theme.primary(Theme.big("결제하기", 24f));
     final JPanel root = new JPanel(new BorderLayout(14, 14));
 
-    /** 팝업으로 결제하고, 결제가 끝나면 true */
     public static boolean open(Component parent, int usageId) {
         boolean[] paid = {false};
         JDialog d = new JDialog(SwingUtilities.getWindowAncestor(parent), "결제", java.awt.Dialog.ModalityType.APPLICATION_MODAL);
@@ -72,7 +71,6 @@ public class PaymentDialog {
         return paid[0];
     }
 
-    /** 화면을 덮는 결제 화면 */
     public static JPanel createPanel(Component parent, int usageId, Consumer<Boolean> done) {
         try {
             if (new PaymentDAO().isPaid(usageId)) {
@@ -96,7 +94,6 @@ public class PaymentDialog {
         makeItems(usage, minutes);
         int fee = items.get(0).getSubtotal();
 
-        // ---------- 왼쪽
         JPanel info = new JPanel(new GridLayout(0, 1, 0, 0));
         info.add(infoRow("이용 시간 · 인원", UIUtil.minutes(minutes) + " · " + usage.getPeople() + "명"));
         info.add(infoRow("이용료", UIUtil.won(items.get(0).getUnitPrice()) + " × " + usage.getPeople() + "명 = " + UIUtil.won(fee)));
@@ -122,7 +119,6 @@ public class PaymentDialog {
         left.add(totalLabel, BorderLayout.SOUTH);
         Theme.card(left, 14);
 
-        // ---------- 오른쪽
         maxPoint = member == null ? 0 : Math.min(member.getPoint(), total);
         cardValue = total;
         pointTitle.setText("포인트 (최대 " + String.format("%,d", maxPoint) + ")");
@@ -186,7 +182,6 @@ public class PaymentDialog {
         right.add(inputs, BorderLayout.CENTER);
         Theme.card(right, 14);
 
-        // ---------- 아래: 취소 / 결제하기 ----------
         checkLabel.setForeground(Theme.DANGER);
         checkLabel.setFont(Theme.font(Font.BOLD, 16f));
         JButton cancel = Theme.big("취소 (돌아가기)", 20f);
@@ -213,7 +208,6 @@ public class PaymentDialog {
         recalc();
     }
 
-    /** 이용 정보 한 줄: 회색 제목 칸 | 흰색 값 칸 */
     JPanel infoRow(String title, String value) {
         return amountRow(new JLabel(title), new JLabel(value));
     }
@@ -236,7 +230,6 @@ public class PaymentDialog {
         return row;
     }
 
-    /** 키패드 한 번 누름: 지금 고른 칸(카드 또는 포인트)의 금액을 바꾼다 */
     void press(String key) {
         int value = editingCard ? cardValue : pointValue;
         int max = editingCard ? total : maxPoint;
@@ -257,7 +250,7 @@ public class PaymentDialog {
         recalc();
     }
 
-    /** 결제 항목 만들기: 이용료 1줄 + 같은 메뉴(같은 단가)끼리 합친 메뉴 줄 */
+    // 이용료 1줄 + 같은 메뉴끼리 합친 줄
     void makeItems(TableUsageDTO usage, int minutes) throws SQLException {
         int perPerson = FeeCalculator.perPerson(minutes);
         items.add(new PaymentDetailDTO(0, 0, "이용료", null, usage.getPeople(), perPerson, perPerson * usage.getPeople()));
@@ -289,7 +282,6 @@ public class PaymentDialog {
     void recalc() {
         cardValueLabel.setText(String.format("%,d", cardValue));
         pointValueLabel.setText(member == null ? "-" : String.format("%,d", pointValue));
-        // 지금 키패드로 바꾸는 칸은 하늘색
         cardValueLabel.setBackground(editingCard ? new Color(0xDCEBFA) : Theme.SURFACE);
         pointValueLabel.setBackground(!editingCard ? new Color(0xDCEBFA) : Theme.SURFACE);
         cardValueLabel.setHorizontalAlignment(SwingConstants.RIGHT);
