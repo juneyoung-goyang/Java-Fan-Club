@@ -34,7 +34,6 @@ import javax.swing.SpinnerNumberModel;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 
-// [관리자] 메뉴 관리 (④ 박준영)
 public class MenuPanel extends JPanel implements Refreshable {
     final DefaultTableModel model = UIUtil.tableModel("번호", "이름", "분류", "가격", "재고", "품절");
     final JTable table = UIUtil.table(model);

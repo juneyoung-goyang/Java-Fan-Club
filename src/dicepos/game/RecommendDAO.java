@@ -9,7 +9,6 @@ import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 
-// recommend 테이블 (③ 김은별)
 public class RecommendDAO {
 
     public void insert(int usageId, Integer memberId, int gameId) throws SQLException {

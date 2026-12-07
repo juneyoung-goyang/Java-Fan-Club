@@ -26,7 +26,6 @@ import javax.swing.JTextField;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.table.DefaultTableModel;
 
-// [관리자] 게임 관리 (③ 김은별)
 public class GamePanel extends JPanel implements Refreshable {
     public static final String[] GENRES = {"파티", "가족", "전략", "추리", "카드"};
 

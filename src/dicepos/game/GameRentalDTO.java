@@ -2,7 +2,6 @@ package dicepos.game;
 
 import java.time.LocalDateTime;
 
-// game_rental 한 줄 (③ 김은별)
 public class GameRentalDTO {
     int rentalId;
     int gameId;

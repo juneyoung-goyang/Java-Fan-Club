@@ -21,7 +21,6 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 
-// 이용 종료 (⑤ 서윤채)
 public class EndUsageDialog extends JDialog {
 
     public static void open(Component parent, CafeTableDTO table, int usageId) {

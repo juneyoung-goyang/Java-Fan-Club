@@ -17,7 +17,6 @@ import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 
-// [관리자] 이용 요금 설정 (⑤ 서윤채)
 public class FeeSettingPanel extends JPanel implements Refreshable {
     final DefaultTableModel model = UIUtil.tableModel("번호", "기본 시간", "1인 기본요금", "추가 단위", "1인 추가요금", "적용 시작일", "상태");
     final JTable table = UIUtil.table(model);
@@ -106,7 +105,7 @@ public class FeeSettingPanel extends JPanel implements Refreshable {
         return row < 0 ? null : list.get(row);
     }
 
-    // 적용이 시작된 요금은 수정·삭제 불가
+    // 적용 시작된 요금은 수정/삭제 불가
     void updateButtons() {
         FeeSettingDTO f = selected();
         boolean planned = f != null && f.getApplyDate().isAfter(LocalDate.now());

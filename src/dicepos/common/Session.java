@@ -1,6 +1,5 @@
 package dicepos.common;
 
-// 근무 중인 직원과 관리자 번호 기억 (① 김재민)
 public class Session {
     static int staffId = 0;
     static String staffName = "";

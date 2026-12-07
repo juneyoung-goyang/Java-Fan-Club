@@ -8,7 +8,6 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-// menu 테이블 (④ 박준영)
 public class MenuDAO {
 
     public List<MenuDTO> findByCategory(String category) throws SQLException {
@@ -97,7 +96,7 @@ public class MenuDAO {
         }
     }
 
-    // ⑥ 주문 트랜잭션 안에서 부른다
+    // 주문 트랜잭션에서 호출
     public void decreaseStock(Connection con, int menuId, int qty) throws SQLException {
         try (PreparedStatement ps = con.prepareStatement(
                 "UPDATE menu SET stock = stock - ? WHERE menu_id = ? AND stock >= ? AND sold_out = 0")) {
@@ -112,7 +111,7 @@ public class MenuDAO {
         }
     }
 
-    // ⑥ 주문 취소, ④ 입고에서 부른다
+    // 주문 취소, 입고 시 호출
     public void increaseStock(Connection con, int menuId, int qty) throws SQLException {
         try (PreparedStatement ps = con.prepareStatement(
                 "UPDATE menu SET sold_out = IF(stock = 0, 0, sold_out), stock = stock + ? WHERE menu_id = ?")) {

@@ -12,10 +12,9 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-// work_log 테이블 (① 김재민)
 public class WorkLogDAO {
 
-    // 실근무 = 퇴근 − 출근 − 휴게
+    // 실근무 = 퇴근 - 출근 - 휴게
     public static int workMinutes(LocalDateTime clockIn, LocalDateTime clockOut) {
         int minutes = (int) Duration.between(clockIn, clockOut).toMinutes();
         if (minutes >= 8 * 60) return minutes - 60;

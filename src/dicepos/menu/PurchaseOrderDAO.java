@@ -12,7 +12,6 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-// purchase_order·purchase_order_detail 테이블 (④ 박준영)
 public class PurchaseOrderDAO {
     final MenuDAO menuDAO = new MenuDAO();
     final GameDAO gameDAO = new GameDAO();

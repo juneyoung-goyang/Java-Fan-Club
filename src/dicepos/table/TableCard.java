@@ -12,7 +12,6 @@ import javax.swing.BorderFactory;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 
-// 테이블 현황 카드 (⑤ 서윤채)
 public class TableCard extends JPanel {
     static final Color EMPTY = new Color(0xE6F4EB);
     static final Color USING = new Color(0xFFEBCC);

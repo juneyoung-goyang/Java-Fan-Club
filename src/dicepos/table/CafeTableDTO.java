@@ -1,6 +1,5 @@
 package dicepos.table;
 
-// cafe_table 한 줄 (⑤ 서윤채)
 public class CafeTableDTO {
     int tableNo;
     String tableName;

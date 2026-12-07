@@ -24,7 +24,6 @@ import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableModel;
 
-// [관리자] 테이블 설정 (⑤ 서윤채)
 public class TableSettingPanel extends JPanel implements Refreshable {
     final DefaultTableModel model = UIUtil.tableModel("번호", "표시 이름", "정원", "사용 여부", "이용 기록 수");
     final JTable table = UIUtil.table(model);

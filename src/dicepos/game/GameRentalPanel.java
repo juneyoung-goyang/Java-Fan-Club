@@ -25,7 +25,6 @@ import javax.swing.JTable;
 import javax.swing.Timer;
 import javax.swing.table.DefaultTableModel;
 
-// [직원] 게임 대여·예약 (③ 김은별)
 public class GameRentalPanel extends JPanel implements Refreshable {
     final DefaultTableModel rentModel = UIUtil.tableModel("번호", "게임", "테이블", "상태", "신청", "받은 시각");
     final DefaultTableModel waitModel = UIUtil.tableModel("번호", "게임", "테이블", "상태", "신청 시각", "대기 순서");

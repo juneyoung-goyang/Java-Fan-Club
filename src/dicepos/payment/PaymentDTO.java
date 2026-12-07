@@ -2,7 +2,6 @@ package dicepos.payment;
 
 import java.time.LocalDateTime;
 
-// payment 한 줄 (② 송하안)
 public class PaymentDTO {
     int payId;
     int usageId;

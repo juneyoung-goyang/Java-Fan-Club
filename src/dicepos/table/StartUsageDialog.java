@@ -23,7 +23,6 @@ import javax.swing.JTextField;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
-// 이용 시작 팝업 (⑤ 서윤채)
 public class StartUsageDialog extends JDialog {
     final CafeTableDTO table;
     int people;

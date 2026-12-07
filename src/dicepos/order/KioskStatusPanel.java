@@ -21,7 +21,6 @@ import javax.swing.JTable;
 import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
 
-// [키오스크] 이용 현황 (⑥ 김하진)
 public class KioskStatusPanel extends JPanel implements KioskScreen {
     final KioskFrame kiosk;
     final JLabel startLabel = new JLabel();

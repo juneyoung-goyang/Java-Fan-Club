@@ -33,7 +33,6 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
 
-// 결제 화면 (② 송하안)
 public class PaymentDialog {
     final int usageId;
     final Consumer<Boolean> done;

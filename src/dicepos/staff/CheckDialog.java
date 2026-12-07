@@ -17,7 +17,6 @@ import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
-// 출근·퇴근·관리자 확인 팝업 (① 김재민)
 public class CheckDialog extends JDialog {
     public static final int CLOCK_IN = 1;
     public static final int CLOCK_OUT = 2;

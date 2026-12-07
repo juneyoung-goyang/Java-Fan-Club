@@ -24,7 +24,6 @@ import javax.swing.JToggleButton;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingConstants;
 
-// [키오스크] 게임 추천·대여·예약 (③ 김은별)
 public class KioskRecommendPanel extends JPanel implements KioskScreen {
     final KioskFrame kiosk;
     final JSpinner peopleSpinner = new JSpinner(new SpinnerNumberModel(2, 1, 6, 1));

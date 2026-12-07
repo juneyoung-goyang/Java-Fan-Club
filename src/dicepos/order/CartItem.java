@@ -1,6 +1,5 @@
 package dicepos.order;
 
-// 주문 전 장바구니 한 줄 (⑥ 김하진)
 public class CartItem {
     final int menuId;
     final String name;

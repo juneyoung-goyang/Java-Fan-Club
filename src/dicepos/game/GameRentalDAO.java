@@ -10,7 +10,6 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-// game_rental 테이블 (③ 김은별)
 public class GameRentalDAO {
 
     public List<Object[]> findByStatus(String status1, String status2) throws SQLException {
@@ -33,7 +32,7 @@ public class GameRentalDAO {
         return list;
     }
 
-    // 대여 가능 수량 = 보유 − (대여중 + 호출)
+    // 대여 가능 수량 = 보유 - (대여중 + 호출)
     public int available(Connection con, int gameId) throws SQLException {
         String sql = "SELECT g.stock - (SELECT COUNT(*) FROM game_rental WHERE game_id = ? AND status IN ('대여중', '호출'))"
                    + " FROM game g WHERE g.game_id = ?";
@@ -208,7 +207,7 @@ public class GameRentalDAO {
         return list;
     }
 
-    // ⑤ 이용 종료에서 확인
+    // 이용 종료 시 확인
     public List<String> rentingGames(int usageId) throws SQLException {
         List<String> list = new ArrayList<>();
         try (Connection con = DBUtil.getConnection();

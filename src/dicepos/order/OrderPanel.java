@@ -40,7 +40,6 @@ import javax.swing.Timer;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 
-// [직원] 손님 주문받기·전체 주문 내역 (⑥ 김하진)
 public class OrderPanel extends JPanel implements Refreshable {
     final JComboBox<UsageItem> usageCombo = new JComboBox<>();
     final DefaultTableModel historyModel = UIUtil.tableModel("주문번호", "메뉴", "수량", "단가", "금액", "경로", "상태", "시각");

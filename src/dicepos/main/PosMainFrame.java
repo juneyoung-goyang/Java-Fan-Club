@@ -34,7 +34,6 @@ import javax.swing.JScrollPane;
 import javax.swing.SwingConstants;
 import javax.swing.Timer;
 
-// POS 직원 창·관리자 창 (④ 박준영)
 public class PosMainFrame extends JFrame {
     final boolean adminWindow;
     final CardLayout cards = new CardLayout();

@@ -2,7 +2,6 @@ package dicepos.order;
 
 import java.time.LocalDateTime;
 
-// orders 한 줄 (⑥ 김하진)
 public class OrderDTO {
     int orderId;
     int usageId;

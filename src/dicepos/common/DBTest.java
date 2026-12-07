@@ -5,7 +5,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-// DB 연결 확인용 (④ 박준영)
 public class DBTest {
     public static void main(String[] args) {
         try (Connection con = DBUtil.getConnection();

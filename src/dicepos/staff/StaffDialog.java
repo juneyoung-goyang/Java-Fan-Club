@@ -21,7 +21,6 @@ import javax.swing.JRadioButton;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 
-// 직원 정보 팝업 (① 김재민)
 public class StaffDialog extends JDialog {
     public static final int MIN_WAGE = 10320;
 

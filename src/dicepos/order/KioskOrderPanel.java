@@ -28,7 +28,6 @@ import javax.swing.JScrollPane;
 import javax.swing.JToggleButton;
 import javax.swing.SwingConstants;
 
-// [키오스크] 음식·음료 주문 (⑥ 김하진)
 public class KioskOrderPanel extends JPanel implements KioskScreen {
     final KioskFrame kiosk;
     final JPanel cardGrid = new JPanel(new GridLayout(0, 3, 14, 14));

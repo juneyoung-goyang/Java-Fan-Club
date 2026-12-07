@@ -3,7 +3,6 @@ package dicepos.staff;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-// work_log 한 줄 (① 김재민)
 public class WorkLogDTO {
     int logId;
     int staffId;

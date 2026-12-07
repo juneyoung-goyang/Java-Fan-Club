@@ -8,7 +8,6 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-// cafe_table 테이블 (⑤ 서윤채)
 public class CafeTableDAO {
 
     public List<CafeTableDTO> findAll() throws SQLException {
