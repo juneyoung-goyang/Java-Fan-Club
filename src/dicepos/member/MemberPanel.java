@@ -1,12 +1,12 @@
 package dicepos.member;
 
 import dicepos.common.Refreshable;
-import dicepos.common.Theme;
 import dicepos.common.UIUtil;
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.Dimension;
-import java.awt.Font;
 import java.awt.FlowLayout;
+import java.awt.Font;
 import java.awt.GridLayout;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
@@ -45,13 +45,13 @@ public class MemberPanel extends JPanel implements Refreshable {
         super(new BorderLayout(12, 12));
 
         JLabel searchTitle = new JLabel("전화번호 뒤 4자리 또는 이름");
-        searchTitle.setFont(Theme.font(Font.BOLD, 20f));
-        searchField.setFont(Theme.font(Font.BOLD, 26f));
+        searchTitle.setFont(new Font(Font.DIALOG, Font.BOLD, 20));
+        searchField.setFont(new Font(Font.DIALOG, Font.BOLD, 26));
         searchField.setPreferredSize(new Dimension(260, 54));
         JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT, 14, 0));
         top.add(searchTitle);
         top.add(searchField);
-        Theme.card(top, 12);
+        UIUtil.card(top, 12);
         searchField.addKeyListener(new KeyAdapter() {
             @Override
             public void keyReleased(KeyEvent e) {
@@ -73,7 +73,7 @@ public class MemberPanel extends JPanel implements Refreshable {
         phonePanel.add(phone3);
 
         for (JTextField f : new JTextField[] {nameField, phone1, phone2, phone3}) {
-            f.setFont(Theme.font(Font.PLAIN, 18f));
+            f.setFont(new Font(Font.DIALOG, Font.PLAIN, 18));
             f.setPreferredSize(new Dimension(f == nameField ? 200 : (f == phone1 ? 62 : 76), 42));
         }
         JPanel form = new JPanel(new java.awt.GridBagLayout());
@@ -85,7 +85,7 @@ public class MemberPanel extends JPanel implements Refreshable {
             c.anchor = java.awt.GridBagConstraints.WEST;
             c.insets = new java.awt.Insets(6, 0, 6, 12);
             JLabel t = new JLabel(titles[i]);
-            t.setFont(Theme.font(Font.BOLD, 17f));
+            t.setFont(new Font(Font.DIALOG, Font.BOLD, 17));
             form.add(t, c);
             c.gridx = 1;
             c.weightx = 1;
@@ -93,9 +93,11 @@ public class MemberPanel extends JPanel implements Refreshable {
             form.add(inputs[i], c);
         }
 
-        JButton addButton = Theme.primary(Theme.big("등록", 19f));
-        JButton editButton = Theme.big("수정", 19f);
-        JButton deleteButton = Theme.danger(Theme.big("삭제", 19f));
+        JButton addButton = UIUtil.bigButton("등록", 19);
+        JButton editButton = UIUtil.bigButton("수정", 19);
+        JButton deleteButton = UIUtil.bigButton("삭제", 19);
+        deleteButton.setBackground(Color.RED);
+        deleteButton.setForeground(Color.WHITE);
         JButton clearButton = new JButton("비우기");
         JPanel buttons = new JPanel(new GridLayout(1, 3, 8, 0));
         buttons.setOpaque(false);
@@ -105,8 +107,8 @@ public class MemberPanel extends JPanel implements Refreshable {
         buttons.add(deleteButton);
 
         JLabel formTitle = new JLabel("회원 정보");
-        formTitle.setFont(Theme.font(Font.BOLD, 19f));
-        formTitle.setForeground(Theme.BRAND_DARK);
+        formTitle.setFont(new Font(Font.DIALOG, Font.BOLD, 19));
+        formTitle.setForeground(Color.BLACK);
         JPanel formHead = new JPanel(new BorderLayout());
         formHead.setOpaque(false);
         formHead.add(formTitle, BorderLayout.WEST);
@@ -122,7 +124,7 @@ public class MemberPanel extends JPanel implements Refreshable {
         JPanel right = new JPanel(new BorderLayout(0, 14));
         right.add(formHead, BorderLayout.NORTH);
         right.add(formBody, BorderLayout.CENTER);
-        Theme.card(right, 14);
+        UIUtil.card(right, 14);
 
         JPanel rightHolder = new JPanel(new BorderLayout());
         rightHolder.add(right, BorderLayout.NORTH);

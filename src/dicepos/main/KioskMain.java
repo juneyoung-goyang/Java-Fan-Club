@@ -1,7 +1,6 @@
 package dicepos.main;
 
 import dicepos.common.AuthDialog;
-import dicepos.common.Theme;
 import dicepos.common.UIUtil;
 import dicepos.table.CafeTableDAO;
 import dicepos.table.CafeTableDTO;
@@ -14,7 +13,7 @@ import javax.swing.SwingUtilities;
 public class KioskMain {
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
-            Theme.apply();
+            UIUtil.setup();
             UIUtil.info(null, "키오스크 설치: 관리자 확인 후 이 키오스크의 룸을 고릅니다.");
             if (!AuthDialog.confirmAdmin(null)) System.exit(0);
             CafeTableDTO room = chooseRoom(null);

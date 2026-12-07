@@ -2,7 +2,6 @@ package dicepos.main;
 
 import dicepos.common.Refreshable;
 import dicepos.common.Session;
-import dicepos.common.Theme;
 import dicepos.common.UIUtil;
 import dicepos.order.OrderDAO;
 import dicepos.order.OrderPanel;
@@ -33,6 +32,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.SwingConstants;
 import javax.swing.Timer;
+import javax.swing.UIManager;
 
 public class PosMainFrame extends JFrame {
     final boolean adminWindow;
@@ -96,8 +96,8 @@ public class PosMainFrame extends JFrame {
     }
 
     JPanel makeStaffTop() {
-        workerLabel.setForeground(Color.WHITE);
-        workerLabel.setFont(Theme.font(Font.BOLD, 17f));
+        workerLabel.setForeground(Color.BLACK);
+        workerLabel.setFont(new Font(Font.DIALOG, Font.BOLD, 17));
         workerLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 10));
         JButton inButton = new JButton("출근");
         JButton outButton = new JButton("퇴근");
@@ -106,7 +106,7 @@ public class PosMainFrame extends JFrame {
         right.add(inButton);
         right.add(outButton);
 
-        cookingButton.setFont(Theme.font(Font.BOLD, 18f));
+        cookingButton.setFont(new Font(Font.DIALOG, Font.BOLD, 18));
         cookingButton.setPreferredSize(new Dimension(230, 48));
         JPanel middle = new JPanel(new GridBagLayout());
         middle.add(cookingButton);
@@ -114,30 +114,32 @@ public class PosMainFrame extends JFrame {
         inButton.addActionListener(e -> clockIn());
         outButton.addActionListener(e -> clockOut());
         cookingButton.addActionListener(e -> openAllOrders());
-        return Theme.logoBar("DICE POS", "다이스 보드게임 카페", middle, right);
+        return UIUtil.logoBar("DICE POS", "다이스 보드게임 카페", middle, right);
     }
 
     JPanel makeAdminTop() {
-        workerLabel.setForeground(Color.WHITE);
-        workerLabel.setFont(Theme.font(Font.BOLD, 17f));
+        workerLabel.setForeground(Color.BLACK);
+        workerLabel.setFont(new Font(Font.DIALOG, Font.BOLD, 17));
         workerLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 10));
-        JButton closeButton = Theme.danger(new JButton("관리자 창 닫기"));
+        JButton closeButton = new JButton("관리자 창 닫기");
+        closeButton.setBackground(Color.RED);
+        closeButton.setForeground(Color.WHITE);
         JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         right.add(workerLabel);
         right.add(closeButton);
         closeButton.addActionListener(e -> closeAdmin());
-        JPanel bar = Theme.logoBar("DICE 관리자", "다이스 보드게임 카페 관리", right);
-        bar.setBackground(Theme.ADMIN);
+        JPanel bar = UIUtil.logoBar("DICE 관리자", "다이스 보드게임 카페 관리", right);
+        bar.setBackground(new Color(0xEEEEEE));
         bar.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 0, 4, 0, Theme.ADMIN_DARK),
+                BorderFactory.createMatteBorder(0, 0, 4, 0, Color.GRAY),
                 BorderFactory.createEmptyBorder(8, 14, 8, 14)));
         return bar;
     }
 
     JPanel makeSide() {
         JLabel title = new JLabel(adminWindow ? "관리자 화면" : "직원 화면");
-        title.setFont(Theme.font(Font.BOLD, 14f));
-        title.setForeground(Theme.MUTED);
+        title.setFont(new Font(Font.DIALOG, Font.BOLD, 14));
+        title.setForeground(Color.GRAY);
         JPanel box = new JPanel(new BorderLayout(0, 6));
         box.setOpaque(false);
         box.add(title, BorderLayout.NORTH);
@@ -148,7 +150,7 @@ public class PosMainFrame extends JFrame {
         side.setPreferredSize(new Dimension(220, 0));
         side.setBackground(new Color(0xE4E4E4));
         side.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 0, 0, 1, Theme.LINE),
+                BorderFactory.createMatteBorder(0, 0, 0, 1, Color.LIGHT_GRAY),
                 BorderFactory.createEmptyBorder(12, 10, 12, 10)));
         JPanel menuTop = new JPanel(new BorderLayout());
         menuTop.setOpaque(false);
@@ -170,8 +172,8 @@ public class PosMainFrame extends JFrame {
 
     JPanel makeClosedScreen() {
         JLabel title = new JLabel("근무 중인 직원이 없습니다", SwingConstants.CENTER);
-        title.setFont(Theme.font(Font.BOLD, 26f));
-        JButton inButton = Theme.primary(Theme.big("출근", 22f));
+        title.setFont(new Font(Font.DIALOG, Font.BOLD, 26));
+        JButton inButton = UIUtil.bigButton("출근", 22);
         inButton.setPreferredSize(new Dimension(220, 70));
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
         buttons.setOpaque(false);
@@ -179,7 +181,7 @@ public class PosMainFrame extends JFrame {
         JPanel box = new JPanel(new GridLayout(2, 1, 0, 16));
         box.add(title);
         box.add(buttons);
-        Theme.card(box, 36);
+        UIUtil.card(box, 36);
         JPanel p = new JPanel(new GridBagLayout());
         p.add(box);
         inButton.addActionListener(e -> clockIn());
@@ -227,14 +229,10 @@ public class PosMainFrame extends JFrame {
 
     void markCurrent(JButton button) {
         if (currentButton != null) {
-            currentButton.putClientProperty("theme.kind", null);
-            currentButton.repaint();
+            currentButton.setBackground(UIManager.getColor("Button.background"));
         }
         currentButton = button;
-        if (button != null) {
-            Theme.primary(button);
-            button.repaint();
-        }
+        if (button != null) button.setBackground(Color.LIGHT_GRAY);
     }
 
     void openAdmin() {
@@ -305,9 +303,13 @@ public class PosMainFrame extends JFrame {
         try {
             int n = new OrderDAO().countCooking();
             cookingButton.setText("조리중 주문 " + n + "건");
-            if (n > 0) Theme.danger(cookingButton);
-            else cookingButton.putClientProperty("theme.kind", null);
-            cookingButton.repaint();
+            if (n > 0) {
+                cookingButton.setBackground(Color.RED);
+                cookingButton.setForeground(Color.WHITE);
+            } else {
+                cookingButton.setBackground(UIManager.getColor("Button.background"));
+                cookingButton.setForeground(Color.BLACK);
+            }
         } catch (SQLException e) {
             // 5초마다 부르므로 오류창은 띄우지 않는다
         }

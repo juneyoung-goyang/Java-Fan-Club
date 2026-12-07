@@ -1,12 +1,12 @@
 package dicepos.table;
 
 import dicepos.common.FeeCalculator;
-import dicepos.common.Theme;
 import dicepos.common.UIUtil;
 import dicepos.game.GameRentalDAO;
 import dicepos.order.OrderDAO;
 import dicepos.payment.PaymentDialog;
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
@@ -69,21 +69,21 @@ public class EndUsageDialog extends JDialog {
         addRow(form, "음식 금액", UIUtil.won(food));
 
         JLabel totalTitle = new JLabel("결제할 금액");
-        totalTitle.setFont(Theme.font(Font.BOLD, 18f));
+        totalTitle.setFont(new Font(Font.DIALOG, Font.BOLD, 18));
         JLabel totalLabel = new JLabel(UIUtil.won(fee + food));
-        totalLabel.setFont(Theme.font(Font.BOLD, 28f));
-        totalLabel.setForeground(Theme.BRAND_DARK);
+        totalLabel.setFont(new Font(Font.DIALOG, Font.BOLD, 28));
+        totalLabel.setForeground(Color.BLACK);
         JPanel totalRow = new JPanel(new BorderLayout());
         totalRow.setOpaque(false);
         totalRow.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(2, 0, 0, 0, Theme.LINE), BorderFactory.createEmptyBorder(10, 0, 0, 0)));
+                BorderFactory.createMatteBorder(2, 0, 0, 0, Color.LIGHT_GRAY), BorderFactory.createEmptyBorder(10, 0, 0, 0)));
         totalRow.add(totalTitle, BorderLayout.WEST);
         totalRow.add(totalLabel, BorderLayout.EAST);
 
         JLabel warn = new JLabel(" ");
-        warn.setForeground(Theme.DANGER);
-        warn.setFont(Theme.font(Font.BOLD, 15f));
-        JButton payButton = Theme.primary(Theme.big("결제하기", 22f));
+        warn.setForeground(Color.RED);
+        warn.setFont(new Font(Font.DIALOG, Font.BOLD, 15));
+        JButton payButton = UIUtil.bigButton("결제하기", 22);
         payButton.setPreferredSize(new Dimension(300, 70));
         if (!renting.isEmpty()) {
             warn.setText("<html>반납하지 않은 게임: " + String.join(", ", renting) + "<br>먼저 게임 대여·예약에서 반납하세요.</html>");
@@ -106,10 +106,10 @@ public class EndUsageDialog extends JDialog {
 
     static void addRow(JPanel p, String title, String value) {
         JLabel t = new JLabel(title);
-        t.setFont(Theme.font(Font.PLAIN, 17f));
-        t.setForeground(Theme.MUTED);
+        t.setFont(new Font(Font.DIALOG, Font.PLAIN, 17));
+        t.setForeground(Color.GRAY);
         JLabel v = new JLabel(value);
-        v.setFont(Theme.font(Font.BOLD, 17f));
+        v.setFont(new Font(Font.DIALOG, Font.BOLD, 17));
         p.add(t);
         p.add(v);
     }

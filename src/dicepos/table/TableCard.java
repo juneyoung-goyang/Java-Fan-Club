@@ -1,6 +1,5 @@
 package dicepos.table;
 
-import dicepos.common.Theme;
 import dicepos.common.UIUtil;
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -28,10 +27,10 @@ public class TableCard extends JPanel {
         setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
         JLabel name = new JLabel(table.getTableName());
-        name.setFont(Theme.font(Font.BOLD, 20f));
+        name.setFont(new Font(Font.DIALOG, Font.BOLD, 20));
         JLabel capacity = new JLabel(table.getCapacity() + "인실");
-        capacity.setFont(Theme.font(Font.PLAIN, 14f));
-        capacity.setForeground(Theme.MUTED);
+        capacity.setFont(new Font(Font.DIALOG, Font.PLAIN, 14));
+        capacity.setForeground(Color.GRAY);
         JPanel head = new JPanel(new BorderLayout());
         head.setOpaque(false);
         head.add(name, BorderLayout.WEST);
@@ -58,7 +57,7 @@ public class TableCard extends JPanel {
 
     JLabel line(String text, boolean bold) {
         JLabel l = new JLabel(text);
-        l.setFont(Theme.font(bold ? Font.BOLD : Font.PLAIN, 15f));
+        l.setFont(new Font(Font.DIALOG, bold ? Font.BOLD : Font.PLAIN, 15));
         return l;
     }
 
@@ -68,10 +67,10 @@ public class TableCard extends JPanel {
     public void setSelected(boolean selected) {
         if (selected) {
             setBorder(BorderFactory.createCompoundBorder(
-                    BorderFactory.createLineBorder(Theme.BRAND, 4, true), BorderFactory.createEmptyBorder(6, 10, 6, 10)));
+                    BorderFactory.createLineBorder(Color.DARK_GRAY, 4, true), BorderFactory.createEmptyBorder(6, 10, 6, 10)));
         } else {
             setBorder(BorderFactory.createCompoundBorder(
-                    new Theme.ShadowBorder(), BorderFactory.createEmptyBorder(8, 12, 6, 10)));
+                    BorderFactory.createLineBorder(Color.LIGHT_GRAY), BorderFactory.createEmptyBorder(8, 12, 6, 10)));
         }
     }
 }

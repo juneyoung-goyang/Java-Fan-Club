@@ -3,6 +3,7 @@ package dicepos.staff;
 import dicepos.common.Refreshable;
 import dicepos.common.UIUtil;
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
@@ -67,7 +68,7 @@ public class StaffPanel extends JPanel implements Refreshable {
             @Override
             public java.awt.Component getTableCellRendererComponent(JTable t, Object v, boolean sel, boolean focus, int row, int col) {
                 java.awt.Component c = super.getTableCellRendererComponent(t, v, sel, focus, row, col);
-                c.setForeground("퇴사".equals(v) ? dicepos.common.Theme.DANGER : dicepos.common.Theme.TEXT);
+                c.setForeground("퇴사".equals(v) ? Color.RED : Color.BLACK);
                 c.setFont(c.getFont().deriveFont("퇴사".equals(v) ? java.awt.Font.BOLD : java.awt.Font.PLAIN));
                 return c;
             }

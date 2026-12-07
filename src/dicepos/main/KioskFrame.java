@@ -1,7 +1,6 @@
 package dicepos.main;
 
 import dicepos.common.AuthDialog;
-import dicepos.common.Theme;
 import dicepos.common.UIUtil;
 import dicepos.game.GameRentalDAO;
 import dicepos.game.KioskRecommendPanel;
@@ -38,7 +37,7 @@ public class KioskFrame extends JFrame {
     final CardLayout cards = new CardLayout();
     final JPanel center = new JPanel(cards);
     final JLabel roomLabel = new JLabel();
-    final JButton homeButton = Theme.big("처음으로", 20f);
+    final JButton homeButton = UIUtil.bigButton("처음으로", 20);
     final KioskRecommendPanel recommendPanel = new KioskRecommendPanel(this);
     final KioskOrderPanel orderPanel = new KioskOrderPanel(this);
     final KioskStatusPanel statusPanel = new KioskStatusPanel(this);
@@ -56,8 +55,8 @@ public class KioskFrame extends JFrame {
         setSize(1100, 860);
         setLocationRelativeTo(null);
 
-        roomLabel.setFont(Theme.font(Font.BOLD, 22f));
-        roomLabel.setForeground(Color.WHITE);
+        roomLabel.setFont(new Font(Font.DIALOG, Font.BOLD, 22));
+        roomLabel.setForeground(Color.BLACK);
         roomLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 14));
         JButton changeRoom = new JButton("룸 변경 (관리자)");
         homeButton.setPreferredSize(new Dimension(170, 54));
@@ -71,7 +70,7 @@ public class KioskFrame extends JFrame {
         center.add(orderPanel, "주문");
         center.add(statusPanel, "현황");
 
-        add(Theme.logoBar("DICE", "보드게임 카페 키오스크", right), BorderLayout.NORTH);
+        add(UIUtil.logoBar("DICE", "보드게임 카페 키오스크", right), BorderLayout.NORTH);
         add(center, BorderLayout.CENTER);
         showRoom();
         homeButton.setVisible(false);
@@ -91,7 +90,7 @@ public class KioskFrame extends JFrame {
     JPanel makeHome() {
         JPanel home = new JPanel(new BorderLayout());
         JLabel hello = new JLabel("어서 오세요! 원하는 서비스를 눌러 주세요.", SwingConstants.CENTER);
-        hello.setFont(Theme.font(Font.BOLD, 28f));
+        hello.setFont(new Font(Font.DIALOG, Font.BOLD, 28));
         hello.setBorder(BorderFactory.createEmptyBorder(50, 0, 30, 0));
 
         JPanel cardRow = new JPanel(new GridLayout(1, 3, 24, 0));
@@ -109,10 +108,10 @@ public class KioskFrame extends JFrame {
         java.net.URL url = KioskFrame.class.getResource("/dicepos/images/" + image);
         JLabel i = url == null ? new JLabel() : new JLabel(new javax.swing.ImageIcon(url));
         JLabel t = new JLabel(title, SwingConstants.CENTER);
-        t.setFont(Theme.font(Font.BOLD, 28f));
+        t.setFont(new Font(Font.DIALOG, Font.BOLD, 28));
         JLabel d = new JLabel(desc, SwingConstants.CENTER);
-        d.setFont(Theme.font(Font.PLAIN, 17f));
-        d.setForeground(Theme.MUTED);
+        d.setFont(new Font(Font.DIALOG, Font.PLAIN, 17));
+        d.setForeground(Color.GRAY);
         JPanel text = new JPanel(new GridLayout(2, 1, 0, 6));
         text.setOpaque(false);
         text.add(t);
@@ -123,7 +122,7 @@ public class KioskFrame extends JFrame {
         JPanel card = new JPanel(new BorderLayout(0, 10));
         card.add(iconHolder, BorderLayout.CENTER);
         card.add(text, BorderLayout.SOUTH);
-        Theme.card(card, 30);
+        UIUtil.card(card, 30);
         card.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         card.addMouseListener(new MouseAdapter() {
             @Override
@@ -207,17 +206,17 @@ public class KioskFrame extends JFrame {
         JDialog d = new JDialog(this, title, java.awt.Dialog.ModalityType.APPLICATION_MODAL);
         d.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
         JLabel t = new JLabel(title, SwingConstants.CENTER);
-        t.setFont(Theme.font(Font.BOLD, 30f));
-        t.setForeground(Theme.BRAND_DARK);
+        t.setFont(new Font(Font.DIALOG, Font.BOLD, 30));
+        t.setForeground(Color.BLACK);
         JLabel l1 = new JLabel(line1, SwingConstants.CENTER);
-        l1.setFont(Theme.font(Font.BOLD, 20f));
+        l1.setFont(new Font(Font.DIALOG, Font.BOLD, 20));
         JLabel l2 = new JLabel(line2, SwingConstants.CENTER);
-        l2.setFont(Theme.font(Font.PLAIN, 20f));
+        l2.setFont(new Font(Font.DIALOG, Font.PLAIN, 20));
         JPanel text = new JPanel(new GridLayout(3, 1, 0, 10));
         text.add(t);
         text.add(l1);
         text.add(l2);
-        JButton ok = Theme.primary(Theme.big("확인", 22f));
+        JButton ok = UIUtil.bigButton("확인", 22);
         ok.setPreferredSize(new Dimension(220, 66));
         JPanel south = new JPanel(new FlowLayout(FlowLayout.CENTER));
         south.add(ok);

@@ -1,6 +1,5 @@
 package dicepos.order;
 
-import dicepos.common.Theme;
 import dicepos.common.UIUtil;
 import dicepos.main.KioskFrame;
 import dicepos.main.KioskScreen;
@@ -13,6 +12,7 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.awt.Insets;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.sql.SQLException;
@@ -40,13 +40,15 @@ public class KioskOrderPanel extends JPanel implements KioskScreen {
     final List<CartItem> cart = new ArrayList<>();
     final JPanel cartRows = new JPanel(new GridLayout(0, 1, 0, 0));
     final JLabel totalLabel = new JLabel("합계 0원");
-    final JButton orderButton = Theme.primary(Theme.big("주문하기", 24f));
-    final JButton clearButton = Theme.danger(Theme.big("전체 삭제", 17f));
+    final JButton orderButton = UIUtil.bigButton("주문하기", 24);
+    final JButton clearButton = UIUtil.bigButton("전체 삭제", 17);
     TableUsageDTO usage;
     String category = "음료";
 
     public KioskOrderPanel(KioskFrame kiosk) {
         super(new BorderLayout(16, 14));
+        clearButton.setBackground(Color.RED);
+        clearButton.setForeground(Color.WHITE);
         this.kiosk = kiosk;
         setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
 
@@ -54,7 +56,7 @@ public class KioskOrderPanel extends JPanel implements KioskScreen {
         ButtonGroup group = new ButtonGroup();
         for (String c : new String[] {"음료", "간식", "식사"}) {
             JToggleButton b = new JToggleButton(c, c.equals(category));
-            b.setFont(Theme.font(Font.BOLD, 22f));
+            b.setFont(new Font(Font.DIALOG, Font.BOLD, 22));
             b.setPreferredSize(new Dimension(150, 64));
             b.addActionListener(e -> {
                 category = c;
@@ -80,7 +82,7 @@ public class KioskOrderPanel extends JPanel implements KioskScreen {
             }
         });
         cardHolder.setBorder(BorderFactory.createEmptyBorder(4, 4, 4, 4));
-        pageLabel.setFont(Theme.font(Font.BOLD, 18f));
+        pageLabel.setFont(new Font(Font.DIALOG, Font.BOLD, 18));
         pageLabel.setPreferredSize(new Dimension(80, 50));
         prevButton.setPreferredSize(new Dimension(130, 52));
         nextButton.setPreferredSize(new Dimension(130, 52));
@@ -96,22 +98,22 @@ public class KioskOrderPanel extends JPanel implements KioskScreen {
         menuArea.add(pager, BorderLayout.SOUTH);
 
         JLabel cartTitle = new JLabel("장바구니");
-        cartTitle.setFont(Theme.font(Font.BOLD, 22f));
-        cartTitle.setForeground(Theme.BRAND_DARK);
+        cartTitle.setFont(new Font(Font.DIALOG, Font.BOLD, 22));
+        cartTitle.setForeground(Color.BLACK);
         JPanel header = cartRow(headerCell("메뉴", SwingConstants.LEFT), headerCell("수량", SwingConstants.CENTER),
                 headerCell("금액", SwingConstants.RIGHT), headerCell("", SwingConstants.CENTER));
         header.setBackground(new Color(0xDDE5E2));
         cartRows.setOpaque(false);
         JPanel rowsHolder = new JPanel(new BorderLayout());
-        rowsHolder.setBackground(Theme.SURFACE);
+        rowsHolder.setBackground(Color.WHITE);
         rowsHolder.add(cartRows, BorderLayout.NORTH);
         JScrollPane rowsScroll = new JScrollPane(rowsHolder);
-        rowsScroll.setBorder(BorderFactory.createLineBorder(Theme.LINE));
+        rowsScroll.setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY));
         rowsScroll.setColumnHeaderView(header);
         rowsScroll.getVerticalScrollBar().setUnitIncrement(20);
         rowsScroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
 
-        totalLabel.setFont(Theme.font(Font.BOLD, 26f));
+        totalLabel.setFont(new Font(Font.DIALOG, Font.BOLD, 26));
         totalLabel.setHorizontalAlignment(SwingConstants.RIGHT);
         orderButton.setPreferredSize(new Dimension(0, 76));
         JPanel clearRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
@@ -128,7 +130,7 @@ public class KioskOrderPanel extends JPanel implements KioskScreen {
         cartBox.add(rowsScroll, BorderLayout.CENTER);
         cartBox.add(cartSouth, BorderLayout.SOUTH);
         cartBox.setPreferredSize(new Dimension(440, 0));
-        Theme.card(cartBox, 14);
+        UIUtil.card(cartBox, 14);
 
         add(menuArea, BorderLayout.CENTER);
         add(cartBox, BorderLayout.EAST);
@@ -142,7 +144,7 @@ public class KioskOrderPanel extends JPanel implements KioskScreen {
 
     JLabel headerCell(String text, int align) {
         JLabel l = new JLabel(text, align);
-        l.setFont(Theme.font(Font.BOLD, 15f));
+        l.setFont(new Font(Font.DIALOG, Font.BOLD, 15));
         return l;
     }
 
@@ -242,15 +244,17 @@ public class KioskOrderPanel extends JPanel implements KioskScreen {
         for (int i = 0; i < cart.size(); i++) {
             CartItem item = cart.get(i);
             JLabel name = new JLabel(item.getName());
-            name.setFont(Theme.font(Font.BOLD, 17f));
+            name.setFont(new Font(Font.DIALOG, Font.BOLD, 17));
             JLabel qty = new JLabel(String.valueOf(item.getQty()), SwingConstants.CENTER);
-            qty.setFont(Theme.font(Font.BOLD, 18f));
+            qty.setFont(new Font(Font.DIALOG, Font.BOLD, 18));
             JLabel amount = new JLabel(UIUtil.won(item.getSubtotal()), SwingConstants.RIGHT);
-            amount.setFont(Theme.font(Font.PLAIN, 16f));
+            amount.setFont(new Font(Font.DIALOG, Font.PLAIN, 16));
 
             JButton minus = smallButton("-");
             JButton plus = smallButton("+");
-            JButton remove = Theme.danger(smallButton("X"));
+            JButton remove = smallButton("X");
+            remove.setBackground(Color.RED);
+            remove.setForeground(Color.WHITE);
             minus.addActionListener(e -> change(item, -1));
             plus.addActionListener(e -> change(item, 1));
             remove.addActionListener(e -> {
@@ -264,14 +268,14 @@ public class KioskOrderPanel extends JPanel implements KioskScreen {
             buttons.add(remove);
 
             JPanel row = cartRow(name, qty, amount, buttons);
-            row.setBackground(i % 2 == 0 ? Theme.SURFACE : Theme.STRIPE);
+            row.setBackground(i % 2 == 0 ? Color.WHITE : Color.WHITE);
             cartRows.add(row);
             total += item.getSubtotal();
         }
         if (cart.isEmpty()) {
             JLabel empty = new JLabel("메뉴를 누르면 여기에 담깁니다.", SwingConstants.CENTER);
-            empty.setFont(Theme.font(Font.PLAIN, 17f));
-            empty.setForeground(Theme.MUTED);
+            empty.setFont(new Font(Font.DIALOG, Font.PLAIN, 17));
+            empty.setForeground(Color.GRAY);
             empty.setBorder(BorderFactory.createEmptyBorder(40, 0, 40, 0));
             cartRows.add(empty);
         }
@@ -284,8 +288,8 @@ public class KioskOrderPanel extends JPanel implements KioskScreen {
 
     JButton smallButton(String text) {
         JButton b = new JButton(text);
-        b.setFont(Theme.font(Font.BOLD, 20f));
-        Theme.compact(b, 4, 2);
+        b.setFont(new Font(Font.DIALOG, Font.BOLD, 20));
+        b.setMargin(new Insets(4, 2, 4, 2));
         b.setPreferredSize(new Dimension(44, 46));
         return b;
     }

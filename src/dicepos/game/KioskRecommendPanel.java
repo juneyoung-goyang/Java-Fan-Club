@@ -1,6 +1,5 @@
 package dicepos.game;
 
-import dicepos.common.Theme;
 import dicepos.common.UIUtil;
 import dicepos.main.KioskFrame;
 import dicepos.main.KioskScreen;
@@ -63,17 +62,17 @@ public class KioskRecommendPanel extends JPanel implements KioskScreen {
         diffRow.add(starLabel, BorderLayout.EAST);
         difficultySlider.setPreferredSize(new Dimension(320, 40));
         difficultySlider.setOpaque(false);
-        starLabel.setFont(Theme.font(Font.BOLD, 20f));
-        starLabel.setForeground(Theme.BRAND_DARK);
+        starLabel.setFont(new Font(Font.DIALOG, Font.BOLD, 20));
+        starLabel.setForeground(Color.BLACK);
         difficultySlider.addChangeListener(e -> starLabel.setText(GamePanel.stars(difficultySlider.getValue()) + " 이하"));
         starLabel.setText(GamePanel.stars(difficultySlider.getValue()) + " 이하");
 
-        JButton minus = Theme.big("-", 24f);
-        JButton plus = Theme.big("+", 24f);
+        JButton minus = UIUtil.bigButton("-", 24);
+        JButton plus = UIUtil.bigButton("+", 24);
         minus.setPreferredSize(new Dimension(60, 48));
         plus.setPreferredSize(new Dimension(60, 48));
         JLabel peopleLabel = new JLabel(peopleSpinner.getValue() + "명", SwingConstants.CENTER);
-        peopleLabel.setFont(Theme.font(Font.BOLD, 24f));
+        peopleLabel.setFont(new Font(Font.DIALOG, Font.BOLD, 24));
         peopleLabel.setPreferredSize(new Dimension(80, 52));
         peopleSpinner.addChangeListener(e -> peopleLabel.setText(peopleSpinner.getValue() + "명"));
         minus.addActionListener(e -> {
@@ -98,7 +97,7 @@ public class KioskRecommendPanel extends JPanel implements KioskScreen {
             c.anchor = java.awt.GridBagConstraints.WEST;
             c.insets = new java.awt.Insets(3, 4, 3, 18);
             JLabel t = new JLabel(titles[i]);
-            t.setFont(Theme.font(Font.BOLD, 20f));
+            t.setFont(new Font(Font.DIALOG, Font.BOLD, 20));
             conditions.add(t, c);
             c.gridx = 1;
             c.weightx = 1;
@@ -110,9 +109,9 @@ public class KioskRecommendPanel extends JPanel implements KioskScreen {
         conditions.setOpaque(false);
 
         JLabel question = new JLabel("어떤 게임을 찾으세요?");
-        question.setFont(Theme.font(Font.BOLD, 24f));
-        question.setForeground(Theme.BRAND_DARK);
-        JButton searchButton = Theme.primary(Theme.big("추천받기", 24f));
+        question.setFont(new Font(Font.DIALOG, Font.BOLD, 24));
+        question.setForeground(Color.BLACK);
+        JButton searchButton = UIUtil.bigButton("추천받기", 24);
         searchButton.setPreferredSize(new Dimension(200, 110));
         JPanel searchHolder = new JPanel(new java.awt.GridBagLayout());
         searchHolder.setOpaque(false);
@@ -121,19 +120,19 @@ public class KioskRecommendPanel extends JPanel implements KioskScreen {
         north.add(question, BorderLayout.NORTH);
         north.add(conditions, BorderLayout.CENTER);
         north.add(searchHolder, BorderLayout.EAST);
-        Theme.card(north, 16);
+        UIUtil.card(north, 16);
 
         resultGrid.setOpaque(false);
         JPanel resultHolder = new JPanel(new BorderLayout());
         resultHolder.add(resultGrid, BorderLayout.NORTH);
-        pageLabel.setFont(Theme.font(Font.BOLD, 18f));
+        pageLabel.setFont(new Font(Font.DIALOG, Font.BOLD, 18));
         prevButton.setPreferredSize(new Dimension(130, 52));
         nextButton.setPreferredSize(new Dimension(130, 52));
         JPanel pager = new JPanel(new FlowLayout(FlowLayout.CENTER, 16, 0));
         pager.add(prevButton);
         pager.add(pageLabel);
         pager.add(nextButton);
-        pastLabel.setForeground(Theme.MUTED);
+        pastLabel.setForeground(Color.GRAY);
         JPanel south = new JPanel(new BorderLayout());
         south.add(pastLabel, BorderLayout.NORTH);
         south.add(pager, BorderLayout.CENTER);
@@ -150,7 +149,7 @@ public class KioskRecommendPanel extends JPanel implements KioskScreen {
 
     void addToggle(JPanel row, ButtonGroup group, String text, boolean selected, Runnable onSelect) {
         JToggleButton b = new JToggleButton(text, selected);
-        b.setFont(Theme.font(Font.BOLD, 18f));
+        b.setFont(new Font(Font.DIALOG, Font.BOLD, 18));
         b.setPreferredSize(new Dimension(Math.max(86, text.length() * 20 + 40), 48));
         b.addActionListener(e -> onSelect.run());
         group.add(b);
@@ -199,8 +198,8 @@ public class KioskRecommendPanel extends JPanel implements KioskScreen {
         resultGrid.removeAll();
         resultGrid.setLayout(new GridLayout(1, 1));
         JLabel l = new JLabel(text);
-        l.setFont(Theme.font(Font.BOLD, 20f));
-        l.setForeground(Theme.MUTED);
+        l.setFont(new Font(Font.DIALOG, Font.BOLD, 20));
+        l.setForeground(Color.GRAY);
         resultGrid.add(l);
         resultGrid.revalidate();
         resultGrid.repaint();
@@ -236,18 +235,18 @@ public class KioskRecommendPanel extends JPanel implements KioskScreen {
 
     JPanel makeCard(GameDTO g, int available) {
         JLabel name = new JLabel(g.getName());
-        name.setFont(Theme.font(Font.BOLD, 22f));
+        name.setFont(new Font(Font.DIALOG, Font.BOLD, 22));
         JPanel info = new JPanel(new GridLayout(0, 1, 0, 2));
         info.setOpaque(false);
         info.add(name);
         info.add(new JLabel(g.getGenre() + " · " + g.getMinPlayer() + "~" + g.getMaxPlayer() + "명 · " + g.getPlayMin() + "분 · "
                 + GamePanel.stars(g.getDifficulty())));
         JLabel state = new JLabel(available > 0 ? "현재 재고: " + available + "개" : "현재 재고: 0개 (예약 가능)");
-        state.setFont(Theme.font(Font.BOLD, 16f));
-        state.setForeground(available > 0 ? Theme.BRAND_DARK : new Color(0xB5651D));
+        state.setFont(new Font(Font.DIALOG, Font.BOLD, 16));
+        state.setForeground(available > 0 ? Color.BLACK : new Color(0xB5651D));
         info.add(state);
 
-        JButton choose = Theme.primary(Theme.big("이 게임 할래요", 18f));
+        JButton choose = UIUtil.bigButton("이 게임 할래요", 18);
         choose.addActionListener(e -> {
             if (available <= 0 && !UIUtil.confirm(this, g.getName() + "은(는) 지금 모두 대여 중입니다.\n예약하시겠습니까?")) return;
             choose(g);
@@ -257,7 +256,7 @@ public class KioskRecommendPanel extends JPanel implements KioskScreen {
         card.setBackground(available > 0 ? new Color(0xEEF8F2) : new Color(0xFFF4E3));
         card.add(info, BorderLayout.CENTER);
         card.add(choose, BorderLayout.SOUTH);
-        Theme.card(card, 12);
+        UIUtil.card(card, 12);
         return card;
     }
 

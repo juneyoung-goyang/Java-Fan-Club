@@ -1,7 +1,6 @@
 package dicepos.payment;
 
 import dicepos.common.FeeCalculator;
-import dicepos.common.Theme;
 import dicepos.common.UIUtil;
 import dicepos.member.MemberDAO;
 import dicepos.member.MemberDTO;
@@ -15,6 +14,7 @@ import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.awt.Insets;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -52,7 +52,7 @@ public class PaymentDialog {
     final JLabel earnValueLabel = new JLabel();
     final JLabel pointTitle = new JLabel();
     final JLabel checkLabel = new JLabel(" ");
-    final JButton payButton = Theme.primary(Theme.big("결제하기", 24f));
+    final JButton payButton = UIUtil.bigButton("결제하기", 24);
     final JPanel root = new JPanel(new BorderLayout(14, 14));
 
     public static boolean open(Component parent, int usageId) {
@@ -109,14 +109,14 @@ public class PaymentDialog {
         itemScroll.setPreferredSize(new Dimension(520, 220));
 
         JLabel totalLabel = new JLabel("받을 금액  " + UIUtil.won(total), SwingConstants.RIGHT);
-        totalLabel.setFont(Theme.font(Font.BOLD, 30f));
-        totalLabel.setForeground(Theme.BRAND_DARK);
+        totalLabel.setFont(new Font(Font.DIALOG, Font.BOLD, 30));
+        totalLabel.setForeground(Color.BLACK);
 
         JPanel left = new JPanel(new BorderLayout(0, 14));
         left.add(info, BorderLayout.NORTH);
         left.add(itemScroll, BorderLayout.CENTER);
         left.add(totalLabel, BorderLayout.SOUTH);
-        Theme.card(left, 14);
+        UIUtil.card(left, 14);
 
         maxPoint = member == null ? 0 : Math.min(member.getPoint(), total);
         cardValue = total;
@@ -137,8 +137,8 @@ public class PaymentDialog {
         JButton allCash = new JButton("현금 전액");
         JPanel modes = new JPanel(new GridLayout(1, 4, 6, 0));
         for (javax.swing.AbstractButton b : new javax.swing.AbstractButton[] {cardMode, pointMode, allCard, allCash}) {
-            b.setFont(Theme.font(Font.BOLD, 15f));
-            Theme.compact(b, 10, 4);
+            b.setFont(new Font(Font.DIALOG, Font.BOLD, 15));
+            b.setMargin(new Insets(10, 4, 10, 4));
             modes.add(b);
         }
         cardMode.addActionListener(e -> {
@@ -165,7 +165,7 @@ public class PaymentDialog {
         JPanel keypad = new JPanel(new GridLayout(4, 3, 6, 6));
         for (String k : new String[] {"7", "8", "9", "4", "5", "6", "1", "2", "3", "00", "0", "지움"}) {
             JButton b = new JButton(k);
-            b.setFont(Theme.font(Font.BOLD, 22f));
+            b.setFont(new Font(Font.DIALOG, Font.BOLD, 22));
             b.setPreferredSize(new Dimension(100, 58));
             if (k.equals("지움")) b.setBackground(new Color(0x6B7378));
             if (k.equals("지움")) b.setForeground(Color.WHITE);
@@ -179,11 +179,11 @@ public class PaymentDialog {
         JPanel right = new JPanel(new BorderLayout(0, 12));
         right.add(amounts, BorderLayout.NORTH);
         right.add(inputs, BorderLayout.CENTER);
-        Theme.card(right, 14);
+        UIUtil.card(right, 14);
 
-        checkLabel.setForeground(Theme.DANGER);
-        checkLabel.setFont(Theme.font(Font.BOLD, 16f));
-        JButton cancel = Theme.big("취소 (돌아가기)", 20f);
+        checkLabel.setForeground(Color.RED);
+        checkLabel.setFont(new Font(Font.DIALOG, Font.BOLD, 16));
+        JButton cancel = UIUtil.bigButton("취소 (돌아가기)", 20);
         payButton.setPreferredSize(new Dimension(320, 70));
         cancel.setPreferredSize(new Dimension(200, 70));
         JPanel buttons = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 10, 0));
@@ -192,8 +192,8 @@ public class PaymentDialog {
         buttons.add(payButton);
 
         JLabel title = new JLabel("결제");
-        title.setFont(Theme.font(Font.BOLD, 24f));
-        title.setForeground(Theme.BRAND_DARK);
+        title.setFont(new Font(Font.DIALOG, Font.BOLD, 24));
+        title.setForeground(Color.BLACK);
         JPanel body = new JPanel(new GridLayout(1, 2, 14, 0));
         body.add(left);
         body.add(right);
@@ -214,15 +214,15 @@ public class PaymentDialog {
     JPanel amountRow(JLabel t, JLabel v) {
         t.setOpaque(true);
         t.setBackground(new Color(0xE2E8EC));
-        t.setFont(Theme.font(Font.PLAIN, 16f));
+        t.setFont(new Font(Font.DIALOG, Font.PLAIN, 16));
         t.setBorder(BorderFactory.createEmptyBorder(0, 12, 0, 12));
         v.setOpaque(true);
-        v.setFont(Theme.font(Font.BOLD, 17f));
+        v.setFont(new Font(Font.DIALOG, Font.BOLD, 17));
         v.setBorder(BorderFactory.createEmptyBorder(0, 12, 0, 12));
-        if (v.getBackground() == null || v.getBackground() instanceof javax.swing.plaf.UIResource) v.setBackground(Theme.SURFACE);
+        if (v.getBackground() == null || v.getBackground() instanceof javax.swing.plaf.UIResource) v.setBackground(Color.WHITE);
         JPanel row = new JPanel(new GridLayout(1, 2, 1, 0));
-        row.setBackground(Theme.LINE);
-        row.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.LINE));
+        row.setBackground(Color.LIGHT_GRAY);
+        row.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.LIGHT_GRAY));
         row.setPreferredSize(new Dimension(0, 40));
         row.add(t);
         row.add(v);
@@ -281,8 +281,8 @@ public class PaymentDialog {
     void recalc() {
         cardValueLabel.setText(String.format("%,d", cardValue));
         pointValueLabel.setText(member == null ? "-" : String.format("%,d", pointValue));
-        cardValueLabel.setBackground(editingCard ? new Color(0xDCEBFA) : Theme.SURFACE);
-        pointValueLabel.setBackground(!editingCard ? new Color(0xDCEBFA) : Theme.SURFACE);
+        cardValueLabel.setBackground(editingCard ? new Color(0xDCEBFA) : Color.WHITE);
+        pointValueLabel.setBackground(!editingCard ? new Color(0xDCEBFA) : Color.WHITE);
         cardValueLabel.setHorizontalAlignment(SwingConstants.RIGHT);
         pointValueLabel.setHorizontalAlignment(SwingConstants.RIGHT);
         int cash = cash();

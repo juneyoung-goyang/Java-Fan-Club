@@ -1,6 +1,5 @@
 package dicepos.table;
 
-import dicepos.common.Theme;
 import dicepos.common.UIUtil;
 import dicepos.member.MemberDAO;
 import dicepos.member.MemberDTO;
@@ -27,8 +26,8 @@ public class StartUsageDialog extends JDialog {
     final CafeTableDTO table;
     int people;
     final JLabel peopleLabel = new JLabel("", SwingConstants.CENTER);
-    final JButton minusButton = Theme.big("-", 24f);
-    final JButton plusButton = Theme.big("+", 24f);
+    final JButton minusButton = UIUtil.bigButton("-", 24);
+    final JButton plusButton = UIUtil.bigButton("+", 24);
     final JTextField searchField = new JTextField(10);
     final DefaultComboBoxModel<Object> memberModel = new DefaultComboBoxModel<>();
     final JComboBox<Object> memberCombo = new JComboBox<>(memberModel);
@@ -49,7 +48,7 @@ public class StartUsageDialog extends JDialog {
         people = Math.min(2, table.getCapacity());
         minusButton.setPreferredSize(new Dimension(60, 48));
         plusButton.setPreferredSize(new Dimension(60, 48));
-        peopleLabel.setFont(Theme.font(Font.BOLD, 22f));
+        peopleLabel.setFont(new Font(Font.DIALOG, Font.BOLD, 22));
         peopleLabel.setPreferredSize(new Dimension(80, 48));
         JPanel peopleRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
         peopleRow.add(minusButton);

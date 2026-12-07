@@ -1,12 +1,12 @@
 package dicepos.main;
 
-import dicepos.common.Theme;
+import dicepos.common.UIUtil;
 import javax.swing.SwingUtilities;
 
 public class PosMain {
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
-            Theme.apply();
+            UIUtil.setup();
             PosMainFrame staff = new PosMainFrame(false);
             staff.addScreen("테이블 현황", new dicepos.table.TableStatusPanel());
             staff.addScreen("손님 주문받기", new dicepos.order.OrderPanel());

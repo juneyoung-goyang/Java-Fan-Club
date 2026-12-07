@@ -1,13 +1,13 @@
 package dicepos.order;
 
 import dicepos.common.FeeCalculator;
-import dicepos.common.Theme;
 import dicepos.common.UIUtil;
 import dicepos.main.KioskFrame;
 import dicepos.main.KioskScreen;
 import dicepos.table.TableUsageDAO;
 import dicepos.table.TableUsageDTO;
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.Font;
 import java.awt.GridLayout;
 import java.sql.SQLException;
@@ -49,13 +49,13 @@ public class KioskStatusPanel extends JPanel implements KioskScreen {
         info.setBorder(BorderFactory.createLineBorder(GRID));
 
         JTable orderTable = UIUtil.table(orderModel);
-        orderTable.setFont(Theme.font(Font.PLAIN, 18f));
+        orderTable.setFont(new Font(Font.DIALOG, Font.PLAIN, 18));
         orderTable.setRowHeight(44);
         JScrollPane orderScroll = new JScrollPane(orderTable);
         orderScroll.setPreferredSize(new java.awt.Dimension(0, ROW_H * 6));
 
         JTabbedPane tabs = new JTabbedPane();
-        tabs.setFont(Theme.font(Font.BOLD, 18f));
+        tabs.setFont(new Font(Font.DIALOG, Font.BOLD, 18));
         tabs.addTab("이용 정보", centered(info));
         tabs.addTab("주문 정보", centered(orderScroll));
         add(tabs, BorderLayout.CENTER);
@@ -90,12 +90,12 @@ public class KioskStatusPanel extends JPanel implements KioskScreen {
         JLabel t = new JLabel(title);
         t.setOpaque(true);
         t.setBackground(HEAD);
-        t.setFont(Theme.font(total ? Font.BOLD : Font.PLAIN, 20f));
+        t.setFont(new Font(Font.DIALOG, total ? Font.BOLD : Font.PLAIN, 20));
         t.setBorder(BorderFactory.createEmptyBorder(0, 20, 0, 20));
         value.setOpaque(true);
-        value.setBackground(total ? Theme.BRAND_SOFT : Theme.SURFACE);
-        value.setFont(Theme.font(Font.BOLD, total ? 26f : 20f));
-        value.setForeground(total ? Theme.BRAND_DARK : Theme.TEXT);
+        value.setBackground(total ? Color.LIGHT_GRAY : Color.WHITE);
+        value.setFont(new Font(Font.DIALOG, Font.BOLD, total ? 26 : 20));
+        value.setForeground(total ? Color.BLACK : Color.BLACK);
         value.setBorder(BorderFactory.createEmptyBorder(0, 20, 0, 20));
         JPanel row = new JPanel(new GridLayout(1, 2, 1, 0));
         row.setBackground(GRID);

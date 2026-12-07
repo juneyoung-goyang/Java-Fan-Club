@@ -1,7 +1,6 @@
 package dicepos.order;
 
 import dicepos.common.Refreshable;
-import dicepos.common.Theme;
 import dicepos.common.UIUtil;
 import dicepos.menu.MenuDAO;
 import dicepos.menu.MenuDTO;
@@ -97,8 +96,8 @@ public class OrderPanel extends JPanel implements Refreshable {
 
         JButton reloadButton = new JButton("새로 고침");
         JLabel tableTitle = new JLabel("이용 중인 테이블");
-        tableTitle.setFont(Theme.font(Font.BOLD, 17f));
-        usageCombo.setFont(Theme.font(Font.BOLD, 18f));
+        tableTitle.setFont(new Font(Font.DIALOG, Font.BOLD, 17));
+        usageCombo.setFont(new Font(Font.DIALOG, Font.BOLD, 18));
         usageCombo.setPreferredSize(new Dimension(220, 46));
         JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         top.add(tableTitle);
@@ -110,7 +109,7 @@ public class OrderPanel extends JPanel implements Refreshable {
         ButtonGroup group = new ButtonGroup();
         for (String c : new String[] {"음료", "간식", "식사"}) {
             JToggleButton b = new JToggleButton(c, c.equals(category));
-            b.setFont(Theme.font(Font.BOLD, 19f));
+            b.setFont(new Font(Font.DIALOG, Font.BOLD, 19));
             b.setPreferredSize(new Dimension(120, 56));
             b.addActionListener(e -> {
                 category = c;
@@ -135,7 +134,7 @@ public class OrderPanel extends JPanel implements Refreshable {
                 }
             }
         });
-        pageLabel.setFont(Theme.font(Font.BOLD, 17f));
+        pageLabel.setFont(new Font(Font.DIALOG, Font.BOLD, 17));
         pageLabel.setPreferredSize(new Dimension(80, 46));
         prevButton.setPreferredSize(new Dimension(130, 50));
         nextButton.setPreferredSize(new Dimension(130, 50));
@@ -150,14 +149,16 @@ public class OrderPanel extends JPanel implements Refreshable {
         menuArea.add(categoryRow, BorderLayout.NORTH);
         menuArea.add(menuHolder, BorderLayout.CENTER);
         menuArea.add(pager, BorderLayout.SOUTH);
-        Theme.card(menuArea, 12);
+        UIUtil.card(menuArea, 12);
 
         JButton plusButton = new JButton("+");
         JButton minusButton = new JButton("-");
-        JButton cancelAllButton = Theme.danger(new JButton("전체 취소"));
-        plusButton.setFont(Theme.font(Font.BOLD, 20f));
-        minusButton.setFont(Theme.font(Font.BOLD, 20f));
-        historyTotal.setFont(Theme.font(Font.BOLD, 18f));
+        JButton cancelAllButton = new JButton("전체 취소");
+        cancelAllButton.setBackground(Color.RED);
+        cancelAllButton.setForeground(Color.WHITE);
+        plusButton.setFont(new Font(Font.DIALOG, Font.BOLD, 20));
+        minusButton.setFont(new Font(Font.DIALOG, Font.BOLD, 20));
+        historyTotal.setFont(new Font(Font.DIALOG, Font.BOLD, 18));
         JPanel historyButtons = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
         historyButtons.setOpaque(false);
         historyButtons.add(plusButton);
@@ -168,10 +169,10 @@ public class OrderPanel extends JPanel implements Refreshable {
         historySouth.add(historyButtons, BorderLayout.WEST);
         historySouth.add(historyTotal, BorderLayout.EAST);
         historyTable.setDefaultRenderer(Object.class, new OrderGroupRenderer());
-        historyTable.setFont(Theme.font(Font.PLAIN, 14f));
+        historyTable.setFont(new Font(Font.DIALOG, Font.PLAIN, 14));
         int[] widths = {72, 92, 36, 64, 66, 62, 66, 46};
         for (int i = 0; i < widths.length; i++) historyTable.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
-        JButton allButton = Theme.big("전체 주문 내역", 16f);
+        JButton allButton = UIUtil.bigButton("전체 주문 내역", 16);
         JPanel historyHead = new JPanel(new BorderLayout());
         historyHead.setOpaque(false);
         historyHead.add(cardTitle("주문 내역"), BorderLayout.WEST);
@@ -180,9 +181,9 @@ public class OrderPanel extends JPanel implements Refreshable {
         history.add(historyHead, BorderLayout.NORTH);
         history.add(new JScrollPane(historyTable), BorderLayout.CENTER);
         history.add(historySouth, BorderLayout.SOUTH);
-        Theme.card(history, 12);
+        UIUtil.card(history, 12);
 
-        JButton orderButton = Theme.primary(Theme.big("주문", 22f));
+        JButton orderButton = UIUtil.bigButton("주문", 22);
         orderButton.setPreferredSize(new Dimension(200, 64));
         JButton removeButton = new JButton("빼기");
         JButton clearButton = new JButton("비우기");
@@ -194,16 +195,16 @@ public class OrderPanel extends JPanel implements Refreshable {
         pendingTools.add(removeButton);
         pendingTools.add(clearButton);
         pendingHead.add(pendingTools, BorderLayout.EAST);
-        pendingTable.setFont(Theme.font(Font.BOLD, 16f));
+        pendingTable.setFont(new Font(Font.DIALOG, Font.BOLD, 16));
         pendingTable.getTableHeader().setDefaultRenderer(new DarkHeader());
         pendingTable.setDefaultRenderer(Object.class, new NumberRightRenderer());
         int[] pw = {44, 170, 80, 50, 90};
         for (int i = 0; i < pw.length; i++) pendingTable.getColumnModel().getColumn(i).setPreferredWidth(pw[i]);
         JScrollPane pendingScroll = new JScrollPane(pendingTable);
-        pendingScroll.getViewport().setBackground(Theme.SURFACE);
+        pendingScroll.getViewport().setBackground(Color.WHITE);
         JLabel sumTitle = new JLabel("합        계", SwingConstants.CENTER);
         for (JLabel l : new JLabel[] {sumTitle, pendingQty, pendingTotal}) {
-            l.setFont(Theme.font(Font.BOLD, 18f));
+            l.setFont(new Font(Font.DIALOG, Font.BOLD, 18));
             l.setForeground(GOLD);
         }
         pendingQty.setHorizontalAlignment(SwingConstants.RIGHT);
@@ -221,7 +222,7 @@ public class OrderPanel extends JPanel implements Refreshable {
         pendingBox.add(pendingHead, BorderLayout.NORTH);
         pendingBox.add(tableBox, BorderLayout.CENTER);
         pendingBox.add(orderButton, BorderLayout.SOUTH);
-        Theme.card(pendingBox, 12);
+        UIUtil.card(pendingBox, 12);
 
         JPanel right = new JPanel(new GridLayout(2, 1, 0, 12));
         right.add(history);
@@ -281,7 +282,7 @@ public class OrderPanel extends JPanel implements Refreshable {
             super.getTableCellRendererComponent(t, value, false, false, row, col);
             setBackground(DARK);
             setForeground(GOLD);
-            setFont(Theme.font(Font.BOLD, 15f));
+            setFont(new Font(Font.DIALOG, Font.BOLD, 15));
             setBorder(BorderFactory.createCompoundBorder(
                     BorderFactory.createMatteBorder(0, 0, 0, 1, new Color(0xB8B8B8)), BorderFactory.createEmptyBorder(8, 4, 8, 4)));
             return this;
@@ -298,29 +299,31 @@ public class OrderPanel extends JPanel implements Refreshable {
     }
 
     JPanel makeAllView() {
-        JButton callButton = Theme.danger(Theme.big("호출 (조리완료)", 19f));
+        JButton callButton = UIUtil.bigButton("호출 (조리완료)", 19);
+        callButton.setBackground(Color.RED);
+        callButton.setForeground(Color.WHITE);
         callButton.setPreferredSize(new Dimension(220, 56));
-        JButton backButton = Theme.big("돌아가기", 19f);
+        JButton backButton = UIUtil.bigButton("돌아가기", 19);
         backButton.setPreferredSize(new Dimension(160, 56));
         JLabel title = new JLabel("전체 주문 내역 (오늘)", SwingConstants.CENTER);
-        title.setFont(Theme.font(Font.BOLD, 22f));
-        title.setForeground(Theme.BRAND_DARK);
+        title.setFont(new Font(Font.DIALOG, Font.BOLD, 22));
+        title.setForeground(Color.BLACK);
         JPanel head = new JPanel(new BorderLayout(12, 0));
         head.add(callButton, BorderLayout.WEST);
         head.add(title, BorderLayout.CENTER);
         head.add(backButton, BorderLayout.EAST);
 
-        allTable.setFont(Theme.font(Font.PLAIN, 16f));
+        allTable.setFont(new Font(Font.DIALOG, Font.PLAIN, 16));
         allTable.setRowHeight(40);
         allTable.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
             @Override
             public Component getTableCellRendererComponent(JTable t, Object value, boolean selected, boolean focus, int row, int col) {
                 Component c = super.getTableCellRendererComponent(t, value, selected, focus, row, col);
                 boolean cooking = row < allRows.size() && "조리중".equals(allRows.get(row)[6]);
-                if (!selected) c.setBackground(cooking ? new Color(0xFFF1DC) : Theme.SURFACE);
-                c.setFont(cooking || col == 0 ? Theme.font(Font.BOLD, 16f) : t.getFont());
-                if (col == 5) c.setForeground(cooking ? Theme.DANGER : Theme.BRAND_DARK);
-                else c.setForeground(Theme.TEXT);
+                if (!selected) c.setBackground(cooking ? new Color(0xFFF1DC) : Color.WHITE);
+                c.setFont(cooking || col == 0 ? new Font(Font.DIALOG, Font.BOLD, 16) : t.getFont());
+                if (col == 5) c.setForeground(cooking ? Color.RED : Color.BLACK);
+                else c.setForeground(Color.BLACK);
                 return c;
             }
         });
@@ -329,7 +332,7 @@ public class OrderPanel extends JPanel implements Refreshable {
 
         JPanel body = new JPanel(new BorderLayout(0, 10));
         body.add(new JScrollPane(allTable), BorderLayout.CENTER);
-        Theme.card(body, 12);
+        UIUtil.card(body, 12);
 
         JPanel p = new JPanel(new BorderLayout(0, 12));
         p.add(head, BorderLayout.NORTH);
@@ -390,8 +393,8 @@ public class OrderPanel extends JPanel implements Refreshable {
 
     JLabel cardTitle(String text) {
         JLabel l = new JLabel(text);
-        l.setFont(Theme.font(Font.BOLD, 17f));
-        l.setForeground(Theme.BRAND_DARK);
+        l.setFont(new Font(Font.DIALOG, Font.BOLD, 17));
+        l.setForeground(Color.BLACK);
         return l;
     }
 
@@ -408,8 +411,8 @@ public class OrderPanel extends JPanel implements Refreshable {
                 if (!historyRows.get(i)[8].equals(historyRows.get(i - 1)[8])) group++;
             }
             boolean first = row == 0 || (row < historyRows.size() && !historyRows.get(row)[8].equals(historyRows.get(row - 1)[8]));
-            if (!selected) c.setBackground(group % 2 == 0 ? Theme.SURFACE : new Color(0xEAF3EF));
-            c.setFont(col == 0 && first ? Theme.font(Font.BOLD, 15f) : t.getFont());
+            if (!selected) c.setBackground(group % 2 == 0 ? Color.WHITE : new Color(0xEAF3EF));
+            c.setFont(col == 0 && first ? new Font(Font.DIALOG, Font.BOLD, 15) : t.getFont());
             if (col == 0 && !first) setText("");
             return c;
         }
@@ -450,7 +453,7 @@ public class OrderPanel extends JPanel implements Refreshable {
                 String text = "<html><center>" + m.getName() + "<br>" + UIUtil.won(m.getPrice())
                         + (m.isSoldOut() ? "<br>(품절)" : "<br>재고 " + m.getStock()) + "</center></html>";
                 JButton b = new JButton(text);
-                b.setFont(Theme.font(Font.BOLD, 17f));
+                b.setFont(new Font(Font.DIALOG, Font.BOLD, 17));
                 b.setPreferredSize(new Dimension(150, 96));
                 b.setEnabled(!m.isSoldOut());
                 b.addActionListener(menuListener);

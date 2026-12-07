@@ -2,7 +2,6 @@ package dicepos.table;
 
 import dicepos.common.FeeCalculator;
 import dicepos.common.Refreshable;
-import dicepos.common.Theme;
 import dicepos.common.UIUtil;
 import dicepos.payment.PaymentDialog;
 import dicepos.member.MemberDAO;
@@ -50,7 +49,7 @@ public class TableStatusPanel extends JPanel implements Refreshable {
         JPanel main = new JPanel(new BorderLayout(12, 10));
 
         JButton refreshButton = new JButton("새로 고침");
-        timeLabel.setForeground(Theme.MUTED);
+        timeLabel.setForeground(Color.GRAY);
         JPanel legend = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         legend.add(chip("빈자리", TableCard.EMPTY));
         legend.add(chip("이용 중", TableCard.USING));
@@ -67,18 +66,17 @@ public class TableStatusPanel extends JPanel implements Refreshable {
         gridScroll.getVerticalScrollBar().setUnitIncrement(20);
         gridScroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
 
-        detailTitle.setFont(Theme.font(Font.BOLD, 22f));
-        detailTitle.setForeground(Theme.BRAND_DARK);
+        detailTitle.setFont(new Font(Font.DIALOG, Font.BOLD, 22));
+        detailTitle.setForeground(Color.BLACK);
         detail.setOpaque(false);
         JPanel detailCard = new JPanel(new BorderLayout(0, 10));
         detailCard.add(detailTitle, BorderLayout.NORTH);
         detailCard.add(detail, BorderLayout.CENTER);
-        Theme.card(detailCard, 16);
+        UIUtil.card(detailCard, 16);
 
-        Theme.primary(startButton);
         JPanel buttons = new JPanel(new GridLayout(2, 2, 10, 10));
         for (JButton b : new JButton[] {startButton, feeButton, endButton, refreshButton}) {
-            b.setFont(Theme.font(Font.BOLD, 19f));
+            b.setFont(new Font(Font.DIALOG, Font.BOLD, 19));
             b.setPreferredSize(new Dimension(170, 66));
             buttons.add(b);
         }
@@ -107,9 +105,9 @@ public class TableStatusPanel extends JPanel implements Refreshable {
         JLabel l = new JLabel(text);
         l.setOpaque(true);
         l.setBackground(color);
-        l.setFont(Theme.font(Font.BOLD, 14f));
+        l.setFont(new Font(Font.DIALOG, Font.BOLD, 14));
         l.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(Theme.LINE, 1, true), BorderFactory.createEmptyBorder(4, 10, 4, 10)));
+                BorderFactory.createLineBorder(Color.LIGHT_GRAY, 1, true), BorderFactory.createEmptyBorder(4, 10, 4, 10)));
         return l;
     }
 
@@ -251,10 +249,10 @@ public class TableStatusPanel extends JPanel implements Refreshable {
         p.setOpaque(false);
         for (int i = 0; i < pairs.length; i += 2) {
             JLabel k = new JLabel(pairs[i]);
-            k.setFont(Theme.font(Font.PLAIN, 17f));
-            k.setForeground(Theme.MUTED);
+            k.setFont(new Font(Font.DIALOG, Font.PLAIN, 17));
+            k.setForeground(Color.GRAY);
             JLabel v = new JLabel(pairs[i + 1]);
-            v.setFont(Theme.font(Font.BOLD, 17f));
+            v.setFont(new Font(Font.DIALOG, Font.BOLD, 17));
             p.add(k);
             p.add(v);
         }
@@ -323,14 +321,14 @@ public class TableStatusPanel extends JPanel implements Refreshable {
             body.setOpaque(false);
             body.add(rows(pairs.toArray(new String[0])), BorderLayout.NORTH);
             JLabel totalTitle = new JLabel("합계 (이용료 + 음식)");
-            totalTitle.setFont(Theme.font(Font.BOLD, 18f));
+            totalTitle.setFont(new Font(Font.DIALOG, Font.BOLD, 18));
             JLabel totalLabel = new JLabel(UIUtil.won(fee + food));
-            totalLabel.setFont(Theme.font(Font.BOLD, 28f));
-            totalLabel.setForeground(Theme.BRAND_DARK);
+            totalLabel.setFont(new Font(Font.DIALOG, Font.BOLD, 28));
+            totalLabel.setForeground(Color.BLACK);
             JPanel totalRow = new JPanel(new BorderLayout());
             totalRow.setOpaque(false);
             totalRow.setBorder(BorderFactory.createCompoundBorder(
-                    BorderFactory.createMatteBorder(2, 0, 0, 0, Theme.LINE), BorderFactory.createEmptyBorder(10, 0, 0, 0)));
+                    BorderFactory.createMatteBorder(2, 0, 0, 0, Color.LIGHT_GRAY), BorderFactory.createEmptyBorder(10, 0, 0, 0)));
             totalRow.add(totalTitle, BorderLayout.WEST);
             totalRow.add(totalLabel, BorderLayout.EAST);
             body.add(totalRow, BorderLayout.CENTER);

@@ -1,9 +1,9 @@
 package dicepos.game;
 
 import dicepos.common.Refreshable;
-import dicepos.common.Theme;
 import dicepos.common.UIUtil;
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.awt.event.KeyAdapter;
@@ -91,7 +91,6 @@ public class GamePanel extends JPanel implements Refreshable {
         JButton deleteButton = new JButton("삭제");
         JButton discardButton = new JButton("폐기 처리");
         JButton clearButton = new JButton("새로 입력");
-        Theme.primary(addButton);
         addButton.setEnabled(false);
         JPanel buttons = new JPanel(new GridLayout(2, 3, 5, 5));
         buttons.add(clearButton);
@@ -105,7 +104,7 @@ public class GamePanel extends JPanel implements Refreshable {
         right.add(form, BorderLayout.NORTH);
         right.add(buttons, BorderLayout.CENTER);
         JLabel stockNote = new JLabel("보유 수량은 발주 관리에서 입고하면 늘어납니다.");
-        stockNote.setForeground(Theme.MUTED);
+        stockNote.setForeground(Color.GRAY);
         right.add(stockNote, BorderLayout.SOUTH);
 
         add(top, BorderLayout.NORTH);

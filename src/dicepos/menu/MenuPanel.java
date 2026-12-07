@@ -2,7 +2,6 @@ package dicepos.menu;
 
 import dicepos.common.Refreshable;
 import dicepos.common.UIUtil;
-import dicepos.common.Theme;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
@@ -68,7 +67,7 @@ public class MenuPanel extends JPanel implements Refreshable {
             public Component getTableCellRendererComponent(JTable t, Object value, boolean selected, boolean focus, int row, int col) {
                 Component c = super.getTableCellRendererComponent(t, value, selected, focus, row, col);
                 boolean soldOut = list.get(row).isSoldOut();
-                c.setForeground(col == 5 && soldOut ? Theme.DANGER : soldOut ? Color.GRAY : Theme.TEXT);
+                c.setForeground(col == 5 && soldOut ? Color.RED : soldOut ? Color.GRAY : Color.BLACK);
                 c.setFont(t.getFont().deriveFont(col == 5 && soldOut ? Font.BOLD : Font.PLAIN));
                 return c;
             }
