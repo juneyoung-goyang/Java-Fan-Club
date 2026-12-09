@@ -16153,3 +16153,6 @@ UPDATE member SET grade = '일반', point = 385 WHERE member_id = 24;
 UPDATE member SET grade = '일반', point = 560 WHERE member_id = 25;
 UPDATE member SET grade = '일반', point = 295 WHERE member_id = 26;
 UPDATE member SET grade = '실버', point = 1215 WHERE member_id = 28;
+
+# 4) 게임 대여 기록
+INSERT INTO game_rental (game_id, usage_id, status, request_time, start_time, return_time) SELECT game_id, 1, '반납', '2026-08-01 17:00:00', '2026-08-01 17:00:00', '2026-08-01 18:30:00' FROM game WHERE name = '스플렌더';
